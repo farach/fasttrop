@@ -147,6 +147,10 @@ test_that("a checkpoint resumes a bootstrap with the same results", {
   }
   # A file of another calculation, with other groups, gives an error and does not change.
   before <- readRDS(ck)
+  other <- fit
+  other$control$svd <- 1L
+  expect_error(trop_effects(other, by = by, boot_rows = rows, checkpoint = ck),
+               "different calculation")
   expect_error(trop_effects(fit, by = by, window = c(0, 1), boot_rows = rows, checkpoint = ck),
                "different calculation")
   expect_identical(readRDS(ck), before)

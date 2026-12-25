@@ -49,6 +49,8 @@ int main(int argc, char **argv) {
   o.warm = rd_i();
   int max_cycles = rd_i();
   o.throttle = rd_i();
+  o.full_svd = rd_i();
+  o.midpoint = rd_i();
   o.tol = rd_d();
   int nt = rd_i(), nu = rd_i(), nn = rd_i();
   double *gt = rd_dv((size_t) nt), *gu = rd_dv((size_t) nu), *gn = rd_dv((size_t) nn);
@@ -78,6 +80,7 @@ int main(int argc, char **argv) {
   trop_panel pc = { Nc, T, Yc, Wz, oc };
   double *tau = (double *) malloc((size_t) N * (size_t) T * sizeof(double));
   double *draws = (double *) malloc((size_t) (B > 0 ? B : 1) * sizeof(double));
+  double *observed = (double *) malloc((size_t) (B > 0 ? B : 1) * sizeof(double));
   double best[3] = { lam[0], lam[1], lam[2] }, score = NAN, att = NAN;
   double t_best = INFINITY, s_best = 0, e_best = 0, b_best = 0;
 
@@ -109,7 +112,7 @@ int main(int argc, char **argv) {
     double t2 = trop_wtime();
     if (B > 0) {
       rc = trop_bootstrap(&p, method, k, best[0], best[1], best[2], rows, B, &o, NULL, draws,
-                          NULL, NULL, NULL, 0, 0, NULL, 0, NULL);
+                          NULL, NULL, NULL, 0, 0, NULL, 0, NULL, Y, observed);
       if (rc != TROP_OK) { fprintf(stderr, "bootstrap failed %d\n", rc); return 5; }
     }
     double t3 = trop_wtime();
@@ -121,6 +124,7 @@ int main(int argc, char **argv) {
   double head[8] = { best[0], best[1], best[2], att, t_best, s_best, e_best, b_best };
   fwrite(head, sizeof(double), 8, fo);
   fwrite(draws, sizeof(double), (size_t) B, fo);
+  fwrite(observed, sizeof(double), (size_t) B, fo);
   fclose(fo);
   printf("lambda %.10g %.10g %.10g att %.15g total %.6f search %.6f estimate %.6f boot %.6f\n",
          best[0], best[1], best[2], att, t_best, s_best, e_best, b_best);

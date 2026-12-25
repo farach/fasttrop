@@ -1,13 +1,15 @@
 "panel","task","implementation","seconds","value"
-"panel_20x15","local ATT, fixed lambda","fasttrop (C, 1 thread)",0.0436483999947086,0.838196785056763
-"panel_20x15","global ATT, fixed lambda","fasttrop (C, 1 thread)",0.00317539999377914,0.841768014442822
-"panel_20x15","LOOCV Q(lambda), all untreated cells","fasttrop (C, 1 thread)",0.853470700007165,200.612094417135
-"panel_20x15","local ATT, fixed lambda","fasttrop (C, 4 threads)",0.0160452999989502,0.838196785056763
-"panel_20x15","global ATT, fixed lambda","fasttrop (C, 4 threads)",0.0040183000091929,0.841768014442822
-"panel_20x15","LOOCV Q(lambda), all untreated cells","fasttrop (C, 4 threads)",0.200022800010629,200.612094417135
-"panel_20x15","local ATT, fixed lambda","cfcompare (pure R, per_cell)",5.93061060001492,0.838799147356471
-"panel_40x20","local ATT, fixed lambda","fasttrop (C, 1 thread)",0.325738700019429,0.978058749962752
-"panel_40x20","global ATT, fixed lambda","fasttrop (C, 1 thread)",0.0102493999875151,0.93898275263363
-"panel_40x20","local ATT, fixed lambda","fasttrop (C, 4 threads)",0.0882213000149932,0.978058749962752
-"panel_40x20","global ATT, fixed lambda","fasttrop (C, 4 threads)",0.0084297000139486,0.93898275263363
-"panel_40x20","local ATT, fixed lambda","cfcompare (pure R, per_cell)",49.6672269999981,0.972549083554844
+"panel_20x15","local ATT, fixed lambda","fasttrop (C, 1 thread)",0.0258695000084117,0.838196785056775
+"panel_20x15","local ATT, fixed lambda","fasttrop (C, 4 threads)",0.0136200999986613,0.838196785056775
+"panel_20x15","local ATT, fixed lambda","cfcompare 0.2.2.9000 (C++)",0.0343461000011303,0.838196280212229
+"panel_20x15","global ATT, fixed lambda","fasttrop (C, 1 thread)",0.00235860000248067,0.841768014442832
+"panel_20x15","global ATT, fixed lambda","fasttrop (C, 4 threads)",0.00224339999840595,0.841768014442832
+"panel_20x15","global ATT, fixed lambda","cfcompare 0.2.2.9000 (C++)",0.00430729999789037,0.841768212469983
+"panel_20x15","LOOCV Q(lambda), all untreated cells","fasttrop (C, 1 thread)",0.443077800009632,200.612094417135
+"panel_20x15","LOOCV Q(lambda), all untreated cells","fasttrop (C, 4 threads)",0.116894499995396,200.612094417135
+"panel_40x20","local ATT, fixed lambda","fasttrop (C, 1 thread)",0.146207699988736,0.978058749962736
+"panel_40x20","local ATT, fixed lambda","fasttrop (C, 4 threads)",0.0444454999960726,0.978058749962736
+"panel_40x20","local ATT, fixed lambda","cfcompare 0.2.2.9000 (C++)",0.182878399995388,0.978058706672586
+"panel_40x20","global ATT, fixed lambda","fasttrop (C, 1 thread)",0.00443729999824427,0.938982752633627
+"panel_40x20","global ATT, fixed lambda","fasttrop (C, 4 threads)",0.0041849999979604,0.938982752633627
+"panel_40x20","global ATT, fixed lambda","cfcompare 0.2.2.9000 (C++)",0.0070207999960985,0.938982752953261

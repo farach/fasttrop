@@ -1,3 +1,27 @@
+# fasttrop 0.5.0
+
+* `trop_counterfactual()` reports the observed outcome, the predicted
+  outcome without treatment and the estimated effect for each cell in
+  the ATT. It retains the original outcome units after demeaning or
+  covariate adjustment.
+* `trop_relative()` expresses the ATT as a fraction of the estimated mean
+  outcome without treatment. It reuses the bootstrap and calculates the
+  denominator over the cells in each draw. Both new functions require a
+  fit from version 0.5.0 or later.
+* `trop_control(time_center = "midpoint")` centers the global time weights
+  on the midpoint of the treated block for tuning, estimation and inference.
+  The default, `"python"`, retains the authors' half-period offset.
+* The default `svd = "auto"` uses a smaller eigenvalue problem when the
+  penalty allows it. Use `trop_control(svd = "full")` for the direct
+  decomposition used in 0.4.0. Rounding can change close tuning decisions.
+  Checkpoints include the choice of decomposition.
+* New fits inherit from `fasttrop` and `trop` so they print correctly when
+  another package registers a method for `trop`. The package reads its
+  installed version once per session.
+* The benchmarks now include the C++ solver in cfcompare 0.2.2 and its
+  development version. Thanks to Takuma Iwasaki for reporting the update
+  in [issue 11](https://github.com/farach/fasttrop/issues/11).
+
 # fasttrop 0.4.0
 
 This version adds tools for long studies. It adds diagnostics for each

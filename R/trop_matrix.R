@@ -76,7 +76,8 @@ trop_prepare <- function(Y, W, method = c("local", "global"), lambda = NULL, gri
   if (!inherits(control, "trop_control")) control <- do.call(trop_control, as.list(control))
   check_count(max_cycles, "max_cycles")
   check_flag(demean, "demean")
-  if (!is.numeric(conf_level) || length(conf_level) != 1L || conf_level <= 0 || conf_level >= 1) {
+  if (!is.numeric(conf_level) || length(conf_level) != 1L || !is.finite(conf_level) ||
+      conf_level <= 0 || conf_level >= 1) {
     stop("`conf_level` must be more than 0 and less than 1.", call. = FALSE)
   }
   if (!is.null(strata) && !is.null(boot_rows)) {
@@ -89,6 +90,7 @@ trop_prepare <- function(Y, W, method = c("local", "global"), lambda = NULL, gri
   }
   if (!is.null(lambda)) lambda <- as_lambda(lambda)
   p <- as_panel_inputs(Y, W)
+  original <- p$Y
   event <- as_event_time(event_time, p$W, p$obs, rownames(Y))
   n_excluded <- 0L
   excluded <- NULL
@@ -201,7 +203,7 @@ trop_prepare <- function(Y, W, method = c("local", "global"), lambda = NULL, gri
       resample <- "custom"
     }
   }
-  list(p = p, design = design, never = never, method = method, lambda = lambda, grid = grid,
+  list(p = p, original = original, design = design, never = never, method = method, lambda = lambda, grid = grid,
        max_cycles = as.integer(max_cycles), cells = cells, Yc = Yc, oc = oc, Wz = Wz, Xc = Xc,
        X = Xp, Xb = Xb, resid = resid, cov = cov,
        sets = sets, set_size = size, init = init, se = se,
@@ -305,7 +307,7 @@ trop_run <- function(plan) {
     eligible <- matrix(as.integer(is.finite(est$tau)), nrow(p$W), ncol(p$W))
     bs <- .Call(C_bootstrap, p$Yb, p$W, p$obs, plan$Xb, plan$resid, if (plan$method == "local") 0L else 1L,
                 as.integer(if (plan$method == "global") design$k else 0L), lambda, plan$rows, ctrl,
-                eligible, NULL, 0L, NULL, FALSE)
+                eligible, NULL, 0L, NULL, FALSE, plan$original)
     kernel <- kernel + bs$kernel_seconds
     phase[["bootstrap"]] <- bs$kernel_seconds
     diagnostics <- boot_diagnostics(bs$diagnostics)
@@ -314,12 +316,7 @@ trop_run <- function(plan) {
     ok <- draws[is.finite(draws)]
     if (length(ok) >= 2L) {
       std_error <- stats::sd(ok)
-      a <- (1 - plan$conf_level) / 2
-      ci <- if (plan$ci == "normal") {
-        est$att + c(-1, 1) * stats::qnorm(1 - a) * std_error
-      } else {
-        unname(stats::quantile(ok, c(a, 1 - a), type = 7, names = FALSE))
-      }
+      ci <- att_interval(est$att, ok, std_error, plan$conf_level, plan$ci)
     }
     if (length(ok) < length(draws)) {
       warning(sprintf("In %d of %d bootstrap draws, no treated cell has an effect. The standard error and the interval do not use these draws.",
@@ -330,7 +327,8 @@ trop_run <- function(plan) {
               call. = FALSE)
     }
     boot <- list(draws = draws, n_failed = length(draws) - length(ok), resample = plan$resample,
-                 strata = plan$stratified, rows = plan$rows1, diagnostics = diagnostics)
+                 strata = plan$stratified, rows = plan$rows1, diagnostics = diagnostics,
+                 observed = bs$observed)
   }
 
   structure(
@@ -342,6 +340,7 @@ trop_run <- function(plan) {
       n_treated_cells = design$n_treated_cells, n_excluded_cells = plan$n_excluded,
       n_skipped = n_skipped,
       n_nonconverged = n_nonconv, n_failed = n_failed, tau = tau, cv = cv, boot = boot,
+      observed = plan$original[is.finite(tau)],
       covariates = covariates, control = plan$control, demean = plan$demean,
       panel = list(Y = p$Yb, W = p$W, X = plan$Xb, resid = plan$resid, excluded = plan$excluded,
                    event = plan$event),
@@ -352,8 +351,17 @@ trop_run <- function(plan) {
                     bootstrap_seconds = phase[["bootstrap"]]),
       units = plan$dimnames[[1L]], times = plan$dimnames[[2L]], call = NULL
     ),
-    class = "trop"
+    class = c("fasttrop", "trop")
   )
+}
+
+att_interval <- function(estimate, draws, se, level, ci) {
+  a <- (1 - level) / 2
+  if (ci == "normal") {
+    estimate + c(-1, 1) * stats::qnorm(1 - a) * se
+  } else {
+    stats::quantile(draws, c(a, 1 - a), type = 7, names = FALSE)
+  }
 }
 
 trace_frame <- function(m) {

@@ -122,7 +122,16 @@ grid_boundary <- function(lambda, grid) {
   unlist(lapply(c("time", "unit", "nn"), one), use.names = FALSE)
 }
 
-package_info <- function() {
+# The installed DESCRIPTION is constant for the lifetime of this namespace.
+package_info <- local({
+  info <- NULL
+  function() {
+    if (is.null(info)) info <<- read_package_info()
+    info
+  }
+})
+
+read_package_info <- function() {
   d <- tryCatch(
     suppressWarnings(read.dcf(system.file("DESCRIPTION", package = "fasttrop"),
                               fields = c("Version", "RemoteSha", "GithubSHA1"))),

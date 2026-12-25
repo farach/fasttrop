@@ -42,6 +42,12 @@ print.trop <- function(x, digits = 4L, ...) {
   invisible(x)
 }
 
+# Other packages also register print.trop. Give new fits their own method
+# while keeping the original one for existing serialized fits.
+#' @rdname trop-methods
+#' @export
+print.fasttrop <- print.trop
+
 #' @rdname trop-methods
 #' @export
 summary.trop <- function(object, ...) {
@@ -134,9 +140,19 @@ vcov.trop <- function(object, ...) matrix(object$std.error^2, 1L, 1L, dimnames =
 #' @param row.names,optional Not used.
 #' @export
 as.data.frame.trop <- function(x, row.names = NULL, optional = FALSE, ...) {
-  idx <- which(!is.na(x$tau), arr.ind = TRUE)
-  idx <- idx[order(idx[, 1], idx[, 2]), , drop = FALSE]
+  trop_cell_frame(x, FALSE)
+}
+
+trop_cell_frame <- function(x, counterfactual) {
+  idx <- which(is.finite(x$tau), arr.ind = TRUE)
+  ord <- order(idx[, 1], idx[, 2])
+  idx <- idx[ord, , drop = FALSE]
   units <- if (!is.null(x$units)) x$units[idx[, 1]] else idx[, 1]
   times <- if (!is.null(x$times)) x$times[idx[, 2]] else idx[, 2]
-  data.frame(unit = units, time = times, tau = x$tau[idx], row.names = NULL)
+  out <- data.frame(unit = units, time = times, tau = x$tau[idx], row.names = NULL)
+  if (counterfactual) {
+    out$observed <- x$observed[ord]
+    out$counterfactual <- out$observed - out$tau
+  }
+  out
 }

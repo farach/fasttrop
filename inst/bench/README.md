@@ -1,9 +1,9 @@
 # Benchmarks
 
-This folder has two benchmarks. The first benchmark measures the cost of the R
-code. It compares the R package with a C program that uses the same C core.
-The second benchmark compares fasttrop with the other implementations of the
-TROP estimator.
+The scripts compare the R and C paths, time other TROP implementations
+on the same panels and measure the cost of covariates. Run them from a
+source checkout. The tarball that `R CMD build` makes omits the panel
+CSV files.
 
 ## R and C with the same C core
 
@@ -44,33 +44,12 @@ The script writes these files:
 - `results-pooled.csv`: the geometric mean of the ratio of R time to C time
   for runs of one second or more, with a 95% interval
 
-In the last run, the script used 3 rounds, 1 thread and 4 threads, and four
-workloads. The times were from approximately 0.006 s to 15 s. The tuning
-parameters, the estimates, and the bootstrap draws were the same for all paths
-and for the two numbers of threads.
-
-There were 18 pairs of runs of one second or more. For these pairs, the
-geometric mean of the ratio was 0.996 for `trop_run()`, with a 95% interval of
-0.970 to 1.023. For `trop_matrix()`, it was 1.012, with a 95% interval of
-0.983 to 1.041. For the smallest workload, `trop_run()` added approximately
-0.3 ms for each call. The full `trop_matrix()` call added 0.8 ms to 1.7 ms. In
-the limits of this measurement, the R package has the same speed as the C
-program.
-
-| Workload | Threads | C program (s) | `trop_run()` (s) | `trop_matrix()` (s) |
-|---|---|---|---|---|
-| Local, fixed lambda, no bootstrap, 20 x 12 | 1 | 0.0204 | 0.0207 | 0.0221 |
-| | 4 | 0.0056 | 0.0060 | 0.0064 |
-| Local, fixed lambda, 100 bootstrap draws, 30 x 20 | 1 | 14.38 | 14.10 | 15.70 |
-| | 4 | 3.99 | 3.88 | 3.75 |
-| Local, CV on 60 cells, 50 draws, 30 x 20 | 1 | 4.80 | 4.34 | 4.69 |
-| | 4 | 1.12 | 1.17 | 1.15 |
-| Global, placebo CV with 50 sets, 200 draws, 50 x 30 | 1 | 7.03 | 7.21 | 7.81 |
-| | 4 | 1.86 | 1.85 | 1.89 |
-
-The values are medians of three rounds. The function `trop_run()` starts the
-C calculations for a prepared plan. The function `trop_matrix()` is the full
-function call, with the input checks and the random draws.
+For the December 2026 measurements we used
+`Rscript inst/bench/run_benchmark.R 3 1,4 1`. The shortest workload uses
+25 repetitions per round. The other three use one. The driver checks
+the selected penalties, estimates, bootstrap effects and observed means
+against R before timing each workload. It also checks agreement across
+thread counts. A mismatch stops the script.
 
 ### Windows power throttling
 
@@ -86,42 +65,75 @@ does not change the results. On other operating systems, it has no effect.
 
 ## Comparison with the other implementations
 
-The scripts `reference_timings.R` and `reference_timings.py` use the same two
-panels and the same fixed tuning parameters. Each package uses its default
-solver options. The scripts measure three tasks: the local ATT, the global ATT,
-and one calculation of the leave-one-out criterion for all untreated cells.
+### December 2026 update
 
-To run the comparison, do these steps in the package folder:
+Takuma Iwasaki [reported the change to a compiled solver](https://github.com/farach/fasttrop/issues/11).
+The original comparison used an earlier R solver and timed a single
+cfcompare fit against the fastest of several fasttrop matrix calls.
+The new comparison gives both R packages the same long data frame and
+times the full `trop()` call. Each package gets one warm-up, followed by
+five timed calls in rotating order. The CSV files report median seconds.
 
-1. Run `Rscript inst/bench/reference_timings.R`.
-2. Clone the repositories of `trop` and `diff-diff`.
-3. Run `python inst/bench/reference_timings.py <trop> <diff-diff>` with the
-   folders of the two repositories.
-4. Run `Rscript inst/bench/reference_timings.R combine`.
+Both panels are the original saved CSVs. The settings are time decay 0.3,
+unit decay 0.8 and nuclear-norm penalty 0.5. We disabled standard errors and
+used the default solver tolerance in each package. The local comparison
+uses cfcompare's `convention = "paper"` for a separate fit per cell.
+The global comparison uses `"python"` to match the time center of the
+authors' block estimator. Both conventions apply the supplied penalty
+without a floor. The development build of cfcompare also fixes an issue
+with extreme time decay. These two panels use moderate decay.
 
-The file `reference-timings.csv` has the results. A column gives each time as
-a multiple of the time of fasttrop with one thread. The panels have 20 units
-and 15 periods, and 40 units and 20 periods. The tuning parameters are
-(time, unit, nn) = (0.3, 0.8, 0.5). An empty cell shows that the package does
-not have the method.
+| Task | Panel | fasttrop 0.4.0 | fasttrop 0.5.0 | cfcompare 0.2.2 | cfcompare 0.2.2.9000 |
+|---|---|---:|---:|---:|---:|
+| Local ATT | 20 x 15 | 49.2 ms | 25.9 ms | 36.2 ms | 34.3 ms |
+| Local ATT | 40 x 20 | 305.6 ms | 146.2 ms | 180.9 ms | 182.9 ms |
+| Global ATT | 20 x 15 | 8.66 ms | 2.36 ms | 5.28 ms | 4.31 ms |
+| Global ATT | 40 x 20 | 12.81 ms | 4.44 ms | 8.02 ms | 7.02 ms |
+| Leave-one-out score, 284 cells | 20 x 15 | 753 ms | 443 ms | | |
 
-| Task | Panel | fasttrop, 1 thread | fasttrop, 4 threads | Authors' `trop` | `diff-diff` | `cfcompare` |
-|---|---|---|---|---|---|---|
-| Local ATT | 20 x 15 | 0.044 s | 0.016 s | | 3.42 s | 5.93 s |
-| Local ATT | 40 x 20 | 0.33 s | 0.088 s | | 9.33 s | 49.7 s |
-| Global ATT | 20 x 15 | 0.0032 s | 0.0040 s | 0.100 s | 0.551 s | |
-| Global ATT | 40 x 20 | 0.010 s | 0.0084 s | 0.252 s | 0.951 s | |
-| One evaluation of the leave-one-out criterion, 284 cells | 20 x 15 | 0.85 s | 0.20 s | | 56.6 s | |
+These are one-thread results. The four ATTs differed by less than
+`1e-12` between fasttrop versions and by at most `5.1e-7` between
+fasttrop and cfcompare. We did not time a leave-one-out score in cfcompare.
 
-With one thread, fasttrop was 25 to 31 times faster than the authors' package
-for the global method. It was 29 to 174 times faster than `diff-diff` in
-Python, and 136 to 152 times faster than `cfcompare`. The ATTs of fasttrop and
-the Python packages had a difference of less than 1e-5. The ATTs of
-`cfcompare` had a difference of up to 0.006. Thus, `cfcompare` does not
-calculate exactly the same value.
+### How to reproduce the comparison
 
-`diff-diff` ran in Python only, because its optional Rust code was not
-available. With the Rust code, its times can be shorter.
+We used Windows 11, R 4.6.1, GCC 14.3.0, R's reference BLAS and LAPACK,
+and bench 1.1.4. Install fasttrop and cfcompare in two separate R libraries
+with the following revisions. Install bench on both library paths or in
+a shared library. Run each command in a fresh process with the appropriate
+library first on `.libPaths()`.
+
+| Run | fasttrop | cfcompare |
+|---|---|---|
+| baseline | [0.4.0](https://github.com/farach/fasttrop/tree/8704ee6418c36c40a8aae33ea5a331e83a9967b1) | [0.2.2](https://github.com/takuma1102/cfcompare/tree/5e21d46a9a8e0346958c709edfa470dbc3b26cd7) |
+| current | 0.5.0 from this checkout | [0.2.2.9000](https://github.com/takuma1102/cfcompare/tree/b31436db79c2b6e379a2f9a3b1939848c8a035cc) |
+
+The Python environment used CPython 3.12.13, NumPy 2.5.5, pandas 3.1.2,
+SciPy 1.18.1, CVXPY 1.9.4, Clarabel 0.11.1 and joblib 1.6.0. Supply
+the source checkouts of [trop 0.1.11](https://github.com/zhaonanq/TROP-Estimator/tree/43738cdaa8eb8356566903bb010bbf6ce4cb31b9)
+and [diff-diff 4.3.0](https://github.com/igerber/diff-diff/tree/51fce189500c6c6ff02a44f5cc067d7cd0d0488e).
+The Python script runs without the optional Rust extension. It calls the
+fixed-penalty routines directly and takes the median of three runs after
+one warm-up. With diff-diff's default limit of 100 iterations, 36 of 284
+leave-one-out fits did not converge. We set `max_iter=5000` and kept
+`tol=1e-6`. Large differences in the interfaces and solver stopping rules
+make these timings specific to the tested configurations.
+
+```sh
+Rscript inst/bench/reference_timings.R baseline
+Rscript inst/bench/reference_timings.R current
+python inst/bench/reference_timings.py <path-to-TROP-Estimator> <path-to-diff-diff>
+Rscript inst/bench/reference_timings.R combine
+```
+
+The first three commands write `reference-timings-baseline.csv`,
+`reference-timings-r.csv` and `reference-timings-python.csv`. The last
+command writes `reference-timings.csv`. Each row gives elapsed time, the
+estimate or score, the ratio to fasttrop 0.5.0 on one thread and the
+absolute difference from that result. The script rejects missing or
+duplicate results, nonfinite values, differences above `1e-4` in ATT or
+`1e-2` in the summed score, and any change in the fasttrop result across
+thread counts.
 
 ## The time cost of covariates
 
@@ -143,8 +155,6 @@ Rscript inst/bench/covariate_timings.R 8 3
 ## Notes on the times
 
 The times depend on the computer, the compiler, the BLAS library, and the
-number of threads. Other work on the computer also changes the times. All
-benchmarks used the reference BLAS and LAPACK of R. A faster BLAS, for example
-OpenBLAS, can make the times of fasttrop shorter. When R uses a faster BLAS,
-fasttrop also uses it. In the Python runs, each package used its default
-solver options.
+number of threads. Other work on the computer also changes the times.
+The R comparisons used R's reference BLAS and LAPACK. Python used the
+libraries supplied with its binary wheels.

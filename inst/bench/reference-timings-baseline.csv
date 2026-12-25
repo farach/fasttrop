@@ -1,0 +1,10 @@
+"panel","task","implementation","seconds","value"
+"panel_20x15","local ATT, fixed lambda","fasttrop 0.4.0 (C, 1 thread)",0.0492098999966402,0.838196785056763
+"panel_20x15","local ATT, fixed lambda","cfcompare 0.2.2 (C++)",0.0361597000010079,0.83819628021223
+"panel_20x15","global ATT, fixed lambda","fasttrop 0.4.0 (C, 1 thread)",0.00865859999612439,0.841768014442824
+"panel_20x15","global ATT, fixed lambda","cfcompare 0.2.2 (C++)",0.00528019999910612,0.841768212469983
+"panel_20x15","LOOCV Q(lambda), all untreated cells","fasttrop 0.4.0 (C, 1 thread)",0.752820899986546,200.612094417135
+"panel_40x20","local ATT, fixed lambda","fasttrop 0.4.0 (C, 1 thread)",0.305590499992832,0.978058749962752
+"panel_40x20","local ATT, fixed lambda","cfcompare 0.2.2 (C++)",0.180870999989565,0.978058706672588
+"panel_40x20","global ATT, fixed lambda","fasttrop 0.4.0 (C, 1 thread)",0.0128089999925578,0.93898275263363
+"panel_40x20","global ATT, fixed lambda","cfcompare 0.2.2 (C++)",0.00801669999782462,0.938982752953262

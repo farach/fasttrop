@@ -729,7 +729,7 @@ effects_boot <- function(fit, ids, sizes, rows, wt, checkpoint = NULL, progress 
   eligible <- matrix(as.integer(is.finite(fit$tau)), N, TT)
   run <- function(idx) {
     .Call(C_bootstrap, P$Y, P$W, obs, P$X, isTRUE(P$resid), 0L, 0L, fit$lambda,
-          r0[idx, , drop = FALSE], ctrl, eligible, gid, G, uw, isTRUE(wt$per_unit))
+          r0[idx, , drop = FALSE], ctrl, eligible, gid, G, uw, isTRUE(wt$per_unit), NULL)
   }
   t0 <- Sys.time()
   if (is.null(checkpoint) && !progress) {

@@ -20,6 +20,7 @@
 #define FCONE
 #endif
 
+#include <float.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,7 +55,7 @@ typedef struct {
   int *perm;
   /* fail is 1 after an SVD failure in the current fit. fault is the fault
    * test of the current fit (refer to trop_opts). */
-  int fail, fault;
+  int fail, fault, full_svd;
 } ws_t;
 
 static void ws_free(ws_t *ws) {
@@ -185,6 +186,54 @@ static int svd_thin(ws_t *ws, const double *Gin) {
   return 0;
 }
 
+/* If G is tall and V diagonalizes G'G, thresholding gives
+ * (G V) diag(1 - thr/s) V' for the retained singular values s. For a
+ * wide G use the left eigenvectors instead. Reuse the SVD scratch space. */
+static int svt_gram(ws_t *ws, const double *G, double thr, double *out) {
+  int n = ws->N, t = ws->T, k = ws->K, tall = n >= t;
+  int inner = tall ? n : t;
+  size_t nt = (size_t) n * t;
+  double norm2 = 0.0;
+  for (size_t i = 0; i < nt; i++) norm2 += G[i] * G[i];
+  /* Forming the cross-product squares the condition number. Avoid this
+   * path when small singular values could survive the threshold. */
+  if (!isfinite(norm2) || norm2 < DBL_MIN || thr < 1e-4 * sqrt(norm2)) return 0;
+  double one = 1.0, zero = 0.0;
+  double *v = ws->A;
+  F77_CALL(dsyrk)("U", tall ? "T" : "N", &k, &inner, &one, G, &n,
+                  &zero, v, &k FCONE FCONE);
+  int info = 0;
+  F77_CALL(dsyev)("V", "U", &k, v, &k, ws->S, ws->work, &ws->lwork, &info FCONE FCONE);
+  if (info != 0) return 0;
+  int r = 0;
+  double cutoff = (thr + SVT_EPS) * (thr + SVT_EPS);
+  double margin = 16.0 * DBL_EPSILON * inner * norm2;
+  for (int j = 0; j < k; j++) {
+    double d = ws->S[j];
+    if (!isfinite(d) || d < -margin || fabs(d - cutoff) <= margin) return 0;
+    if (d > cutoff) r++;
+  }
+  if (!r) { memset(out, 0, nt * sizeof(double)); return 1; }
+  /* dsyev returns ascending eigenvalues. Project onto the last r vectors
+   * before scaling them so the shrinkage is applied exactly once. */
+  v += (size_t) (k - r) * k;
+  if (tall) {
+    F77_CALL(dgemm)("N", "N", &n, &r, &t, &one, G, &n, v, &k, &zero, ws->U, &n FCONE FCONE);
+  } else {
+    F77_CALL(dgemm)("T", "N", &r, &t, &n, &one, v, &k, G, &n, &zero, ws->VT, &r FCONE FCONE);
+  }
+  for (int j = 0; j < r; j++) {
+    double scale = 1.0 - thr / sqrt(ws->S[k - r + j]);
+    for (int i = 0; i < k; i++) v[i + (size_t) j * k] *= scale;
+  }
+  if (tall) {
+    F77_CALL(dgemm)("N", "T", &n, &t, &r, &one, ws->U, &n, v, &k, &zero, out, &n FCONE FCONE);
+  } else {
+    F77_CALL(dgemm)("N", "N", &n, &t, &r, &one, v, &k, ws->VT, &r, &zero, out, &n FCONE FCONE);
+  }
+  return 1;
+}
+
 /* Singular-value soft-thresholding: Lout = U diag((s - thr)_+) V'. If the SVD
  * fails, the function sets ws->fail to 1 and Lout to 0. */
 static void svt(ws_t *ws, const double *Gin, double thr, double *Lout) {
@@ -192,6 +241,7 @@ static void svt(ws_t *ws, const double *Gin, double thr, double *Lout) {
   size_t NT = (size_t) N * (size_t) T;
   if (!(thr > 0.0)) { memcpy(Lout, Gin, NT * sizeof(double)); return; }
   if (!isfinite(thr)) { memset(Lout, 0, NT * sizeof(double)); return; }
+  if (!ws->full_svd && !ws->fault && K >= 8 && svt_gram(ws, Gin, thr, Lout)) return;
   if (svd_thin(ws, Gin) != 0) {
     ws->fail = 1;
     memset(Lout, 0, NT * sizeof(double));
@@ -652,6 +702,7 @@ static int fit_ws_prox(ws_t *ws, const double *Y, const double *w, double lam,
 static int fit_any(ws_t *ws, const double *Y, const double *w, double lam,
                    const trop_opts *o, int *iters) {
   ws->fail = 0;
+  ws->full_svd = o->full_svd;
   ws->fault = (o->fault & 4) ? 0 : (o->fault & 3);
   int conv;
   if (ws->p > 0 && o->solver == 1) {
@@ -974,7 +1025,7 @@ static double mean_scaled(const double *x, size_t n) {
   double m = 0.0, s = 0.0;
   size_t c = 0;
   for (size_t i = 0; i < n; i++) if (isfinite(x[i]) && fabs(x[i]) > m) m = fabs(x[i]);
-  for (size_t i = 0; i < n; i++) if (isfinite(x[i])) { s += x[i] / m; c++; }
+  for (size_t i = 0; i < n; i++) if (isfinite(x[i])) { if (m > 0.0) s += x[i] / m; c++; }
   if (c == 0) return NAN;
   return (m > 0.0) ? m * (s / (double) c) : 0.0;
 }
@@ -1457,7 +1508,7 @@ static int global_estimate_ws(ws_t *ws, const prep_t *q, const int *W, const int
                               unsigned char *status, double *phi) {
   int N = q->N, T = q->T, pre = T - k;
   if (n_treated < 1 || k < 1 || pre < 1) return TROP_ERR_INPUT;
-  double center = (double) T - (double) k / 2.0;
+  double center = (double) T - (double) k / 2.0 - (o->midpoint ? 0.5 : 0.0);
   for (int s = 0; s < T; s++) theta[s] = exp(-lt * fabs((double) s - center));
   /* In a block design, the cells before the treatment are untreated. Thus,
    * ctrl shows which of these cells have an outcome. As in diff-diff, the
@@ -1804,7 +1855,8 @@ int trop_bootstrap(const trop_panel *p, int method, int k, double lam_time,
                    double lam_unit, double lam_nn, const int *rows, int B,
                    const trop_opts *opt, trop_interrupt_fn chk, double *draws,
                    int *diag, const int *eligible, const int *gid, int n_layers,
-                   int n_groups, const double *uw, int per_unit, double *gdraws) {
+                   int n_groups, const double *uw, int per_unit, double *gdraws,
+                   const double *original, double *observed) {
   int N = p->N, T = p->T;
   int groups = gid != NULL && gdraws != NULL && n_layers > 0 && n_groups > 0 && method == 0;
   if (gdraws && n_groups > 0) {
@@ -1926,6 +1978,21 @@ int trop_bootstrap(const trop_panel *p, int method, int k, double lam_time,
           group_means(N, T, tau, rb, gid, n_layers, n_groups, uw, gscale, per_unit, gsum, gw,
                       rcnt, touched, gout);
           for (int g = 0; g < n_groups; g++) gdraws[(size_t) b + (size_t) B * g] = gout[g];
+        }
+        if (observed && original) {
+          /* The resample can lose support for individual cells. Use the
+           * exact same cells as this draw's ATT, including duplicate rows.
+           * The effects buffer is free after group aggregation. */
+          size_t used = 0;
+          if (rc == TROP_OK && isfinite(a)) {
+            for (int t = 0; t < T; t++) {
+              for (int i = 0; i < N; i++) {
+                if (status[i + (size_t) N * t] == 1)
+                  tau[used++] = original[rb[i] + (size_t) N * t];
+              }
+            }
+          }
+          observed[b] = mean_scaled(tau, used);
         }
       }
       prep_free(q); ws_free(ws); free(theta); free(omega); free(avg); free(tau);

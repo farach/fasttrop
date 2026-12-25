@@ -78,6 +78,38 @@ head(as.data.frame(fit))
 The function `as.data.frame()` gives the effect for each treated cell. The ATT
 is the mean of these effects.
 
+## What would have happened without treatment?
+
+`trop_counterfactual()` shows the outcomes with and without treatment for
+the cells that contributed to the ATT. With practice data we can compare
+the predictions with the known untreated outcomes in `y0`.
+
+```{r}
+cells <- trop_counterfactual(fit)
+check <- merge(cells, panel[c("unit", "time", "y0")], by = c("unit", "time"))
+head(check)
+mean(check$counterfactual - check$y0)
+```
+
+For a percentage change, use an outcome with a meaningful zero. Suppose
+`y` records the difference between weekly sales and a baseline of 100
+dollars. The next fit uses sales in dollars and the same tuning parameters.
+
+```{r}
+panel$sales <- 100 + panel$y
+sales_fit <- trop(panel, "sales", "d", "unit", "time", lambda = fit$lambda,
+                  n_boot = 100, seed = 1)
+change <- trop_relative(sales_fit, ci = "percentile")
+change$counterfactual_mean
+100 * c(estimate = change$estimate, lower = change$conf.low, upper = change$conf.high)
+```
+
+The percentage is 100 times the ATT divided by mean predicted sales without
+treatment. Each draw uses its own mean. If that mean is close to zero or
+changes sign across draws, use the ATT in dollars. Both functions read
+the saved fit, so you can change `conf_level` in `trop_relative()` without
+running the bootstrap again.
+
 ## Let the data select the tuning parameters
 
 TROP has three tuning parameters:

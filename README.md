@@ -45,20 +45,14 @@ for a block design with fixed weights.
 
 ## Why fasttrop
 
-We wanted a TROP estimator for R that is fast and that agrees with the
-reference implementations. The tuning step and the bootstrap calculate
-thousands of fits. Thus, speed is important.
+A local fit can involve thousands of models. fasttrop runs these fits in
+C and distributes independent fits across threads. The global method fits
+one model for a block of treated cells. Both methods support covariates,
+cross-validation and a unit bootstrap.
 
-When we started fasttrop, these implementations were available:
-
-- The authors of the method wrote the Python package `trop`. It has the global
-  method for a block design.
-- The Python package `diff-diff` has the local method and the global method.
-- The R package `cfcompare` on GitHub has the local method in R code.
-
-fasttrop has the local method and the global method. In our benchmarks with
-fixed tuning parameters and one thread, fasttrop was 25 to 174 times faster
-than the Python packages. It was 136 to 152 times faster than `cfcompare`.
+Use `trop_counterfactual()` to inspect what the model predicts for treated
+cells without treatment. When the outcome has a meaningful zero, you can
+also report the effect as a percentage with `trop_relative()`.
 
 ## Install the package
 
@@ -88,10 +82,29 @@ confint(fit)
 head(as.data.frame(fit)) # The effect for each treated cell
 ```
 
-The cross-validation takes most of the time. To make the example faster, set
-fixed tuning parameters, for example `lambda = c(time = 0.1, unit = 0.5, nn = 1)`.
-With `cv_cells = NULL`, the cross-validation uses all untreated cells, as in
-Eq. 5 of the paper. This takes more time.
+For a quicker first run, supply fixed tuning parameters such as
+`lambda = c(time = 0.1, unit = 0.5, nn = 1)`. With `cv_cells = NULL`, the
+cross-validation uses all untreated cells, as in Eq. 5 of the paper.
+
+### Report a percentage change
+
+Suppose `y` measures how far weekly sales were above or below 100 dollars.
+Add that amount back before calculating a percentage. In a real study, use
+sales in their original units.
+
+```r
+panel$sales <- 100 + panel$y
+sales_fit <- trop(panel, "sales", "d", "unit", "time",
+                  lambda = fit$lambda, n_boot = 200, seed = 2)
+head(trop_counterfactual(sales_fit))
+change <- trop_relative(sales_fit, ci = "percentile")
+100 * c(estimate = change$estimate, lower = change$conf.low, upper = change$conf.high)
+```
+
+The denominator is the estimated mean sales without treatment for the
+cells in the ATT. Each bootstrap draw has its own denominator. If that
+mean is near zero or changes sign across draws, report the effect in
+outcome units.
 
 ## Methods
 
@@ -103,7 +116,10 @@ Eq. 5 of the paper. This takes more time.
 - The global method (`method = "global"`) is the block estimator of the
   authors' package `trop`. It calculates one weighted fit for all treated
   cells. Placebo cross-validation on untreated units selects the tuning
-  parameters. You can use this method only for a block design.
+  parameters. You can use this method only for a block design. The default
+  time weights center half a period after the midpoint of the treated block.
+  To center them on the midpoint, set
+  `control = trop_control(time_center = "midpoint")`.
 
 In a block design, all treated units start the treatment in the same period
 and stay treated. In a staggered design, the start periods are different, but
@@ -127,12 +143,16 @@ effects are different between treated cells.
 ### Covariates
 
 Both methods can use covariates, the term $X_{it}'\phi$ of Eq. 13 in Section
-6.2 of the paper. Give the names of numeric columns:
+6.2 of the paper. This example adds two simulated covariates to the panel.
 
 ```r
-fit <- trop(panel, outcome = "y", treatment = "d", unit = "unit",
-            time = "time", covariates = c("x1", "x2"))
-fit$covariates$coef
+set.seed(3)
+panel$x1 <- rnorm(nrow(panel))
+panel$x2 <- rnorm(nrow(panel))
+adjusted <- trop(panel, outcome = "y", treatment = "d", unit = "unit",
+                 time = "time", covariates = c("x1", "x2"),
+                 lambda = fit$lambda, se = "none")
+adjusted$covariates$coef
 ```
 
 By default (`covariate_method = "joint"`), each weighted fit calculates
@@ -151,8 +171,6 @@ p-values of many tests. The argument `target` keeps some treated cells out of
 the estimate.
 
 ```r
-fit <- trop(panel, outcome = "y", treatment = "d", unit = "unit",
-            time = "time", n_boot = 500)
 trop_effects(fit, by = "event_time")
 ```
 
@@ -229,38 +247,30 @@ of the main checks.
 
 ## Speed
 
-We wanted fasttrop to be fast. The model fits are in the file
-`src/trop_core.c`, which does not use the R API. The R code examines the
-inputs and makes the random draws. It also calculates the standard error and
-the interval from the bootstrap draws, and it makes the result object.
+We timed the same two simulated panels with fixed tuning parameters and no
+bootstrap. The table shows median milliseconds for five runs after a warm-up
+on Windows with R 4.6.1. Each R package received the same long data frame.
 
-A benchmark compared the package with a C program that uses the same C core.
-In the limits of the measurement, the R package had the same speed as the C
-program. For a 20 by 12 panel with fixed tuning parameters and no bootstrap,
-the full R call added 0.8 to 1.7 ms in our benchmark. A call with tuning or a
-bootstrap can add more R time.
+| Method | Panel | fasttrop 0.4.0, 1 thread | fasttrop 0.5.0, 1 thread | fasttrop 0.5.0, 4 threads | cfcompare 0.2.2 | cfcompare 0.2.2.9000 |
+|---|---|---:|---:|---:|---:|---:|
+| Local | 20 x 15 | 49.2 | 25.9 | 13.6 | 36.2 | 34.3 |
+| Local | 40 x 20 | 305.6 | 146.2 | 44.4 | 180.9 | 182.9 |
+| Global | 20 x 15 | 8.66 | 2.36 | 2.24 | 5.28 | 4.31 |
+| Global | 40 x 20 | 12.81 | 4.44 | 4.18 | 8.02 | 7.02 |
 
-The table compares fasttrop with the other implementations. All runs used the
-same panels and the same fixed tuning parameters. An empty cell shows that the
-package does not have the method. Times depend on the computer.
+[cfcompare](https://github.com/takuma1102/cfcompare) has used a C++ solver
+since 0.2.2. We used its `"paper"` convention for local fits and `"python"`
+for global fits. The largest absolute difference in ATT between fasttrop
+and either build of cfcompare was 0.00000051. The comparison covers these
+two panels only. Hardware, solver settings and the size of the panel affect
+the times.
 
-| Task | Panel | fasttrop, 1 thread | Authors' `trop` | `diff-diff` | `cfcompare` |
-|---|---|---|---|---|---|
-| Local ATT | 20 x 15 | 0.044 s | | 3.42 s | 5.93 s |
-| Local ATT | 40 x 20 | 0.33 s | | 9.33 s | 49.7 s |
-| Global ATT | 20 x 15 | 0.0032 s | 0.100 s | 0.551 s | |
-| Global ATT | 40 x 20 | 0.010 s | 0.252 s | 0.951 s | |
-
-`diff-diff` ran in Python only, because its optional Rust code was not
-available. With the Rust code, its times can be shorter. The ATTs of
-`cfcompare` differed by up to 0.006, so it does not calculate exactly the same
-value. On Windows, fasttrop tells Windows not to make its threads slower while
-the C code runs. Refer to `?trop_control`. The folder `inst/bench` has the
-scripts and the saved results of the benchmarks.
+The [speed article](https://farach.github.io/fasttrop/articles/speed.html)
+also compares the Python implementations. The
+[benchmark scripts and results](https://github.com/farach/fasttrop/tree/main/inst/bench)
+include the software versions and the time for leave-one-out scoring.
 
 ## Limits
-
-These limits apply to version 0.4.0:
 
 - Theorem 5.1 of the paper (triple robustness) has a proof only for a block
   design. For other designs, fasttrop gives a warning message.

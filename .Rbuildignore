@@ -1,6 +1,7 @@
 ^data-raw$
 ^tools$
 ^\.git$
+^\.serena$
 ^\.github$
 ^cran-comments\.md$
 ^LICENSE\.md$

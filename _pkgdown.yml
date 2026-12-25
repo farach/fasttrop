@@ -121,6 +121,7 @@ reference:
   desc: Show a fit and get its parts.
   contents:
   - trop-methods
+  - trop_counterfactual
 - title: Plan a study
   desc: Make the treatment and the target from start dates, and count the cells of each group.
   contents:

@@ -55,6 +55,7 @@ effects_fingerprint <- function(fit, rows, gid, G, wt) {
     Y = P$Y, W = P$W, X = P$X, resid = isTRUE(P$resid),
     lambda = unname(as.double(fit$lambda)),
     control = as.double(c(ctrl$max_iter, ctrl$max_inner, ctrl$tol, ctrl$warm, ctrl$solver,
+                          if (is.null(ctrl$svd)) 1 else ctrl$svd,
                           if (is.null(ctrl$fault)) 0 else ctrl$fault)),
     rows = rows, gid = gid, n_groups = as.integer(G),
     unit_weights = if (is.null(wt$u)) NULL else as.double(wt$u),

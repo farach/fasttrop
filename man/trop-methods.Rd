@@ -3,6 +3,7 @@
 \name{trop-methods}
 \alias{trop-methods}
 \alias{print.trop}
+\alias{print.fasttrop}
 \alias{summary.trop}
 \alias{print.summary.trop}
 \alias{coef.trop}
@@ -12,6 +13,8 @@
 \title{Methods for \code{trop} objects}
 \usage{
 \method{print}{trop}(x, digits = 4L, ...)
+
+\method{print}{fasttrop}(x, digits = 4L, ...)
 
 \method{summary}{trop}(object, ...)
 

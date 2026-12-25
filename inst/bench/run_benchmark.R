@@ -65,7 +65,7 @@ write_plan <- function(plan, path) {
   wi(c(nrow(p$Y), ncol(p$Y), if (plan$method == "local") 0L else 1L,
        if (plan$method == "global") plan$design$k else 0L))
   wi(c(ctrl$threads, ctrl$max_iter, ctrl$max_inner, ctrl$solver, ctrl$warm, plan$max_cycles,
-       ctrl$throttle))
+       ctrl$throttle, ctrl$svd, ctrl$time_center))
   wd(ctrl$tol)
   wi(c(length(plan$grid$time), length(plan$grid$unit), length(plan$grid$nn)))
   wd(plan$grid$time); wd(plan$grid$unit); wd(plan$grid$nn)
@@ -91,8 +91,9 @@ run_driver <- function(plan_path, out_path, reps, B) {
   on.exit(close(con))
   head <- readBin(con, "double", 8L)
   draws <- readBin(con, "double", B)
+  observed <- readBin(con, "double", B)
   list(lambda = head[1:3], att = head[4], total = head[5], search = head[6],
-       estimate = head[7], boot = head[8], draws = draws)
+       estimate = head[7], boot = head[8], draws = draws, observed = observed)
 }
 
 # On Windows, proc.time() has a resolution of 10 ms. Thus, use a clock with a
@@ -163,6 +164,12 @@ for (cf in configs) {
       thread_draw_diff <- if (B > 0L) max(abs(fit$boot$draws - reference[[key]]$boot$draws)) else 0
     }
 
+    stopifnot(same_lambda, att_diff == 0, draw_diff == 0, thread_att_diff == 0,
+              thread_draw_diff == 0, identical(fit$lambda, reference[[key]]$lambda))
+    if (B > 0L) {
+      stopifnot(identical(fit$boot$observed, drv$observed),
+                identical(fit$boot$observed, reference[[key]]$boot$observed))
+    }
     n_in <- if (is.null(cf$inner)) inner else cf$inner
     t_drv <- t_run <- t_full <- double(rounds)
     for (r in seq_len(rounds)) {

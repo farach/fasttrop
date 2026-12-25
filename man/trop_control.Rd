@@ -11,7 +11,9 @@ trop_control(
   threads = trop_threads(),
   warm = TRUE,
   solver = c("prox", "block"),
-  throttle = FALSE
+  throttle = FALSE,
+  svd = c("auto", "full"),
+  time_center = c("python", "midpoint")
 )
 }
 \arguments{
@@ -49,6 +51,19 @@ With \code{FALSE}, the default, each thread that runs the C code of fasttrop
 tells Windows not to use power throttling on it. When the C code stops,
 Windows controls the thread again. With \code{TRUE}, Windows uses its usual
 policy. On other operating systems, this option has no effect.}
+
+\item{svd}{With \code{"auto"}, the solver can apply the nuclear-norm penalty
+using the eigenvectors of the smaller cross-product matrix. It falls
+back to a direct singular value decomposition for small problems, small
+thresholds relative to the matrix norm, or numerical uncertainty.
+Use \code{"full"} to always use the direct decomposition, as in version 0.4.0.
+Rounding can change the last digits and the selection between close scores.}
+
+\item{time_center}{Center of the global time weights. The default,
+\code{"python"}, is half a period after the midpoint of the treated block,
+as in the authors' Python package. Use \code{"midpoint"} for the midpoint
+itself. This choice applies to placebo tuning, estimation, and bootstrap
+draws. Local fits always center the weights on the target cell.}
 }
 \value{
 A list of class \code{trop_control}.

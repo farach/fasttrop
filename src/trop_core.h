@@ -19,6 +19,8 @@ typedef struct {
   int threads;    /* OpenMP threads, with 1 for values less than 1 */
   int warm;       /* 1: start from the previous fit of the unit, 0: start from zero */
   int solver;     /* 0: accelerated proximal gradient, 1: block coordinate method */
+  int full_svd;   /* 1: always use the direct SVD */
+  int midpoint;   /* 1: center global time weights at the block midpoint */
   int throttle;   /* 0: no Windows power throttling for C threads, 1: Windows policy */
   /* Fault test of the SVD, for the package tests only. The value 0 gives the
    * usual calculation. Bit 1 makes each dgesdd call fail, and bit 2 also makes
@@ -162,12 +164,14 @@ int trop_global_search(const trop_panel *pc, int k, const int *sets, int n_sets,
  * The weight of a cell is uw[i] for its original unit i, or 1 if uw is NULL.
  * If per_unit is 1, the function divides this weight by the number of cells
  * of the resampled row in the group. Then each row has the total weight uw[i]
- * in each group that it is in. */
+ * in each group that it is in. With original outcomes and an observed
+ * output buffer, also return the mean over the cells used in each draw. */
 int trop_bootstrap(const trop_panel *p, int method, int k, double lam_time,
                    double lam_unit, double lam_nn, const int *rows, int B,
                    const trop_opts *opt, trop_interrupt_fn chk, double *draws,
                    int *diag, const int *eligible, const int *gid, int n_layers,
-                   int n_groups, const double *uw, int per_unit, double *gdraws);
+                   int n_groups, const double *uw, int per_unit, double *gdraws,
+                   const double *original, double *observed);
 
 /* Wall-clock time in seconds from a high-resolution monotonic timer, in
  * trop_os.c. */

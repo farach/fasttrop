@@ -31,6 +31,17 @@
 #'   tells Windows not to use power throttling on it. When the C code stops,
 #'   Windows controls the thread again. With `TRUE`, Windows uses its usual
 #'   policy. On other operating systems, this option has no effect.
+#' @param svd With `"auto"`, the solver can apply the nuclear-norm penalty
+#'   using the eigenvectors of the smaller cross-product matrix. It falls
+#'   back to a direct singular value decomposition for small problems, small
+#'   thresholds relative to the matrix norm, or numerical uncertainty.
+#'   Use `"full"` to always use the direct decomposition, as in version 0.4.0.
+#'   Rounding can change the last digits and the selection between close scores.
+#' @param time_center Center of the global time weights. The default,
+#'   `"python"`, is half a period after the midpoint of the treated block,
+#'   as in the authors' Python package. Use `"midpoint"` for the midpoint
+#'   itself. This choice applies to placebo tuning, estimation, and bootstrap
+#'   draws. Local fits always center the weights on the target cell.
 #'
 #' @return A list of class `trop_control`.
 #' @examples
@@ -38,8 +49,11 @@
 #' @export
 trop_control <- function(max_iter = 100L, max_inner = 10L, tol = 1e-6,
                          threads = trop_threads(), warm = TRUE,
-                         solver = c("prox", "block"), throttle = FALSE) {
+                         solver = c("prox", "block"), throttle = FALSE,
+                         svd = c("auto", "full"), time_center = c("python", "midpoint")) {
   solver <- match.arg(solver)
+  svd <- match.arg(svd)
+  time_center <- match.arg(time_center)
   check_count(max_iter, "max_iter")
   check_count(max_inner, "max_inner")
   check_count(threads, "threads")
@@ -55,7 +69,8 @@ trop_control <- function(max_iter = 100L, max_inner = 10L, tol = 1e-6,
   structure(
     list(max_iter = as.integer(max_iter), max_inner = as.integer(max_inner),
          tol = as.double(tol), threads = as.integer(threads), warm = as.integer(warm),
-         solver = if (solver == "block") 1L else 0L, throttle = as.integer(throttle)),
+         solver = if (solver == "block") 1L else 0L, throttle = as.integer(throttle),
+         svd = as.integer(svd == "full"), time_center = as.integer(time_center == "midpoint")),
     class = "trop_control"
   )
 }
@@ -117,7 +132,8 @@ trop_grid <- function(time = c(0, 0.1, 0.5, 1, 2, 5),
 }
 
 check_count <- function(x, name) {
-  if (!is.numeric(x) || length(x) != 1L || is.na(x) || x < 1 || x != round(x)) {
+  if (!is.numeric(x) || length(x) != 1L || !is.finite(x) || x < 1 ||
+      x > .Machine$integer.max || x != round(x)) {
     stop(sprintf("`%s` must be one positive integer.", name), call. = FALSE)
   }
   invisible(x)

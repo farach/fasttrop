@@ -81,6 +81,24 @@ ggplot(effects, aes(time, tau)) +
 The effect for one cell is not a reliable estimate. Use the ATT, or the mean
 over a group of cells, for example all treated cells in one period.
 
+## Outcomes without treatment
+
+For each treated cell with an estimate, subtract the effect from the
+observed outcome. The result is the predicted outcome without treatment.
+`trop_counterfactual()` returns these values in the original units, even
+if the model used `demean = TRUE`.
+
+```{r predictions}
+predictions <- trop_counterfactual(fit)
+head(predictions)
+mean(predictions$observed) - mean(predictions$counterfactual)
+```
+
+The last line recovers the ATT. If an outcome has a meaningful zero,
+`trop_relative()` divides that ATT by the mean predicted outcome without
+treatment. For an example with weekly sales, see
+[Get started with fasttrop](fasttrop.html).
+
 ## The standard error and the interval
 
 The standard error (SE) comes from a unit bootstrap. The resampling follows

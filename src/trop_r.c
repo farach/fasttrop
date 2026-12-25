@@ -42,6 +42,8 @@ static trop_opts read_opts(SEXP control) {
   o.threads = (int) list_num(control, "threads", 1);
   o.warm = (int) list_num(control, "warm", 1);
   o.solver = (int) list_num(control, "solver", 0);
+  o.full_svd = (int) list_num(control, "svd", 1);
+  o.midpoint = (int) list_num(control, "time_center", 0);
   o.throttle = (int) list_num(control, "throttle", 0);
   o.fault = (int) list_num(control, "fault", 0);
   if (o.max_iter < 1 || o.max_inner < 1 || !(o.tol > 0)) Rf_error("The control options are not correct.");
@@ -368,7 +370,7 @@ SEXP C_global_search(SEXP Yc, SEXP obs_c, SEXP Wzero, SEXP Xc, SEXP k, SEXP sets
 
 SEXP C_bootstrap(SEXP Y, SEXP W, SEXP obs, SEXP X, SEXP resid, SEXP method, SEXP k, SEXP lambda,
                  SEXP rows, SEXP control, SEXP eligible, SEXP gid, SEXP n_groups, SEXP uweights,
-                 SEXP per_unit) {
+                 SEXP per_unit, SEXP original) {
   trop_panel p = read_panel(Y, W, obs, X);
   p.resid = Rf_asLogical(resid) == 1;
   trop_opts o = read_opts(control);
@@ -414,6 +416,8 @@ SEXP C_bootstrap(SEXP Y, SEXP W, SEXP obs, SEXP X, SEXP resid, SEXP method, SEXP
       Rf_error("`eligible` must be an integer matrix with N x T values.");
     elig = INTEGER(eligible);
   }
+  if (!Rf_isNull(original)) check_matrix(original, REALSXP, p.N, p.T, "original");
+  SEXP observed = PROTECT(Rf_allocVector(REALSXP, Rf_isNull(original) ? 0 : B));
   SEXP draws = PROTECT(Rf_allocVector(REALSXP, B));
   SEXP diag = PROTECT(Rf_allocMatrix(INTSXP, B, 5));
   SEXP gdraws = PROTECT(Rf_allocMatrix(REALSXP, G > 0 ? B : 0, G));
@@ -421,17 +425,19 @@ SEXP C_bootstrap(SEXP Y, SEXP W, SEXP obs, SEXP X, SEXP resid, SEXP method, SEXP
   trop_qos_enter(&o);
   int rc = trop_bootstrap(&p, Rf_asInteger(method), Rf_asInteger(k), lt, lu, ln, rm, B, &o,
                           r_interrupt, REAL(draws), INTEGER(diag), elig, gp, L, G, uw, pu,
-                          G > 0 ? REAL(gdraws) : NULL);
+                          G > 0 ? REAL(gdraws) : NULL,
+                          Rf_isNull(original) ? NULL : REAL(original), REAL(observed));
   trop_qos_leave(&o);
   double el = trop_wtime() - t0;
-  if (rc != TROP_OK) { UNPROTECT(3); fail_rc(rc); }
-  const char *nm[] = {"draws", "diagnostics", "kernel_seconds", "group_draws"};
-  SEXP out = PROTECT(named_list(4, nm));
+  if (rc != TROP_OK) { UNPROTECT(4); fail_rc(rc); }
+  const char *nm[] = {"draws", "diagnostics", "kernel_seconds", "group_draws", "observed"};
+  SEXP out = PROTECT(named_list(5, nm));
   SET_VECTOR_ELT(out, 0, draws);
   SET_VECTOR_ELT(out, 1, diag);
   SET_VECTOR_ELT(out, 2, Rf_ScalarReal(el));
   SET_VECTOR_ELT(out, 3, gdraws);
-  UNPROTECT(4);
+  SET_VECTOR_ELT(out, 4, observed);
+  UNPROTECT(5);
   return out;
 }
 
@@ -514,7 +520,7 @@ static const R_CallMethodDef call_methods[] = {
   {"C_global_estimate", (DL_FUNC) &C_global_estimate, 8},
   {"C_global_placebo", (DL_FUNC) &C_global_placebo, 8},
   {"C_global_search", (DL_FUNC) &C_global_search, 12},
-  {"C_bootstrap", (DL_FUNC) &C_bootstrap, 15},
+  {"C_bootstrap", (DL_FUNC) &C_bootstrap, 16},
   {"C_fingerprint", (DL_FUNC) &C_fingerprint, 1},
   {"C_openmp_threads", (DL_FUNC) &C_openmp_threads, 0},
   {NULL, NULL, 0}

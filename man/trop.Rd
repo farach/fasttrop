@@ -117,6 +117,10 @@ other elements:
 \item \code{std.error}, \code{conf.low}, and \code{conf.high}: the bootstrap standard error
 and the confidence interval.
 \item \code{tau}: a matrix with the effect for each treated cell.
+\item \code{observed}: the original outcomes for cells with finite effects, in
+matrix column order. Use \code{\link[=trop_counterfactual]{trop_counterfactual()}} to see the outcomes
+alongside the effects, or \code{\link[=trop_relative]{trop_relative()}} to express the ATT as a
+fraction of the estimated mean outcome without treatment.
 \item \code{lambda}: the tuning parameters.
 \item \code{cv}: the results of the cross-validation, or \code{NULL} for fixed tuning
 parameters. The element \code{cv$boundary} names the tuning values that are
@@ -124,7 +128,8 @@ at the edge of the grid. Refer to the section Cross-validation scores.
 \item \code{boot}: the bootstrap draws in \code{draws}, the kind of draws in
 \code{resample}, and the draw rows in \code{rows}. The element \code{n_failed} is the
 number of draws without an estimate. The element \code{diagnostics} has the
-counts of each draw.
+counts of each draw. The element \code{observed} gives the observed mean
+for the cells that contributed to each draw.
 \item \code{n_excluded_cells}: the number of treated cells that are not in the
 target.
 \item \code{covariates}: \code{NULL} without covariates. Otherwise, a list with the
@@ -155,8 +160,10 @@ the tuning parameters. The coordinate search follows footnote 2 of the
 paper. You can use this method for block, staggered, and general designs.
 \item The global method (\code{method = "global"}) is the estimator of the Python
 package from the authors. It calculates one fit for a block design. The
-time weights decrease with the distance from the center of the treated
-block. The unit weights decrease with the distance from the average
+time weights by default center half a period after the midpoint of the
+treated block. For the midpoint itself, use
+\code{control = trop_control(time_center = "midpoint")}. The unit weights
+decrease with the distance from the average
 treated unit before the treatment. Placebo cross-validation on untreated
 units selects the tuning parameters. The coordinate search starts at the
 means of the grids.
