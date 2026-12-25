@@ -37,9 +37,9 @@ summary(fit)
 #>   Bootstrap: 200 draws (stratified), 0 without an estimate, normal interval
 #>   Bootstrap fits: all converged, and no fit failed
 #>   Treated units: 8 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0
-#>   Time: 22.870 s in total, 22.853 s in the C code (4 threads)
-#>   C time by step: tuning 13.460 s, estimate 0.048 s, bootstrap 9.345 s
-#>   fasttrop 0.4.0
+#>   Time: 13.435 s in total, 13.420 s in the C code (4 threads)
+#>   C time by step: tuning 7.609 s, estimate 0.029 s, bootstrap 5.783 s
+#>   fasttrop 0.5.0
 ```
 
 The first lines of the output give the method, the design, and the size
@@ -83,6 +83,35 @@ noise. The mean over many cells is more stable.
 
 The effect for one cell is not a reliable estimate. Use the ATT, or the
 mean over a group of cells, for example all treated cells in one period.
+
+## Outcomes without treatment
+
+For each treated cell with an estimate, subtract the effect from the
+observed outcome. The result is the predicted outcome without treatment.
+[`trop_counterfactual()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)
+returns these values in the original units, even if the model used
+`demean = TRUE`.
+
+``` r
+
+predictions <- trop_counterfactual(fit)
+head(predictions)
+#>   unit time          tau  observed counterfactual
+#> 1    1   16  0.002878558 -1.441247     -1.4441253
+#> 2    1   17  1.767293646  3.215202      1.4479079
+#> 3    1   18  1.689386082 -1.305484     -2.9948704
+#> 4    1   19 -0.543833005 -3.486082     -2.9422492
+#> 5    1   20  3.189546495  4.925483      1.7359362
+#> 6    8   16  1.000536355  1.200959      0.2004229
+mean(predictions$observed) - mean(predictions$counterfactual)
+#> [1] 1.224808
+```
+
+The last line recovers the ATT. If an outcome has a meaningful zero,
+[`trop_relative()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)
+divides that ATT by the mean predicted outcome without treatment. For an
+example with weekly sales, see [Get started with
+fasttrop](https://farach.github.io/fasttrop/articles/fasttrop.md).
 
 ## The standard error and the interval
 

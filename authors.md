@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/farach/fasttrop/blob/v0.4.0/inst/CITATION)
+[`inst/CITATION`](https://github.com/farach/fasttrop/blob/main/inst/CITATION)
 
 Athey S, Imbens GW, Qu Z, Viviano D (2026). “Triply Robust Panel
 Estimators.” *Journal of Applied Econometrics*.
@@ -22,12 +22,12 @@ Estimators.” *Journal of Applied Econometrics*.
     }
 
 Farach A (2026). *fasttrop: Fast Triply Robust Panel Estimators*. R
-package version 0.4.0, <https://farach.github.io/fasttrop/>.
+package version 0.5.0, <https://farach.github.io/fasttrop/>.
 
     @Manual{,
       title = {fasttrop: Fast Triply Robust Panel Estimators},
       author = {Alex Farach},
       year = {2026},
-      note = {R package version 0.4.0},
+      note = {R package version 0.5.0},
       url = {https://farach.github.io/fasttrop/},
     }

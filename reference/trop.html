@@ -19,7 +19,7 @@ the treated unit. Time weights decrease with the distance in periods."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@ the treated unit. Time weights decrease with the distance in periods."><meta pro
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Triply Robust Panel (TROP) estimator</h1>
-      <small class="dont-index">Source: <a href="https://github.com/farach/fasttrop/blob/v0.4.0/R/trop.R" class="external-link"><code>R/trop.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/farach/fasttrop/blob/main/R/trop.R" class="external-link"><code>R/trop.R</code></a></small>
       <div class="d-none name"><code>trop.Rd</code></div>
     </div>
 
@@ -241,6 +241,10 @@ other elements:</p><ul><li><p><code>estimate</code>: the ATT.</p></li>
 <li><p><code>std.error</code>, <code>conf.low</code>, and <code>conf.high</code>: the bootstrap standard error
 and the confidence interval.</p></li>
 <li><p><code>tau</code>: a matrix with the effect for each treated cell.</p></li>
+<li><p><code>observed</code>: the original outcomes for cells with finite effects, in
+matrix column order. Use <code><a href="trop_counterfactual.html">trop_counterfactual()</a></code> to see the outcomes
+alongside the effects, or <code><a href="trop_counterfactual.html">trop_relative()</a></code> to express the ATT as a
+fraction of the estimated mean outcome without treatment.</p></li>
 <li><p><code>lambda</code>: the tuning parameters.</p></li>
 <li><p><code>cv</code>: the results of the cross-validation, or <code>NULL</code> for fixed tuning
 parameters. The element <code>cv$boundary</code> names the tuning values that are
@@ -248,7 +252,8 @@ at the edge of the grid. Refer to the section Cross-validation scores.</p></li>
 <li><p><code>boot</code>: the bootstrap draws in <code>draws</code>, the kind of draws in
 <code>resample</code>, and the draw rows in <code>rows</code>. The element <code>n_failed</code> is the
 number of draws without an estimate. The element <code>diagnostics</code> has the
-counts of each draw.</p></li>
+counts of each draw. The element <code>observed</code> gives the observed mean
+for the cells that contributed to each draw.</p></li>
 <li><p><code>n_excluded_cells</code>: the number of treated cells that are not in the
 target.</p></li>
 <li><p><code>covariates</code>: <code>NULL</code> without covariates. Otherwise, a list with the
@@ -270,8 +275,10 @@ the tuning parameters. The coordinate search follows footnote 2 of the
 paper. You can use this method for block, staggered, and general designs.</p></li>
 <li><p>The global method (<code>method = "global"</code>) is the estimator of the Python
 package from the authors. It calculates one fit for a block design. The
-time weights decrease with the distance from the center of the treated
-block. The unit weights decrease with the distance from the average
+time weights by default center half a period after the midpoint of the
+treated block. For the midpoint itself, use
+<code>control = trop_control(time_center = "midpoint")</code>. The unit weights
+decrease with the distance from the average
 treated unit before the treatment. Placebo cross-validation on untreated
 units selects the tuning parameters. The coordinate search starts at the
 means of the grids.</p></li>

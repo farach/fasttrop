@@ -2,106 +2,113 @@
 
 Key points
 
-- We wanted fasttrop to be fast, because one TROP analysis calculates
-  thousands of fits.
-- The model fits run in C, and they can use more than one thread. For a
-  20 by 12 panel with fixed tuning parameters and no bootstrap, the R
-  code added 0.8 to 1.7 ms to each call.
-- In our benchmarks with one thread and fixed tuning parameters,
-  fasttrop was 25 to 174 times faster than the Python packages. It was
-  136 to 152 times faster than an R package that uses only R code.
-- The times depend on your computer.
+- On a panel with 40 units and 20 periods, a local estimate took 146 ms
+  on one thread with fasttrop 0.5.0 and 306 ms with version 0.4.0.
+- With four threads the same estimate took 44 ms. The global estimate
+  fits one model and gained little from more threads.
+- These times use fixed tuning parameters. Tuning and the bootstrap
+  usually account for most of the time in a study.
 
 ## Why speed matters
 
-One TROP estimate is fast. The time goes to the steps around the
-estimate:
+In the [example on the home
+page](https://farach.github.io/fasttrop/index.md), the local estimator
+fits a model for each of 40 treated cells. A bootstrap with 200 draws
+can add 8,000 more fits. During tuning, each new combination of
+penalties adds another 200 fits for the sampled untreated cells.
 
-- The leave-one-out criterion calculates a new fit for each untreated
-  cell that it uses, for each candidate value of the tuning parameters.
-- The bootstrap calculates the full estimate again for each draw.
-- The local method calculates a separate fit for each treated cell.
+The solver spends much of its time shrinking the singular values of a
+matrix. With `svd = "auto"`, fasttrop can use the eigenvectors of the
+smaller cross-product matrix to compute the part that survives the
+penalty. It falls back to a direct singular value decomposition when the
+threshold is small relative to the matrix norm or a value is too close
+to the cutoff. To compare the two calculations on your data, keep the
+tuning parameters and seed fixed.
 
-The example on the home page has 40 treated cells. Its cross-validation
-examines 200 cells at each of 28 grid points. Its bootstrap calculates
-200 more estimates. In total, the example calculates approximately
-14,000 weighted fits.
+``` r
 
-In our benchmark, one fit for a panel of this size took approximately 8
-ms with fasttrop on one thread. It took approximately 0.23 s with
-`diff-diff` in Python. If we scale these times to 14,000 fits, the
-difference is approximately 2 minutes against approximately one hour.
-This is a scale-up of one benchmark, not a measured run of the example.
+library(fasttrop)
+d <- trop_simulate(20, 15, 4, 4, seed = 11)
+estimate <- function(svd) {
+  fit <- trop(d, "y", "d", "unit", "time", lambda = c(0.3, 0.8, 0.5),
+              se = "none", control = trop_control(svd = svd, threads = 1))
+  fit$estimate
+}
+abs(estimate("auto") - estimate("full"))
+```
 
-## What makes fasttrop fast
+    ## [1] 1.121325e-14
 
-- All model fits are in C, in the file `src/trop_core.c`. The C code
-  does not call R while it runs. R prepares the data, draws the samples,
-  and calculates the standard error and the interval.
-- Independent fits run on more than one thread at the same time, with
-  OpenMP. The number of threads does not change the results.
-- fasttrop uses the BLAS and LAPACK libraries of R. If R uses a faster
-  BLAS library, fasttrop also uses it.
-- The default solver is an accelerated method. It usually uses fewer of
-  its most costly steps, the singular value decompositions, than the
-  solver of the reference implementations.
-- The fit for a cell starts from the solution for the previous cell of
-  the same unit.
-- The local method keeps the distance sums between units only for the
-  units that are targets of a fit. A bootstrap draw uses the memory of
-  its thread again. Thus, a panel with many untreated units uses less
-  memory.
+## R implementations
 
-## A comparison with other implementations
+Takuma Iwasaki [reported the new C++ solver in
+cfcompare](https://github.com/farach/fasttrop/issues/11). We reran the
+comparison on the two original panels with both versions of that solver.
+We timed the complete
+[`trop()`](https://farach.github.io/fasttrop/reference/trop.md) calls in
+each R package, including data preparation. Each number is a median of
+five runs after one warm-up. We used time decay 0.3, unit decay 0.8 and
+a nuclear-norm penalty of 0.5, with no cross-validation or bootstrap.
 
-We compared fasttrop with the other implementations of TROP on the same
-two panels and with the same fixed tuning parameters. Each package used
-its default solver options. The panels had 20 units and 15 periods, and
-40 units and 20 periods.
+![Dot plots show shorter times for fasttrop 0.5.0 than for 0.4.0 and
+both cfcompare builds. Four threads reduce local fit times further. The
+table below gives each
+measurement.](speed_files/figure-html/speed-fig-1.png)
 
-![A bar chart in three groups. For the global ATT, fasttrop was 31 and
-25 times faster than the package of the authors, and 174 and 93 times
-faster than diff-diff. For the local ATT, it was 78 and 29 times faster
-than diff-diff, and 136 and 152 times faster than cfcompare. For one
-evaluation of the leave-one-out criterion, it was 66 times faster than
-diff-diff.](speed_files/figure-html/speed-fig-1.png)
+Median time per ATT in milliseconds on Windows. Each panel has its own
+horizontal scale. All runs used one thread unless labeled otherwise.
 
-How many times faster fasttrop with one thread was than each other
-implementation, on the same panels and with the same fixed tuning
-parameters. The leave-one-out criterion is one evaluation for all 284
-untreated cells. The cfcompare bars are not exactly the same
-calculation, because its ATTs differed by up to 0.006. The authors’
-package has only the global method, and cfcompare has only the local
-method.
+| Task | Panel | fasttrop 0.4.0 | fasttrop 0.5.0 | fasttrop 0.5.0, 4 threads | cfcompare 0.2.2 | cfcompare 0.2.2.9000 |
+|:---|:---|:---|:---|:---|:---|:---|
+| Local ATT | 20 x 15 | 49.21 | 25.87 | 13.62 | 36.16 | 34.35 |
+| Local ATT | 40 x 20 | 305.6 | 146.2 | 44.45 | 180.9 | 182.9 |
+| Global ATT | 20 x 15 | 8.659 | 2.359 | 2.243 | 5.28 | 4.307 |
+| Global ATT | 40 x 20 | 12.81 | 4.437 | 4.185 | 8.017 | 7.021 |
 
-| Task | Panel | fasttrop, 1 thread | fasttrop, 4 threads | Authors’ `trop` | `diff-diff` | `cfcompare` |
-|----|----|----|----|----|----|----|
-| Local ATT | 20 x 15 | 0.044 s | 0.016 s |  | 3.42 s | 5.93 s |
-| Local ATT | 40 x 20 | 0.33 s | 0.088 s |  | 9.33 s | 49.7 s |
-| Global ATT | 20 x 15 | 0.0032 s | 0.0040 s | 0.100 s | 0.551 s |  |
-| Global ATT | 40 x 20 | 0.010 s | 0.0084 s | 0.252 s | 0.951 s |  |
-| One evaluation of the leave-one-out criterion, 284 cells | 20 x 15 | 0.85 s | 0.20 s |  | 56.6 s |  |
+Median milliseconds per call {.table}
 
-An empty cell shows that the package does not have the method. The ATTs
-of fasttrop and the two Python packages had a difference of less than
-1e-5. The ATTs of `cfcompare` had a difference of up to 0.006. Thus,
-`cfcompare` does not calculate exactly the same value. `diff-diff` ran
-in Python only, because its optional Rust code was not available. With
-the Rust code, its times can be shorter.
+The local comparison uses `convention = "paper"` in cfcompare. For the
+global block fit, `convention = "python"` gives both packages the same
+time center. The largest absolute difference in ATT between fasttrop
+0.5.0 and either cfcompare build was 5.05e-07. The two versions of
+fasttrop agreed within `1e-12` on these panels.
 
-## R adds almost no time
+## Python implementations
 
-To measure the cost of the R code, we wrote a C program that uses the
-same C core as the package. The program runs the same calculations as R,
-with the same sampled cells and the same bootstrap draws. Its results
-are the same as the results of the package, bit for bit.
+The authors’ Python package uses CVXPY for the global model. We ran
+diff-diff from source in Python without its optional Rust extension. At
+its default iteration limit, 36 of the 284 leave-one-out fits failed to
+converge. We raised the limit to 5,000 and kept the default tolerance.
+Each Python time is the median of three runs after one warm-up. The
+Python code calls the fixed-penalty routines directly, so the interfaces
+do different amounts of data preparation.
 
-We examined the runs of one second or more. For these runs, the ratio of
-the R time to the C time had a geometric mean of 1.012. Its 95% interval
-was 0.983 to 1.041. Thus, in the limits of the measurement, the package
-has the same speed as a pure C program. For a 20 by 12 panel with fixed
-tuning parameters and no bootstrap, the full R call added 0.8 to 1.7 ms
-in our benchmark. A call with tuning or a bootstrap can add more R time.
+| Task | Panel | fasttrop 0.5.0, 1 thread | Authors’ trop 0.1.11 | diff-diff 4.3.0 |
+|:---|:---|:---|:---|:---|
+| Global ATT | 20 x 15 | 2.359 | 21.06 | 187.5 |
+| Global ATT | 40 x 20 | 4.437 | 62.33 | 258.7 |
+| Leave-one-out score | 20 x 15 | 443.1 |  | 24,910 |
+| Local ATT | 20 x 15 | 25.87 |  | 1,424 |
+| Local ATT | 40 x 20 | 146.2 |  | 11,920 |
+
+Median milliseconds per call {.table}
+
+A blank entry means we did not time that task. The largest difference in
+ATT between fasttrop and the Python packages was less than `1e-5`. The
+leave-one-out row measures one score for all 284 untreated cells. The
+[benchmark
+folder](https://github.com/farach/fasttrop/tree/main/inst/bench) lists
+the exact source revisions and gives the estimates alongside the times.
+
+## How much time does R add?
+
+A standalone C program ran the same estimator with the same sampled
+cells and bootstrap rows. The tuning parameters, estimates and draws
+matched exactly. We compared elapsed times in rounds where the C program
+ran for at least a second.
+
+Across 12 pairs, the geometric mean of the R time divided by the C time
+was 1.001, with a 95% interval of 0.977 to 1.025.
 
 ## More threads
 
@@ -111,12 +118,12 @@ rounds.
 
 | Workload | 1 thread | 4 threads | Times faster |
 |:---|---:|---:|---:|
-| local, fixed lambda, no SE, 20x12 | 0.022 s | 0.006 s | 3.4 |
-| local, fixed lambda + bootstrap (B=100), 30x20 | 15.7 s | 3.7 s | 4.2 |
-| local, LOOCV (60 cells) + bootstrap (B=50), 30x20 | 4.7 s | 1.1 s | 4.1 |
-| global, placebo CV (50 sets) + bootstrap (B=200), 50x30 | 7.8 s | 1.9 s | 4.1 |
+| local, fixed lambda, no SE, 20x12 | 0.011 s | 0.004 s | 3.2 |
+| local, fixed lambda + bootstrap (B=100), 30x20 | 6.4 s | 1.7 s | 3.8 |
+| local, LOOCV (60 cells) + bootstrap (B=50), 30x20 | 2.2 s | 0.625 s | 3.5 |
+| global, placebo CV (50 sets) + bootstrap (B=200), 50x30 | 3.4 s | 0.936 s | 3.7 |
 
-With four threads, each workload was 3.4 to 4.2 times faster than with
+With four threads, each workload was 3.2 to 3.8 times faster than with
 one thread. The times have some noise, so a value above 4 is possible.
 
 ## How to make your runs faster
@@ -139,9 +146,8 @@ one thread. The times have some noise, so a value above 4 is possible.
     [`trop_effects()`](https://farach.github.io/fasttrop/reference/trop_effects.md).
     Then a stop does not lose the draws that are done.
 
-[`summary()`](https://rdrr.io/r/base/summary.html) of a fit shows the
-time in the C code of each step: the tuning, the estimate, and the
-bootstrap. Use these times to find the slow step.
+`summary(fit)` reports how much time the C code spent on tuning,
+estimation and the bootstrap. Use these times to find the slow step.
 
 The global method is also faster, because it calculates one fit for all
 treated cells. But it is a different estimator, and it works only for a
@@ -161,6 +167,6 @@ results, and it has no effect on other operating systems.
 
 The times on this page depend on the computer, the compiler, the BLAS
 library, and the number of threads. Other work on the computer also
-changes the times. All benchmarks used the reference BLAS and LAPACK
-libraries of R. The folder `inst/bench` of the source package has the
-scripts, so you can measure the times on your own computer.
+changes the times. The R benchmarks used R’s reference BLAS and LAPACK.
+To measure the times on your own computer, use the scripts and panel
+data in `inst/bench` in the GitHub repository.

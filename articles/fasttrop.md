@@ -96,6 +96,54 @@ The function
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) gives the
 effect for each treated cell. The ATT is the mean of these effects.
 
+## What would have happened without treatment?
+
+[`trop_counterfactual()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)
+shows the outcomes with and without treatment for the cells that
+contributed to the ATT. With practice data we can compare the
+predictions with the known untreated outcomes in `y0`.
+
+``` r
+
+cells <- trop_counterfactual(fit)
+check <- merge(cells, panel[c("unit", "time", "y0")], by = c("unit", "time"))
+head(check)
+#>   unit time        tau  observed counterfactual         y0
+#> 1   11   10  0.7607983 2.1654225      1.4046242  1.1654225
+#> 2   11   11  1.9304028 4.4754332      2.5450304  3.4754332
+#> 3   11   12 -0.3167042 1.6341687      1.9508728  0.6341687
+#> 4   15   10  0.4966135 0.2157115     -0.2809020 -0.7842885
+#> 5   15   11  0.9909996 0.2186618     -0.7723377 -0.7813382
+#> 6   15   12  0.7678441 0.3736184     -0.3942257 -0.6263816
+mean(check$counterfactual - check$y0)
+#> [1] -0.1187789
+```
+
+For a percentage change, use an outcome with a meaningful zero. Suppose
+`y` records the difference between weekly sales and a baseline of 100
+dollars. The next fit uses sales in dollars and the same tuning
+parameters.
+
+``` r
+
+panel$sales <- 100 + panel$y
+sales_fit <- trop(panel, "sales", "d", "unit", "time", lambda = fit$lambda,
+                  n_boot = 100, seed = 1)
+change <- trop_relative(sales_fit, ci = "percentile")
+change$counterfactual_mean
+#> [1] 100.8069
+100 * c(estimate = change$estimate, lower = change$conf.low, upper = change$conf.high)
+#>  estimate     lower     upper 
+#> 1.1098234 0.7204772 1.5890114
+```
+
+The percentage is 100 times the ATT divided by mean predicted sales
+without treatment. Each draw uses its own mean. If that mean is close to
+zero or changes sign across draws, use the ATT in dollars. Both
+functions read the saved fit, so you can change `conf_level` in
+[`trop_relative()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)
+without running the bootstrap again.
+
 ## Let the data select the tuning parameters
 
 TROP has three tuning parameters:
@@ -128,9 +176,9 @@ summary(fit_cv)
 #>   Bootstrap: 100 draws (stratified), 0 without an estimate, normal interval
 #>   Bootstrap fits: all converged, and no fit failed
 #>   Treated units: 5 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0
-#>   Time: 1.196 s in total, 1.186 s in the C code (4 threads)
-#>   C time by step: tuning 0.774 s, estimate 0.006 s, bootstrap 0.406 s
-#>   fasttrop 0.4.0
+#>   Time: 0.848 s in total, 0.841 s in the C code (4 threads)
+#>   C time by step: tuning 0.516 s, estimate 0.004 s, bootstrap 0.321 s
+#>   fasttrop 0.5.0
 ```
 
 The function [`summary()`](https://rdrr.io/r/base/summary.html) also

@@ -10,6 +10,9 @@ get parts of the results.
 # S3 method for class 'trop'
 print(x, digits = 4L, ...)
 
+# S3 method for class 'fasttrop'
+print(x, digits = 4L, ...)
+
 # S3 method for class 'trop'
 summary(object, ...)
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,9 +53,21 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/farach/fasttrop/blob/v0.4.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/farach/fasttrop/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.5.0" id="fasttrop-050">fasttrop 0.5.0<a class="anchor" aria-label="anchor" href="#fasttrop-050"></a></h2>
+<ul><li>
+<code><a href="../reference/trop_counterfactual.html">trop_counterfactual()</a></code> reports the observed outcome, the predicted outcome without treatment and the estimated effect for each cell in the ATT. It retains the original outcome units after demeaning or covariate adjustment.</li>
+<li>
+<code><a href="../reference/trop_counterfactual.html">trop_relative()</a></code> expresses the ATT as a fraction of the estimated mean outcome without treatment. It reuses the bootstrap and calculates the denominator over the cells in each draw. Both new functions require a fit from version 0.5.0 or later.</li>
+<li>
+<code>trop_control(time_center = "midpoint")</code> centers the global time weights on the midpoint of the treated block for tuning, estimation and inference. The default, <code>"python"</code>, retains the authors’ half-period offset.</li>
+<li>The default <code>svd = "auto"</code> uses a smaller eigenvalue problem when the penalty allows it. Use <code>trop_control(svd = "full")</code> for the direct decomposition used in 0.4.0. Rounding can change close tuning decisions. Checkpoints include the choice of decomposition.</li>
+<li>New fits inherit from <code>fasttrop</code> and <code>trop</code> so they print correctly when another package registers a method for <code>trop</code>. The package reads its installed version once per session.</li>
+<li>The benchmarks now include the C++ solver in cfcompare 0.2.2 and its development version. Thanks to Takuma Iwasaki for reporting the update in <a href="https://github.com/farach/fasttrop/issues/11" class="external-link">issue 11</a>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="fasttrop-040">fasttrop 0.4.0<a class="anchor" aria-label="anchor" href="#fasttrop-040"></a></h2>
 <p>This version adds tools for long studies. It adds diagnostics for each bootstrap draw, checkpoints, and weights. It also counts the cells of the estimate before the bootstrap.</p>

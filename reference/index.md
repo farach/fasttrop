@@ -14,6 +14,7 @@ Calculate the TROP estimate for a data frame or for matrices.
 Show a fit and get its parts.
 
 - [`print(`*`<trop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
+  [`print(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
   [`summary(`*`<trop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
   [`print(`*`<summary.trop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
   [`coef(`*`<trop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
@@ -23,6 +24,10 @@ Show a fit and get its parts.
   :
 
   Methods for `trop` objects
+
+- [`trop_counterfactual()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)
+  [`trop_relative()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)
+  : Outcomes without treatment and relative effects
 
 ## Plan a study
 

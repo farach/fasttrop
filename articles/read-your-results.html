@@ -32,7 +32,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -95,7 +95,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>How to read your results</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/farach/fasttrop/blob/v0.4.0/vignettes/articles/read-your-results.Rmd" class="external-link"><code>vignettes/articles/read-your-results.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/farach/fasttrop/blob/main/vignettes/articles/read-your-results.Rmd" class="external-link"><code>vignettes/articles/read-your-results.Rmd</code></a></small>
       <div class="d-none name"><code>read-your-results.Rmd</code></div>
     </div>
 
@@ -139,9 +139,9 @@ follow a hidden pattern more strongly than the untreated units.</p>
 <span><span class="co">#&gt;   Bootstrap: 200 draws (stratified), 0 without an estimate, normal interval</span></span>
 <span><span class="co">#&gt;   Bootstrap fits: all converged, and no fit failed</span></span>
 <span><span class="co">#&gt;   Treated units: 8 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0</span></span>
-<span><span class="co">#&gt;   Time: 22.870 s in total, 22.853 s in the C code (4 threads)</span></span>
-<span><span class="co">#&gt;   C time by step: tuning 13.460 s, estimate 0.048 s, bootstrap 9.345 s</span></span>
-<span><span class="co">#&gt;   fasttrop 0.4.0</span></span></code></pre></div>
+<span><span class="co">#&gt;   Time: 13.435 s in total, 13.420 s in the C code (4 threads)</span></span>
+<span><span class="co">#&gt;   C time by step: tuning 7.609 s, estimate 0.029 s, bootstrap 5.783 s</span></span>
+<span><span class="co">#&gt;   fasttrop 0.5.0</span></span></code></pre></div>
 <p>The first lines of the output give the method, the design, and the
 size of the panel. fasttrop finds the design from the treatment column.
 Make sure that the design is the design that you expect. If it is not,
@@ -177,6 +177,29 @@ noise. The mean over many cells is more stable.
 <p>The effect for one cell is not a reliable estimate. Use the ATT, or
 the mean over a group of cells, for example all treated cells in one
 period.</p>
+</div>
+<div class="section level2">
+<h2 id="outcomes-without-treatment">Outcomes without treatment<a class="anchor" aria-label="anchor" href="#outcomes-without-treatment"></a>
+</h2>
+<p>For each treated cell with an estimate, subtract the effect from the
+observed outcome. The result is the predicted outcome without treatment.
+<code><a href="../reference/trop_counterfactual.html">trop_counterfactual()</a></code> returns these values in the original
+units, even if the model used <code>demean = TRUE</code>.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">predictions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_counterfactual.html">trop_counterfactual</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">predictions</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   unit time          tau  observed counterfactual</span></span>
+<span><span class="co">#&gt; 1    1   16  0.002878558 -1.441247     -1.4441253</span></span>
+<span><span class="co">#&gt; 2    1   17  1.767293646  3.215202      1.4479079</span></span>
+<span><span class="co">#&gt; 3    1   18  1.689386082 -1.305484     -2.9948704</span></span>
+<span><span class="co">#&gt; 4    1   19 -0.543833005 -3.486082     -2.9422492</span></span>
+<span><span class="co">#&gt; 5    1   20  3.189546495  4.925483      1.7359362</span></span>
+<span><span class="co">#&gt; 6    8   16  1.000536355  1.200959      0.2004229</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">predictions</span><span class="op">$</span><span class="va">observed</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">predictions</span><span class="op">$</span><span class="va">counterfactual</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1.224808</span></span></code></pre></div>
+<p>The last line recovers the ATT. If an outcome has a meaningful zero,
+<code><a href="../reference/trop_counterfactual.html">trop_relative()</a></code> divides that ATT by the mean predicted
+outcome without treatment. For an example with weekly sales, see <a href="fasttrop.html">Get started with fasttrop</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="the-standard-error-and-the-interval">The standard error and the interval<a class="anchor" aria-label="anchor" href="#the-standard-error-and-the-interval"></a>
@@ -276,7 +299,7 @@ search examined.</p>
 <p>A fit with TWFE imputation shows how much the three ideas of TROP
 change the result. To get this fit, set the tuning parameters to the
 TWFE values:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">twfe</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span><span class="va">panel</span>, outcome <span class="op">=</span> <span class="st">"y"</span>, treatment <span class="op">=</span> <span class="st">"d"</span>, unit <span class="op">=</span> <span class="st">"unit"</span>, time <span class="op">=</span> <span class="st">"time"</span>,</span>
 <span>             lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0</span>, unit <span class="op">=</span> <span class="fl">0</span>, nn <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span>, n_boot <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>TROP <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ATT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>,</span>

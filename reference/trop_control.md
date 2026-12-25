@@ -14,7 +14,9 @@ trop_control(
   threads = trop_threads(),
   warm = TRUE,
   solver = c("prox", "block"),
-  throttle = FALSE
+  throttle = FALSE,
+  svd = c("auto", "full"),
+  time_center = c("python", "midpoint")
 )
 ```
 
@@ -70,6 +72,24 @@ trop_control(
   uses its usual policy. On other operating systems, this option has no
   effect.
 
+- svd:
+
+  With `"auto"`, the solver can apply the nuclear-norm penalty using the
+  eigenvectors of the smaller cross-product matrix. It falls back to a
+  direct singular value decomposition for small problems, small
+  thresholds relative to the matrix norm, or numerical uncertainty. Use
+  `"full"` to always use the direct decomposition, as in version 0.4.0.
+  Rounding can change the last digits and the selection between close
+  scores.
+
+- time_center:
+
+  Center of the global time weights. The default, `"python"`, is half a
+  period after the midpoint of the treated block, as in the authors'
+  Python package. Use `"midpoint"` for the midpoint itself. This choice
+  applies to placebo tuning, estimation, and bootstrap draws. Local fits
+  always center the weights on the target cell.
+
 ## Value
 
 A list of class `trop_control`.
@@ -97,6 +117,12 @@ trop_control(tol = 1e-8, threads = 2)
 #> [1] 0
 #> 
 #> $throttle
+#> [1] 0
+#> 
+#> $svd
+#> [1] 0
+#> 
+#> $time_center
 #> [1] 0
 #> 
 #> attr(,"class")

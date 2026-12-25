@@ -9,7 +9,7 @@ estimate, the cross-validation, and the bootstrap all use this solver."><meta pr
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,7 @@ estimate, the cross-validation, and the bootstrap all use this solver."><meta pr
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Solver options</h1>
-      <small class="dont-index">Source: <a href="https://github.com/farach/fasttrop/blob/v0.4.0/R/control.R" class="external-link"><code>R/control.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/farach/fasttrop/blob/main/R/control.R" class="external-link"><code>R/control.R</code></a></small>
       <div class="d-none name"><code>trop_control.Rd</code></div>
     </div>
 
@@ -73,7 +73,9 @@ estimate, the cross-validation, and the bootstrap all use this solver.</p>
 <span>  threads <span class="op">=</span> <span class="fu"><a href="trop_threads.html">trop_threads</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  warm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  solver <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"prox"</span>, <span class="st">"block"</span><span class="op">)</span>,</span>
-<span>  throttle <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  throttle <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  svd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"full"</span><span class="op">)</span>,</span>
+<span>  time_center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"python"</span>, <span class="st">"midpoint"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -128,6 +130,23 @@ tells Windows not to use power throttling on it. When the C code stops,
 Windows controls the thread again. With <code>TRUE</code>, Windows uses its usual
 policy. On other operating systems, this option has no effect.</p></dd>
 
+
+<dt id="arg-svd">svd<a class="anchor" aria-label="anchor" href="#arg-svd"></a></dt>
+<dd><p>With <code>"auto"</code>, the solver can apply the nuclear-norm penalty
+using the eigenvectors of the smaller cross-product matrix. It falls
+back to a direct singular value decomposition for small problems, small
+thresholds relative to the matrix norm, or numerical uncertainty.
+Use <code>"full"</code> to always use the direct decomposition, as in version 0.4.0.
+Rounding can change the last digits and the selection between close scores.</p></dd>
+
+
+<dt id="arg-time-center">time_center<a class="anchor" aria-label="anchor" href="#arg-time-center"></a></dt>
+<dd><p>Center of the global time weights. The default,
+<code>"python"</code>, is half a period after the midpoint of the treated block,
+as in the authors' Python package. Use <code>"midpoint"</code> for the midpoint
+itself. This choice applies to placebo tuning, estimation, and bootstrap
+draws. Local fits always center the weights on the target cell.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -156,6 +175,12 @@ policy. On other operating systems, this option has no effect.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $throttle</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $svd</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $time_center</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>

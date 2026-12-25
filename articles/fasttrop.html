@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,7 +91,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Get started with fasttrop</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/farach/fasttrop/blob/v0.4.0/vignettes/fasttrop.Rmd" class="external-link"><code>vignettes/fasttrop.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/farach/fasttrop/blob/main/vignettes/fasttrop.Rmd" class="external-link"><code>vignettes/fasttrop.Rmd</code></a></small>
       <div class="d-none name"><code>fasttrop.Rmd</code></div>
     </div>
 
@@ -181,6 +181,46 @@ value.</p>
 treated cell. The ATT is the mean of these effects.</p>
 </div>
 <div class="section level2">
+<h2 id="what-would-have-happened-without-treatment">What would have happened without treatment?<a class="anchor" aria-label="anchor" href="#what-would-have-happened-without-treatment"></a>
+</h2>
+<p><code><a href="../reference/trop_counterfactual.html">trop_counterfactual()</a></code> shows the outcomes with and
+without treatment for the cells that contributed to the ATT. With
+practice data we can compare the predictions with the known untreated
+outcomes in <code>y0</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cells</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_counterfactual.html">trop_counterfactual</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">cells</span>, <span class="va">panel</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unit"</span>, <span class="st">"time"</span>, <span class="st">"y0"</span><span class="op">)</span><span class="op">]</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unit"</span>, <span class="st">"time"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">check</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   unit time        tau  observed counterfactual         y0</span></span>
+<span><span class="co">#&gt; 1   11   10  0.7607983 2.1654225      1.4046242  1.1654225</span></span>
+<span><span class="co">#&gt; 2   11   11  1.9304028 4.4754332      2.5450304  3.4754332</span></span>
+<span><span class="co">#&gt; 3   11   12 -0.3167042 1.6341687      1.9508728  0.6341687</span></span>
+<span><span class="co">#&gt; 4   15   10  0.4966135 0.2157115     -0.2809020 -0.7842885</span></span>
+<span><span class="co">#&gt; 5   15   11  0.9909996 0.2186618     -0.7723377 -0.7813382</span></span>
+<span><span class="co">#&gt; 6   15   12  0.7678441 0.3736184     -0.3942257 -0.6263816</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">counterfactual</span> <span class="op">-</span> <span class="va">check</span><span class="op">$</span><span class="va">y0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] -0.1187789</span></span></code></pre></div>
+<p>For a percentage change, use an outcome with a meaningful zero.
+Suppose <code>y</code> records the difference between weekly sales and a
+baseline of 100 dollars. The next fit uses sales in dollars and the same
+tuning parameters.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">panel</span><span class="op">$</span><span class="va">sales</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">+</span> <span class="va">panel</span><span class="op">$</span><span class="va">y</span></span>
+<span><span class="va">sales_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span><span class="va">panel</span>, <span class="st">"sales"</span>, <span class="st">"d"</span>, <span class="st">"unit"</span>, <span class="st">"time"</span>, lambda <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">lambda</span>,</span>
+<span>                  n_boot <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_counterfactual.html">trop_relative</a></span><span class="op">(</span><span class="va">sales_fit</span>, ci <span class="op">=</span> <span class="st">"percentile"</span><span class="op">)</span></span>
+<span><span class="va">change</span><span class="op">$</span><span class="va">counterfactual_mean</span></span>
+<span><span class="co">#&gt; [1] 100.8069</span></span>
+<span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="va">change</span><span class="op">$</span><span class="va">estimate</span>, lower <span class="op">=</span> <span class="va">change</span><span class="op">$</span><span class="va">conf.low</span>, upper <span class="op">=</span> <span class="va">change</span><span class="op">$</span><span class="va">conf.high</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  estimate     lower     upper </span></span>
+<span><span class="co">#&gt; 1.1098234 0.7204772 1.5890114</span></span></code></pre></div>
+<p>The percentage is 100 times the ATT divided by mean predicted sales
+without treatment. Each draw uses its own mean. If that mean is close to
+zero or changes sign across draws, use the ATT in dollars. Both
+functions read the saved fit, so you can change <code>conf_level</code>
+in <code><a href="../reference/trop_counterfactual.html">trop_relative()</a></code> without running the bootstrap again.</p>
+</div>
+<div class="section level2">
 <h2 id="let-the-data-select-the-tuning-parameters">Let the data select the tuning parameters<a class="anchor" aria-label="anchor" href="#let-the-data-select-the-tuning-parameters"></a>
 </h2>
 <p>TROP has three tuning parameters:</p>
@@ -202,7 +242,7 @@ low-rank term.</li>
 tuning parameters from the grid of <code><a href="../reference/trop_grid.html">trop_grid()</a></code>. To make
 this example fast, the cross-validation uses a sample of 60 untreated
 cells.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span><span class="va">panel</span>, outcome <span class="op">=</span> <span class="st">"y"</span>, treatment <span class="op">=</span> <span class="st">"d"</span>, unit <span class="op">=</span> <span class="st">"unit"</span>, time <span class="op">=</span> <span class="st">"time"</span>,</span>
 <span>               cv_cells <span class="op">=</span> <span class="fl">60</span>, n_boot <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_cv</span><span class="op">)</span></span>
@@ -215,9 +255,9 @@ cells.</p>
 <span><span class="co">#&gt;   Bootstrap: 100 draws (stratified), 0 without an estimate, normal interval</span></span>
 <span><span class="co">#&gt;   Bootstrap fits: all converged, and no fit failed</span></span>
 <span><span class="co">#&gt;   Treated units: 5 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0</span></span>
-<span><span class="co">#&gt;   Time: 1.196 s in total, 1.186 s in the C code (4 threads)</span></span>
-<span><span class="co">#&gt;   C time by step: tuning 0.774 s, estimate 0.006 s, bootstrap 0.406 s</span></span>
-<span><span class="co">#&gt;   fasttrop 0.4.0</span></span></code></pre></div>
+<span><span class="co">#&gt;   Time: 0.848 s in total, 0.841 s in the C code (4 threads)</span></span>
+<span><span class="co">#&gt;   C time by step: tuning 0.516 s, estimate 0.004 s, bootstrap 0.321 s</span></span>
+<span><span class="co">#&gt;   fasttrop 0.5.0</span></span></code></pre></div>
 <p>The function <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> also gives the result of the
 tuning, the bootstrap, and the time of the calculation. With
 <code>cv_cells = NULL</code>, the default, the cross-validation uses all
@@ -233,7 +273,7 @@ the Python package from the authors. It calculates one fit for all
 treated cells. You can use the global method only for a block design. In
 a block design, all treated units start the treatment in the same period
 and stay treated.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_global</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span><span class="va">panel</span>, outcome <span class="op">=</span> <span class="st">"y"</span>, treatment <span class="op">=</span> <span class="st">"d"</span>, unit <span class="op">=</span> <span class="st">"unit"</span>,</span>
 <span>                   time <span class="op">=</span> <span class="st">"time"</span>, method <span class="op">=</span> <span class="st">"global"</span>,</span>
 <span>                   lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0.2</span>, unit <span class="op">=</span> <span class="fl">0.5</span>, nn <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, n_boot <span class="op">=</span> <span class="fl">100</span>,</span>
@@ -262,7 +302,7 @@ units, fasttrop gives a warning message.</p>
 thread. The function <code><a href="../reference/trop_threads.html">trop_threads()</a></code> gives the default
 number of threads. To set the number of threads, use
 <code><a href="../reference/trop_control.html">trop_control()</a></code>:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span><span class="va">panel</span>, outcome <span class="op">=</span> <span class="st">"y"</span>, treatment <span class="op">=</span> <span class="st">"d"</span>, unit <span class="op">=</span> <span class="st">"unit"</span>, time <span class="op">=</span> <span class="st">"time"</span>,</span>
 <span>            control <span class="op">=</span> <span class="fu"><a href="../reference/trop_control.html">trop_control</a></span><span class="op">(</span>threads <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The number of threads does not change the results. With the same

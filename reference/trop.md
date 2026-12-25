@@ -179,6 +179,14 @@ other elements:
 
 - `tau`: a matrix with the effect for each treated cell.
 
+- `observed`: the original outcomes for cells with finite effects, in
+  matrix column order. Use
+  [`trop_counterfactual()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)
+  to see the outcomes alongside the effects, or
+  [`trop_relative()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)
+  to express the ATT as a fraction of the estimated mean outcome without
+  treatment.
+
 - `lambda`: the tuning parameters.
 
 - `cv`: the results of the cross-validation, or `NULL` for fixed tuning
@@ -188,7 +196,8 @@ other elements:
 - `boot`: the bootstrap draws in `draws`, the kind of draws in
   `resample`, and the draw rows in `rows`. The element `n_failed` is the
   number of draws without an estimate. The element `diagnostics` has the
-  counts of each draw.
+  counts of each draw. The element `observed` gives the observed mean
+  for the cells that contributed to each draw.
 
 - `n_excluded_cells`: the number of treated cells that are not in the
   target.
@@ -216,11 +225,13 @@ other elements:
 
 - The global method (`method = "global"`) is the estimator of the Python
   package from the authors. It calculates one fit for a block design.
-  The time weights decrease with the distance from the center of the
-  treated block. The unit weights decrease with the distance from the
-  average treated unit before the treatment. Placebo cross-validation on
-  untreated units selects the tuning parameters. The coordinate search
-  starts at the means of the grids.
+  The time weights by default center half a period after the midpoint of
+  the treated block. For the midpoint itself, use
+  `control = trop_control(time_center = "midpoint")`. The unit weights
+  decrease with the distance from the average treated unit before the
+  treatment. Placebo cross-validation on untreated units selects the
+  tuning parameters. The coordinate search starts at the means of the
+  grids.
 
 ## Designs
 

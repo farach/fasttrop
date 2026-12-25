@@ -283,13 +283,13 @@ res <- trop_effects(fit, by = list(att = "overall", event = "event_time",
                                    cohort = "cohort"),
                     boot_rows = rows, checkpoint = ck, progress = TRUE)
 #> Bootstrap: 100 draws with 4 thread(s). 0 draw(s) are done.
-#> Bootstrap draws: 16 of 100 done. Time: 1 s. Time left: about 3 s.
-#> Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 2 s.
-#> Bootstrap draws: 48 of 100 done. Time: 2 s. Time left: about 2 s.
-#> Bootstrap draws: 64 of 100 done. Time: 2 s. Time left: about 1 s.
-#> Bootstrap draws: 80 of 100 done. Time: 3 s. Time left: about 1 s.
-#> Bootstrap draws: 96 of 100 done. Time: 3 s. Time left: about 0 s.
-#> Bootstrap draws: 100 of 100 done. Time: 3 s. Time left: about 0 s.
+#> Bootstrap draws: 16 of 100 done. Time: 0 s. Time left: about 2 s.
+#> Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 1 s.
+#> Bootstrap draws: 48 of 100 done. Time: 1 s. Time left: about 1 s.
+#> Bootstrap draws: 64 of 100 done. Time: 1 s. Time left: about 1 s.
+#> Bootstrap draws: 80 of 100 done. Time: 2 s. Time left: about 0 s.
+#> Bootstrap draws: 96 of 100 done. Time: 2 s. Time left: about 0 s.
+#> Bootstrap draws: 100 of 100 done. Time: 2 s. Time left: about 0 s.
 res$event
 #> TROP effects by event time
 #>   The event times come from `event_time` of the fit.
@@ -494,15 +494,19 @@ the reference. Here, this period is event time -1. Give `l_vec` to
 examine event time 0. With `event_times = 0:3`, `l_vec` gives the mean
 of the event times 0 to 3.
 
-The next code gives the inputs to ‘HonestDiD’. This website does not run
-this code, because it does not install ‘HonestDiD’.
+The website skips the next example because ‘HonestDiD’ is optional. For
+these practice data, its default search grid cuts off one confidence
+set. We widen the grid to cover effects between -2 and 4. For your own
+data, check that both endpoints lie inside the grid and expand it if
+needed.
 
 ``` r
 
 HonestDiD::createSensitivityResults_relativeMagnitudes(
   betahat = inp$betahat, sigma = inp$sigma,
   numPrePeriods = inp$numPrePeriods, numPostPeriods = inp$numPostPeriods,
-  l_vec = inp$l_vec, Mbarvec = c(0.5, 1, 2)
+  l_vec = inp$l_vec, Mbarvec = c(0.5, 1, 2),
+  grid.lb = -2, grid.ub = 4, gridPoints = 3001
 )
 ```
 
