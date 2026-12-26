@@ -32,10 +32,8 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Alex Farach <1520139+farach@users.noreply.github.com>
-\[copyright holder\]
+**Maintainer**: Alex Farach <alexfarach@gmail.com> \[copyright holder\]
 
 Authors:
 
-- Alex Farach <1520139+farach@users.noreply.github.com> \[copyright
-  holder\]
+- Alex Farach <alexfarach@gmail.com> \[copyright holder\]
