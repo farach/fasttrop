@@ -41,7 +41,10 @@ jobs:
           needs: website
 
       - name: Build site
-        run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+        run: |
+          pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+          stopifnot(file.copy("llms.txt", "docs/llms.txt", overwrite = TRUE))
+          stopifnot(file.copy("inst/agents/guide.md", "docs/llms-full.txt", overwrite = TRUE))
         shell: Rscript {0}
 
       - name: Deploy to the gh-pages branch

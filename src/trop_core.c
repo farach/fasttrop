@@ -1979,7 +1979,22 @@ int trop_bootstrap(const trop_panel *p, int method, int k, double lam_time,
                       rcnt, touched, gout);
           for (int g = 0; g < n_groups; g++) gdraws[(size_t) b + (size_t) B * g] = gout[g];
         }
-        if (observed && original) {
+        if (groups && observed && original) {
+          /* Reuse the exact group membership and weighting of the draw,
+           * including repeated rows and cells lost to lack of support. */
+          for (int g = 0; g < n_groups; g++) observed[b + (size_t) B * g] = NAN;
+          if (rc == TROP_OK) {
+            for (int t = 0; t < T; t++) {
+              for (int i = 0; i < N; i++) {
+                size_t k0 = i + (size_t) N * t;
+                if (isfinite(tau[k0])) tau[k0] = original[rb[i] + (size_t) N * t];
+              }
+            }
+            group_means(N, T, tau, rb, gid, n_layers, n_groups, uw, gscale, per_unit, gsum, gw,
+                        rcnt, touched, gout);
+            for (int g = 0; g < n_groups; g++) observed[b + (size_t) B * g] = gout[g];
+          }
+        } else if (observed && original) {
           /* The resample can lose support for individual cells. Use the
            * exact same cells as this draw's ATT, including duplicate rows.
            * The effects buffer is free after group aggregation. */

@@ -1,0 +1,13 @@
+# fasttrop
+
+> R package for Triply Robust Panel estimation, study checks, event-time effects, sensitivity analysis and reporting. No cloud service is required.
+
+## Start here
+
+- [Agent guide](https://farach.github.io/fasttrop/llms-full.txt) with executable R code, decisions and JSON schema 1.
+- [Reusable fasttrop skill](https://github.com/farach/fasttrop/blob/main/inst/agents/fasttrop/SKILL.md)
+- [Study walkthrough](https://farach.github.io/fasttrop/articles/study-workflow.html)
+- [R reference](https://farach.github.io/fasttrop/reference/index.html)
+- [Assumptions and limitations](https://farach.github.io/fasttrop/articles/limits.html)
+
+In R, use cat(fasttrop::trop_agent_guide()). Check treatment timing, weights and changing sample membership before interpreting estimates. Diagnostics alone cannot establish identification.

@@ -417,7 +417,9 @@ SEXP C_bootstrap(SEXP Y, SEXP W, SEXP obs, SEXP X, SEXP resid, SEXP method, SEXP
     elig = INTEGER(eligible);
   }
   if (!Rf_isNull(original)) check_matrix(original, REALSXP, p.N, p.T, "original");
-  SEXP observed = PROTECT(Rf_allocVector(REALSXP, Rf_isNull(original) ? 0 : B));
+  SEXP observed = PROTECT(!Rf_isNull(original) && G > 0 ?
+                          Rf_allocMatrix(REALSXP, B, G) :
+                          Rf_allocVector(REALSXP, Rf_isNull(original) ? 0 : B));
   SEXP draws = PROTECT(Rf_allocVector(REALSXP, B));
   SEXP diag = PROTECT(Rf_allocMatrix(INTSXP, B, 5));
   SEXP gdraws = PROTECT(Rf_allocMatrix(REALSXP, G > 0 ? B : 0, G));

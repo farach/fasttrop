@@ -138,6 +138,7 @@ the function \code{used} and \code{dropped}.
 \item \code{panel}: the matrices of the fit. \code{\link[=trop_effects]{trop_effects()}} uses them. They make
 the object larger.
 \item \code{package}: the version of fasttrop, and its commit if it is known.
+\item \code{settings}: seed, tuning settings, targeting and input column names.
 \item \code{timing}: the time in the C code and the total time, in seconds.
 }
 }

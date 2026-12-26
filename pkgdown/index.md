@@ -2,8 +2,8 @@
 
 ::: {.hero-lead}
 Estimate the effect of a policy or other treatment in panel data with the
-Triply Robust Panel (TROP) estimator. The model fits run in C, so the results
-come fast.
+Triply Robust Panel (TROP) estimator. Check which units contribute, compare
+assumptions and share the results with reproducible R code.
 :::
 
 ::: {.start-cards}
@@ -26,6 +26,14 @@ come fast.
 :::
 :::
 
+## Who counts in a rollout?
+
+In a [worked example](articles/study-workflow.html), the estimated effect
+changes from two more orders to one fewer order when each store gets the
+same weight. Learn how to spot a change in the sample, plot an event study
+and export a report. For automated analysis, read the
+[agent guide](https://github.com/farach/fasttrop/blob/main/inst/agents/guide.md).
+
 ## What fasttrop does
 
 Some units get a treatment, for example a new law, and other units do not.
@@ -44,8 +52,8 @@ uncertain the estimate is.
 
 ::: {.fact-list}
 **Fast**
-In our benchmarks with one thread and fixed tuning parameters, fasttrop was 25
-to 174 times faster than the Python packages. Times depend on the computer.
+The C solver can run independent fits across threads.
+[See the benchmarks](articles/speed.html) for the settings and timings.
 
 **Checked**
 On four test panels, the local ATTs of fasttrop and `diff-diff` differed by at

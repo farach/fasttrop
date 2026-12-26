@@ -23,7 +23,9 @@ trop_effects(
   weights = c("cell", "unit"),
   unit_weights = NULL,
   checkpoint = NULL,
-  progress = FALSE
+  progress = FALSE,
+  balance = FALSE,
+  scale = c("outcome", "relative")
 )
 
 \method{print}{trop_effects}(x, digits = 4L, ...)
@@ -76,6 +78,16 @@ to the section Long runs.}
 
 \item{progress}{Logical. If \code{TRUE}, the function shows the progress of the
 bootstrap.}
+
+\item{balance}{With \code{TRUE}, supply a finite integer \code{window}. Keep only
+units with an estimated effect at every event time in that window.
+Applies to one adoption per unit. This fixes the eligible units before
+resampling. A draw may still lose support, so inspect its diagnostics.}
+
+\item{scale}{Use \code{"relative"} for the ratio of the weighted mean effect
+to the weighted mean untreated outcome in each group. Both means use
+the same cells and weights, recalculated within each draw. Requires
+a meaningful zero. Multiply by 100 for percentages. See \code{\link[=trop_relative]{trop_relative()}}.}
 
 \item{x}{A \code{trop_effects} object.}
 

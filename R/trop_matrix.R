@@ -204,6 +204,7 @@ trop_prepare <- function(Y, W, method = c("local", "global"), lambda = NULL, gri
     }
   }
   list(p = p, original = original, design = design, never = never, method = method, lambda = lambda, grid = grid,
+       seed = seed, auto_grid = grid_auto, target = target,
        max_cycles = as.integer(max_cycles), cells = cells, Yc = Yc, oc = oc, Wz = Wz, Xc = Xc,
        X = Xp, Xb = Xb, resid = resid, cov = cov,
        sets = sets, set_size = size, init = init, se = se,
@@ -343,7 +344,13 @@ trop_run <- function(plan) {
       observed = plan$original[is.finite(tau)],
       covariates = covariates, control = plan$control, demean = plan$demean,
       panel = list(Y = p$Yb, W = p$W, X = plan$Xb, resid = plan$resid, excluded = plan$excluded,
-                   event = plan$event),
+                   event = plan$event, target = plan$target,
+                   original = if (plan$demean) replace(plan$original, !is.finite(p$Yb), NA_real_)),
+      settings = list(seed = plan$seed, grid = if (is.null(plan$lambda)) unclass(plan$grid),
+                      auto_grid = plan$auto_grid, max_cycles = plan$max_cycles,
+                      placebo_size = plan$set_size, target = !is.null(plan$target),
+                      runtime = list(R = R.version.string, platform = R.version$platform,
+                                     rng = RNGkind())),
       package = package_info(),
       timing = list(kernel_seconds = kernel,
                     total_seconds = as.double(difftime(Sys.time(), t0, units = "secs")),

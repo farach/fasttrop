@@ -1,5 +1,6 @@
 ^data-raw$
 ^tools$
+^llms\.txt$
 ^\.git$
 ^\.serena$
 ^\.github$

@@ -1,0 +1,141 @@
+---
+title: "Who counts in a rollout?"
+description: >
+  See how the same data can give two more orders per store-month and
+  one fewer order per store. Check the sample and share the analysis.
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(fasttrop)
+library(ggplot2)
+```
+
+A chain introduces a policy in twelve stores. Six use it for eight months
+and six use it for two. Another twelve stores never adopt. Should every
+month count equally or should every store count equally? Decide which
+question matters before looking at the estimates.
+
+## Make a panel with a known answer
+
+Here the policy adds four monthly orders in every early store. It costs
+six orders each month in every late store. The effect stays constant within
+each store. Without the policy, orders follow a store effect and a common
+time trend. We leave out random noise to make the arithmetic easy to check.
+
+```{r stores}
+panel <- expand.grid(store = 1:24, month = 1:16)
+starts <- c(rep(9L, 6), rep(15L, 6), rep(NA_integer_, 12))
+panel$start <- starts[panel$store]
+panel <- cbind(panel, trop_rollout(panel$store, panel$month, panel$start))
+panel$orders <- 100 + panel$store + panel$month +
+  panel$treated * ifelse(panel$store <= 6, 4, -6)
+check <- trop_check(panel, "orders", "treated", "store", "month",
+                    target = "target", event_time = "event_time")
+check[, c("code", "severity", "value")]
+stopifnot(!any(check$severity == "error"))
+```
+
+The design is staggered, so the paper's block-design guarantee does
+not apply. We know the effects because we made the data. The fixed
+penalties and small bootstrap below are for demonstration. For a real
+study, examine timing, covariates and support, choose a tuning strategy
+and plan inference before looking at effects.
+
+```{r store-fit}
+fit <- fasttrop::trop(
+  panel, "orders", "treated", "store", "month",
+  target = "target", event_time = "event_time",
+  lambda = c(time = 0.1, unit = 0.1, nn = 1),
+  control = trop_control(threads = 1, tol = 1e-10, max_iter = 1000),
+  n_boot = 40, seed = 26
+)
+diagnostics <- trop_diagnose(fit)
+diagnostics[diagnostics$severity != "info", c("code", "evidence")]
+```
+
+```{r adoption, fig.alt = "Six stores adopt in month nine and six in month fifteen. Twelve remain untreated."}
+plot(fit, type = "adoption")
+```
+
+## The average changes sign
+
+Each early store contributes four times as many months as a late store.
+The first estimate gives the early adopters 48 of the 60 store-months.
+The second gives the early adopters six of twelve stores.
+
+```{r weighted}
+cells <- trop_effects(fit, "overall", n_boot = 0)
+stores <- trop_effects(fit, "overall", n_boot = 0, weights = "unit")
+per_month <- trop_relative(fit)
+per_store <- trop_relative(fit, weights = "unit")
+data.frame(
+  question = c("Average store-month", "Average store"),
+  orders = c(cells$estimate, stores$estimate),
+  percent = 100 * c(per_month$estimate, per_store$estimate)
+)
+```
+
+Weighting by store-month gives two additional orders. Weighting by store
+gives one fewer order. The same weights go into each percentage's
+denominator. Orders have a meaningful zero. A percentage would be hard
+to interpret for a centered score or an untreated mean near zero.
+
+## Does the policy improve with time?
+
+```{r count-store, fig.alt = "Twelve stores contribute for two months and only six thereafter."}
+plot(fit, type = "coverage")
+```
+
+```{r store-event, fig.alt = "Average orders fall by one in the first two months and rise by four thereafter. The sample changes at month three."}
+event <- trop_effects(fit, by = "event_time")
+plot(event)
+```
+
+Only early stores contribute after the second month. Compare the same
+stores through all eight months by requesting event times 0 through 7.
+The balanced sample describes early adopters alone. A shorter window of
+0 through 1 retains both groups.
+
+```{r balanced-store}
+trop_cells(fit, window = c(0, 7), balance = TRUE)
+balanced <- trop_effects(fit, window = c(0, 7), balance = TRUE, n_boot = 0)
+balanced
+stopifnot(abs(cells$estimate - 2) < 1e-5, abs(stores$estimate + 1) < 1e-5,
+          all(abs(balanced$estimate - 4) < 1e-5))
+```
+
+## Compare assumptions and report
+
+The anticipation scenario prevents the previous month from serving as
+an untreated comparison. The cohort omission refits without early
+adopters. Neither changes the original fit. A staggered-design warning
+in a refit remains in its detail column.
+
+```{r compare-stores, fig.alt = "Balanced estimates reflect early adopters. Removing early adopters leaves a loss of six orders."}
+scenarios <- trop_sensitivity(fit, cohorts = 9, anticipation = 1)
+scenarios[, c("scenario", "estimate", "n_units", "status")]
+plot(scenarios)
+```
+
+```{r report-stores}
+generics::tidy(fit, conf.int = TRUE)
+generics::glance(fit)
+report <- trop_report(fit, diagnostics, scenarios)
+report$limitations
+trop_export(report, tempfile(fileext = ".qmd"))
+if (requireNamespace("jsonlite", quietly = TRUE)) {
+  trop_export(report, tempfile(fileext = ".json"))
+}
+```
+
+Choose an output path to keep the report and render the QMD with Quarto.
+Its R recipe assumes the original data are available as `panel`.
+The main estimate always describes the original equal-cell fit. A
+window supplied to the sensitivity analysis applies to its rows alone.
+
+For a manuscript, `broom::tidy(fit)` and `modelsummary::modelsummary(list(fit))`
+use the same fit. To automate a study, read `cat(trop_agent_guide())` or
+open the [agent guide](https://github.com/farach/fasttrop/blob/main/inst/agents/guide.md).
+A diagnostic check can reveal a changed sample. It cannot tell you which
+stores the policy decision should represent.

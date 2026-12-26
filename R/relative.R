@@ -4,7 +4,7 @@
 #' outcome. `trop_relative()` divides the ATT by the mean of these estimated
 #' outcomes without treatment. Multiply the result by 100 for a percentage.
 #' Both functions use the original outcome units, even with `demean = TRUE`
-#' or residualized covariates. Neither function fits the model again.
+#' or residualized covariates. The unweighted overall result reuses existing draws.
 #'
 #' Only treated cells with an estimated effect contribute. The relative
 #' estimate is a ratio of means. Averaging individual percentage changes
@@ -21,6 +21,11 @@
 #' unreliable near zero.
 #'
 #' @param fit A [trop()] or [trop_matrix()] fit from fasttrop 0.5.0 or later.
+#' @inheritParams trop_effects
+#' @param by Leave `NULL` for the original overall list. A group name such as
+#'   `"overall"`, `"event_time"` or `"cohort"`, a weight or a window requests
+#'   a local [trop_effects()] table on the relative scale. The table includes
+#'   both means. This path refits the bootstrap using the fit's draw rows.
 #' @param conf_level Confidence level. Defaults to the level of the fit.
 #' @param ci Either `"normal"` or `"percentile"`. Defaults to the interval
 #'   type of the fit.
@@ -62,8 +67,20 @@ relative_value <- function(att, observed) {
 
 #' @rdname trop_counterfactual
 #' @export
-trop_relative <- function(fit, conf_level = fit$conf.level, ci = fit$ci_type) {
+trop_relative <- function(fit, conf_level = fit$conf.level, ci = fit$ci_type,
+                          by = NULL, weights = c("cell", "unit"), unit_weights = NULL,
+                          window = NULL, balance = FALSE, anticipation = 0L) {
   check_observed(fit)
+  weights <- match.arg(weights)
+  check_flag(balance, "balance")
+  anticipation <- check_anticipation(anticipation)
+  if (!is.null(by) || weights == "unit" || !is.null(unit_weights) ||
+      !is.null(window) || balance || anticipation > 0L) {
+    if (is.null(by)) by <- "overall"
+    return(trop_effects(fit, by = by, weights = weights, unit_weights = unit_weights,
+                        window = window, balance = balance, anticipation = anticipation,
+                        conf_level = conf_level, ci = ci, scale = "relative"))
+  }
   ci <- match.arg(ci, c("normal", "percentile"))
   if (!is.numeric(conf_level) || length(conf_level) != 1L || !is.finite(conf_level) ||
       conf_level <= 0 || conf_level >= 1) {

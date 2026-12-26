@@ -7,7 +7,17 @@
 \usage{
 trop_counterfactual(fit)
 
-trop_relative(fit, conf_level = fit$conf.level, ci = fit$ci_type)
+trop_relative(
+  fit,
+  conf_level = fit$conf.level,
+  ci = fit$ci_type,
+  by = NULL,
+  weights = c("cell", "unit"),
+  unit_weights = NULL,
+  window = NULL,
+  balance = FALSE,
+  anticipation = 0L
+)
 }
 \arguments{
 \item{fit}{A \code{\link[=trop]{trop()}} or \code{\link[=trop_matrix]{trop_matrix()}} fit from fasttrop 0.5.0 or later.}
@@ -16,6 +26,29 @@ trop_relative(fit, conf_level = fit$conf.level, ci = fit$ci_type)
 
 \item{ci}{Either \code{"normal"} or \code{"percentile"}. Defaults to the interval
 type of the fit.}
+
+\item{by}{Leave \code{NULL} for the original overall list. A group name such as
+\code{"overall"}, \code{"event_time"} or \code{"cohort"}, a weight or a window requests
+a local \code{\link[=trop_effects]{trop_effects()}} table on the relative scale. The table includes
+both means. This path refits the bootstrap using the fit's draw rows.}
+
+\item{weights}{Use \code{"cell"} or \code{"unit"}. Refer to the section Weights.}
+
+\item{unit_weights}{An optional numeric vector with one weight of 0 or more
+for each unit. A named vector must have a value for each unit name of the
+fit. A vector without names must be in the order of the rows of the panel.}
+
+\item{window}{An optional vector with 2 event times. The function uses cells
+with an event time from \code{window[1]} to \code{window[2]}.}
+
+\item{balance}{With \code{TRUE}, supply a finite integer \code{window}. Keep only
+units with an estimated effect at every event time in that window.
+Applies to one adoption per unit. This fixes the eligible units before
+resampling. A draw may still lose support, so inspect its diagnostics.}
+
+\item{anticipation}{The number of treated periods at the start of each run
+that come before the true start. Refer to the section Anticipation. The
+default 0 uses the first treated period as the start.}
 }
 \value{
 \code{trop_counterfactual()} returns a data frame with \code{unit}, \code{time},
@@ -31,7 +64,7 @@ With fewer than two usable draws the standard error and interval are missing.
 outcome. \code{trop_relative()} divides the ATT by the mean of these estimated
 outcomes without treatment. Multiply the result by 100 for a percentage.
 Both functions use the original outcome units, even with \code{demean = TRUE}
-or residualized covariates. Neither function fits the model again.
+or residualized covariates. The unweighted overall result reuses existing draws.
 }
 \details{
 Only treated cells with an estimated effect contribute. The relative

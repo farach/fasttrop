@@ -289,6 +289,7 @@
 #'   * `panel`: the matrices of the fit. [trop_effects()] uses them. They make
 #'     the object larger.
 #'   * `package`: the version of fasttrop, and its commit if it is known.
+#'   * `settings`: seed, tuning settings, targeting and input column names.
 #'   * `timing`: the time in the C code and the total time, in seconds.
 #'
 #' @references Athey, S., Imbens, G. W., Qu, Z., and Viviano, D. (2026).
@@ -329,6 +330,10 @@ trop <- function(data, outcome, treatment, unit, time,
                      event_time = pm$event)
   fit$units <- pm$units
   fit$times <- pm$times
+  fit$settings$columns <- list(outcome = outcome, treatment = treatment, unit = unit,
+                               time = time, event_time = event_time, target = target,
+                               covariates = covariates, strata = strata)
+  fit$settings$ambiguous_starts <- if (is.null(event_time)) length(pm$ambiguous) else 0L
   fit$call <- match.call()
   fit$timing$total_seconds <- as.double(difftime(Sys.time(), t0, units = "secs"))
   fit

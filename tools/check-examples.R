@@ -13,7 +13,10 @@ for (i in starts) {
   eval(parse(text = code), envir = globalenv())
   ran <- ran + 1L
 }
-stopifnot(ran >= 4L, is.finite(fit$estimate), length(fit$boot$draws) == 200L,
+stopifnot(ran >= 5L, is.finite(fit$estimate), length(fit$boot$draws) == 200L,
+          inherits(report, "trop_report"), identical(report$schema_version, 1L),
+          isTRUE(all.equal(scenarios$estimate[1L], fit$estimate)),
+          !any(scenarios$status == "error"), !any(diagnostics$severity == "error"),
           change$n_draws == 200L, is.finite(change$std.error),
           isTRUE(all.equal(change$estimate,
                            sales_fit$estimate / mean(trop_counterfactual(sales_fit)$counterfactual))),

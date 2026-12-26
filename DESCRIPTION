@@ -1,6 +1,6 @@
 Package: fasttrop
 Title: Fast Triply Robust Panel Estimators
-Version: 0.5.0
+Version: 0.6.0
 Authors@R:
     person("Alex", "Farach", email = "1520139+farach@users.noreply.github.com",
            role = c("aut", "cre", "cph"))
@@ -22,15 +22,21 @@ Encoding: UTF-8
 Depends:
     R (>= 4.1.0)
 Imports:
+    generics,
+    graphics,
     parallel,
-    stats
+    stats,
+    tools
 Suggests:
     bench,
+    broom,
+    ggplot2 (>= 3.4.0),
+    jsonlite,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
-Config/Needs/website: ggplot2
+Config/Needs/website: pkgdown
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 NeedsCompilation: yes

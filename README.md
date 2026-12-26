@@ -106,6 +106,50 @@ cells in the ATT. Each bootstrap draw has its own denominator. If that
 mean is near zero or changes sign across draws, report the effect in
 outcome units.
 
+## Check a study and share results
+
+An early adopter contributes more treated periods than a late adopter.
+Compare equal weights for each treated cell with equal weights for each
+unit. For a constant sample over time, supply an event window and set
+`balance = TRUE`. The [rollout example](https://farach.github.io/fasttrop/articles/study-workflow.html)
+shows how changing the sample can reverse the sign.
+
+```r
+# Run the design screen before fitting a new study.
+design <- trop_check(panel, "y", "d", "unit", "time")
+stopifnot(!any(design$severity == "error"))
+diagnostics <- trop_diagnose(fit)
+scenarios <- trop_sensitivity(fit, window = c(0, 4), anticipation = 1)
+trop_cells(fit, window = c(0, 4), balance = TRUE)
+report <- trop_report(fit, diagnostics, scenarios)
+trop_export(report, tempfile(fileext = ".qmd"))
+if (requireNamespace("jsonlite", quietly = TRUE)) {
+  trop_export(report, tempfile(fileext = ".json"))
+}
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  coverage <- plot(fit, type = "coverage")
+  comparison <- plot(scenarios)
+}
+generics::tidy(fit, conf.int = TRUE)
+generics::glance(fit)
+```
+
+Use `plot(fit)` for event estimates with uncertainty. This recalculates
+grouped draws. Use `plot(event_table)` to reuse a table from `trop_effects()`.
+The other plot types are `"counterfactual"`, `"adoption"`, `"coverage"` and
+`"sensitivity"`. The methods return ggplot2 objects. The tidy and glance
+methods work with broom and modelsummary.
+
+### Using an agent
+
+Read the [agent guide](inst/agents/guide.md) or run
+`cat(fasttrop::trop_agent_guide())`. The [reusable skill](inst/agents/fasttrop/SKILL.md)
+is bundled in `system.file("agents", "fasttrop", package = "fasttrop")`.
+Copy that folder into the agent's skills directory if you want it installed.
+The [discovery file](llms.txt) links to the guide and reference. No API key
+or remote service is needed. Reports include a recipe for the original fit.
+Keep input data and custom bootstrap draws separately.
+
 ## Methods
 
 - The local method (`method = "local"`) is the estimator of Eq. 12 and

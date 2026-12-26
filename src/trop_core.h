@@ -165,7 +165,9 @@ int trop_global_search(const trop_panel *pc, int k, const int *sets, int n_sets,
  * If per_unit is 1, the function divides this weight by the number of cells
  * of the resampled row in the group. Then each row has the total weight uw[i]
  * in each group that it is in. With original outcomes and an observed
- * output buffer, also return the mean over the cells used in each draw. */
+ * output buffer, also return the mean over the cells used in each draw.
+ * For grouped calls observed must hold B x n_groups weighted means in
+ * column-major order. Otherwise it holds B scalar means. */
 int trop_bootstrap(const trop_panel *p, int method, int k, double lam_time,
                    double lam_unit, double lam_nn, const int *rows, int B,
                    const trop_opts *opt, trop_interrupt_fn chk, double *draws,

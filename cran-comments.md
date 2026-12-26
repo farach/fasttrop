@@ -6,18 +6,16 @@
 
 ## R CMD check results
 
-The local `R CMD check --as-cran --no-manual` gave the status OK with 0
-errors, 0 warnings, and 0 notes. The local check did not use the remote CRAN
-incoming checks. On GitHub Actions, `R CMD check --as-cran --no-manual` gave
-the status OK on all six platforms.
+Local checks use `R CMD check --no-manual` and
+`R CMD check --as-cran --no-manual`. The GitHub Actions matrix also
+runs the latter command on all six platforms.
 
 The local TeX installation does not have `makeindex` or the Courier fonts.
 Thus, the local check did not make the PDF manual. With the Latin Modern
 fonts and without an index, `R CMD Rd2pdf` made the manual without LaTeX
 errors.
 
-This is a new submission. Thus, the CRAN incoming check gives one NOTE for a
-new submission.
+This is a new submission. The incoming check can report a NOTE for it.
 
 ## Method reference
 
@@ -26,6 +24,11 @@ The method is from Athey, Imbens, Qu, and Viviano (2026)
 this reference.
 
 ## Information for the reviewers
+
+- The offline guide and agent skill under `inst/agents` are text files.
+  The package never connects to a model or configures a tool. The guide's
+  R example runs in the test suite. The Markdown and Quarto reports
+  display the reproduction code without running it.
 
 - On Windows, the C code calls `SetThreadInformation()` for its own threads.
   The call stops execution-speed power throttling (EcoQoS) while the C code

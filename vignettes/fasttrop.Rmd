@@ -180,6 +180,24 @@ The number of threads does not change the results. With the same `seed`, a fit
 gives the same result each time. The `seed` argument does not change the
 random number generator of your R session.
 
+## Check who contributes
+
+Before fitting a study, check the treatment history and the availability
+of untreated outcomes. After fitting, compare the equal-cell estimate
+with the equal-unit estimate and inspect how many units contribute at each
+event time. Warnings need interpretation even when the fit finishes.
+
+```{r}
+trop_check(panel, "y", "d", "unit", "time")
+trop_diagnose(fit)
+trop_cells(fit)
+generics::tidy(fit, conf.int = TRUE)
+```
+
+Use `trop_report(fit)` for a study summary with reproduction code.
+`trop_export()` writes Markdown, Quarto or JSON. The offline guide
+`trop_agent_guide()` explains the fields and provides a runnable example.
+
 ## Next steps
 
 - The article "How to read your results" explains each part of the output and

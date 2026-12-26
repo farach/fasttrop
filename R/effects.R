@@ -156,6 +156,14 @@
 #' @param by The groups. Refer to the section Groups.
 #' @param window An optional vector with 2 event times. The function uses cells
 #'   with an event time from `window[1]` to `window[2]`.
+#' @param balance With `TRUE`, supply a finite integer `window`. Keep only
+#'   units with an estimated effect at every event time in that window.
+#'   Applies to one adoption per unit. This fixes the eligible units before
+#'   resampling. A draw may still lose support, so inspect its diagnostics.
+#' @param scale Use `"relative"` for the ratio of the weighted mean effect
+#'   to the weighted mean untreated outcome in each group. Both means use
+#'   the same cells and weights, recalculated within each draw. Requires
+#'   a meaningful zero. Multiply by 100 for percentages. See [trop_relative()].
 #' @param n_boot The number of new bootstrap draws. With `NULL`, the function
 #'   uses the draws of the fit, if the fit has draws. With 0, the function does
 #'   not calculate a bootstrap.
@@ -212,8 +220,11 @@ trop_effects <- function(fit, by = c("event_time", "cohort", "time", "unit", "ov
                          resample = NULL, conf_level = fit$conf.level,
                          ci = c("normal", "percentile"), seed = NULL, anticipation = 0L,
                          weights = c("cell", "unit"), unit_weights = NULL,
-                         checkpoint = NULL, progress = FALSE) {
+                         checkpoint = NULL, progress = FALSE, balance = FALSE,
+                         scale = c("outcome", "relative")) {
   check_local_fit(fit, "trop_effects")
+  scale <- match.arg(scale)
+  original <- if (scale == "relative") observed_matrix(fit)
   ci <- match.arg(ci)
   weights <- match.arg(weights)
   check_flag(progress, "progress")
@@ -229,6 +240,7 @@ trop_effects <- function(fit, by = c("event_time", "cohort", "time", "unit", "ov
   anticipation <- check_anticipation(anticipation)
   check_event_source(fit, anticipation)
   wt <- effect_weights(weights, unit_weights, fit)
+  wt <- balance_weights(wt, fit, balance, window, anticipation)
   if (!is.null(checkpoint)) checkpoint <- check_checkpoint_path(checkpoint)
   multi <- is.list(by) && !is.data.frame(by)
   specs <- if (multi) effect_specs(by) else list(by)
@@ -269,14 +281,17 @@ trop_effects <- function(fit, by = c("event_time", "cohort", "time", "unit", "ov
 
   sizes <- vapply(groups, function(g) length(g$labels), integer(1))
   boot <- if (is.null(rows)) NULL else {
-    effects_boot(fit, lapply(groups, `[[`, "id"), sizes, rows, wt, checkpoint, progress)
+    effects_boot(fit, lapply(groups, `[[`, "id"), sizes, rows, wt, checkpoint, progress, original)
   }
   ends <- cumsum(sizes)
   meta <- list(anticipation = anticipation, window = window, weights = wt$label,
                event_given = !is.null(P$event), units = fit$units)
   out <- lapply(seq_along(groups), function(k) {
-    d <- if (is.null(boot)) NULL else boot$draws[, (ends[k] - sizes[k] + 1L):ends[k], drop = FALSE]
-    effects_table(groups[[k]], fit$tau, d, rows, conf_level, ci, wt, boot$diagnostics, meta)
+    cols <- seq.int(ends[k] - sizes[k] + 1L, ends[k])
+    d <- if (!is.null(boot)) boot$draws[, cols, drop = FALSE]
+    obs <- if (!is.null(boot$observed)) boot$observed[, cols, drop = FALSE]
+    effects_table(groups[[k]], fit$tau, d, rows, conf_level, ci, wt, boot$diagnostics,
+                  meta, original, obs)
   })
   if (!is.null(boot)) few_draws_warning(out, if (multi) names(specs) else NULL)
   if (!multi) return(out[[1L]])
@@ -462,15 +477,38 @@ group_estimates <- function(id, tau, G, wt) {
 }
 
 # The result for one set of groups.
-effects_table <- function(grp, tau, draws, rows, conf_level, ci, wt, diagnostics, meta) {
+effects_table <- function(grp, tau, draws, rows, conf_level, ci, wt, diagnostics, meta,
+                          original = NULL, obs = NULL) {
   G <- length(grp$labels)
   ge <- group_estimates(grp$id, tau, G, wt)
   out <- data.frame(group = grp$labels, estimate = ge$estimate, n_cells = ge$n_cells,
                     n_units = ge$n_units)
   names(out)[1L] <- grp$name
+  if (!is.null(original)) {
+    out$observed_mean <- group_estimates(grp$id, original, G, wt)$estimate
+    out$counterfactual_mean <- out$observed_mean - out$estimate
+    out$estimate <- relative_value(out$estimate, out$observed_mean)
+    if (anyNA(out$estimate)) {
+      stop("A group has an undefined relative effect. Check its untreated mean.", call. = FALSE)
+    }
+    if (!is.null(draws)) {
+      denom <- obs - draws
+      ratio <- relative_value(draws, obs)
+      if (any(is.finite(draws) & !is.finite(ratio))) {
+        warning("Undefined relative draws were omitted. Check the denominators.", call. = FALSE)
+      }
+      if (any(sweep(sign(denom), 2L, sign(out$counterfactual_mean), "!=") &
+              is.finite(ratio), na.rm = TRUE)) {
+        warning("A group denominator changes sign across draws. Prefer outcome units.", call. = FALSE)
+      }
+      draws <- ratio
+    }
+    attr(out, "scale") <- "relative"
+  }
+  if (isTRUE(wt$balanced)) attr(out, "balanced") <- TRUE
   if (!is.null(draws)) {
     colnames(draws) <- as.character(grp$labels)
-    out <- add_boot_columns(out, ge$estimate, draws, rows, conf_level, ci)
+    out <- add_boot_columns(out, out$estimate, draws, rows, conf_level, ci)
     attr(out, "diagnostics") <- diagnostics
   }
   attr(out, "by") <- grp$name
@@ -559,6 +597,8 @@ group_title <- function(by) {
 
 effects_notes <- function(x) {
   out <- character()
+  if (isTRUE(attr(x, "balanced"))) out <- c(out, "Only units with the full event window.")
+  if (identical(attr(x, "scale"), "relative")) out <- c(out, "Relative effects in fractions.")
   k <- attr(x, "anticipation")
   by <- attr(x, "by")
   if (!is.null(k) && k > 0L && by %in% c("event_time", "cohort")) {
@@ -581,7 +621,7 @@ as.data.frame.trop_effects <- function(x, row.names = NULL, optional = FALSE, ..
   class(out) <- "data.frame"
   for (a in c("draws", "rows", "critical", "by", "conf.level", "n_complete", "diagnostics",
               "anticipation", "window", "weights", "ci_type", "contrast_note", "seconds",
-              "event_given", "units", "coefficients")) {
+              "event_given", "units", "coefficients", "scale", "balanced")) {
     attr(out, a) <- NULL
   }
   rownames(out) <- NULL
@@ -708,7 +748,8 @@ run_start <- function(W) {
 # Draw the group means. The C code calculates the local estimator again for
 # each draw, in parallel, and averages the effects of all sets of groups. With
 # a checkpoint or progress messages, the draws run in blocks.
-effects_boot <- function(fit, ids, sizes, rows, wt, checkpoint = NULL, progress = FALSE) {
+effects_boot <- function(fit, ids, sizes, rows, wt, checkpoint = NULL, progress = FALSE,
+                         original = NULL) {
   P <- fit$panel
   N <- nrow(P$W)
   TT <- ncol(P$W)
@@ -728,8 +769,10 @@ effects_boot <- function(fit, ids, sizes, rows, wt, checkpoint = NULL, progress 
   ctrl <- unclass(fit$control)
   eligible <- matrix(as.integer(is.finite(fit$tau)), N, TT)
   run <- function(idx) {
-    .Call(C_bootstrap, P$Y, P$W, obs, P$X, isTRUE(P$resid), 0L, 0L, fit$lambda,
-          r0[idx, , drop = FALSE], ctrl, eligible, gid, G, uw, isTRUE(wt$per_unit), NULL)
+    bs <- .Call(C_bootstrap, P$Y, P$W, obs, P$X, isTRUE(P$resid), 0L, 0L, fit$lambda,
+                r0[idx, , drop = FALSE], ctrl, eligible, gid, G, uw, isTRUE(wt$per_unit), original)
+    if (!is.null(original)) bs$group_draws <- cbind(bs$group_draws, bs$observed)
+    bs
   }
   t0 <- Sys.time()
   if (is.null(checkpoint) && !progress) {
@@ -739,7 +782,9 @@ effects_boot <- function(fit, ids, sizes, rows, wt, checkpoint = NULL, progress 
     key <- if (is.null(checkpoint)) NA_character_ else {
       effects_fingerprint(fit, rows, gid, G, wt)
     }
-    state <- if (is.null(checkpoint)) new_boot_state(key, B, G) else checkpoint_open(checkpoint, key, B, G)
+    width <- if (is.null(original)) G else 2L * G
+    if (!is.null(checkpoint) && !is.null(original)) key <- fingerprint(list(key, original))
+    state <- if (is.null(checkpoint)) new_boot_state(key, B, width) else checkpoint_open(checkpoint, key, B, width)
     todo <- which(!state$done)
     threads <- as.integer(fit$control$threads)
     block <- max(8L, 4L * threads)
@@ -776,7 +821,8 @@ effects_boot <- function(fit, ids, sizes, rows, wt, checkpoint = NULL, progress 
   }
   diagnostics <- boot_diagnostics(state$diag)
   boot_warnings(diagnostics)
-  list(draws = state$group_draws, diagnostics = diagnostics,
+  list(draws = state$group_draws[, seq_len(G), drop = FALSE], diagnostics = diagnostics,
+       observed = if (!is.null(original)) state$group_draws[, G + seq_len(G), drop = FALSE],
        seconds = as.double(difftime(Sys.time(), t0, units = "secs")))
 }
 
