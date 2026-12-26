@@ -66,7 +66,11 @@ trop_contrast <- function(x, contrasts, conf_level = NULL, ci = c("normal", "per
     draws[ok, k] <- D[ok, j, drop = FALSE] %*% L[k, j]
   }
   out <- data.frame(contrast = rownames(L), estimate = unname(est))
-  out <- add_boot_columns(out, unname(est), draws, st$rows, conf_level, ci)
+  scale <- vapply(seq_len(nrow(L)), function(k) {
+    use <- L[k, ] != 0
+    sum(abs(L[k, use]) * st$scale[use])
+  }, numeric(1))
+  out <- add_boot_columns(out, unname(est), draws, st$rows, conf_level, ci, scale)
   attr(out, "by") <- "contrast"
   attr(out, "conf.level") <- conf_level
   attr(out, "contrast_note") <- "Each row is a linear combination of estimates."

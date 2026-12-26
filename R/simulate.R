@@ -65,3 +65,39 @@ trop_simulate <- function(n_units = 40L, n_periods = 30L, n_treated = 8L, n_post
   data.frame(unit = rep(seq_len(N), times = TT), time = rep(seq_len(TT), each = N),
              y = as.vector(Y), d = as.vector(W), y0 = as.vector(Y0))
 }
+
+#' Simulate a staggered store rollout with changing treatment effects
+#'
+#' Three equally sized cohorts adopt in months 13, 16 and 19 of a two-year
+#' panel. An equal number of stores never adopt. Untreated monthly sales
+#' include store effects, a trend, annual seasonality and serially correlated
+#' noise. Effects vary across stores and cohorts and rise over the first
+#' six months of exposure. Use the known effects to check the composition
+#' of an event study. This simulation is illustrative.
+#'
+#' @param size Number of stores in each adoption cohort. There are three
+#'   times this many never-treated stores.
+#' @inheritParams trop_simulate
+#' @return A data frame with `store`, `month`, `start`, the columns from
+#'   [trop_rollout()], observed `sales`, untreated `y0` and true `effect`.
+#' @examples
+#' d <- trop_simulate_rollout(seed = 26)
+#' with(subset(d, treated == 1), tapply(effect, event_time, mean))
+#' @export
+trop_simulate_rollout <- function(size = 6L, seed = NULL) {
+  check_count(size, "size")
+  rng <- seed_scope(seed)
+  on.exit(rng$restore(), add = TRUE)
+  n <- 6L * size
+  d <- expand.grid(store = seq_len(n), month = 1:24)
+  d$start <- rep(c(13L, 16L, 19L, NA_integer_), c(size, size, size, 3L * size))[d$store]
+  d <- cbind(d, trop_rollout(d$store, d$month, d$start))
+  noise <- matrix(stats::rnorm(n * 24, sd = 2), n, 24)
+  for (j in 2:24) noise[, j] <- noise[, j] + .55 * noise[, j - 1L]
+  d$y0 <- 100 + stats::rnorm(n, sd = 10)[d$store] + .4 * d$month +
+    8 * sin(2 * pi * d$month / 12) + c(noise)
+  initial <- rep(c(2, 0, -2, 0, 0, 0), each = size) + stats::rnorm(n)
+  d$effect <- ifelse(d$treated == 1, initial[d$store] + .5 * pmin(d$event_time, 5), 0)
+  d$sales <- d$y0 + d$effect
+  d
+}

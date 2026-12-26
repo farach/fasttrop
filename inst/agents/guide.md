@@ -115,6 +115,18 @@ the original equal-cell target. All three return schema 2.
 - An audit includes review. Stop on `stop`. Inspect and disclose findings
   on `review`. Even `no_flags` requires an argument for identification.
   Absence of a table means the optional check did not run.
+- For local bootstrap fits the audit replays grouped draws unless
+  `check_events = FALSE`. Inspect `event_inference` for the selected
+  window. A `composition` flag refers to the original fit. Compare cohorts
+  and balanced averages with `plot(fit, type = "rollout")` before attributing
+  any pooled change to duration. Report who remains in the sample.
+- Never infer certainty from tiny standard errors. Withhold intervals and
+  tests on `degenerate` and `insufficient` rows. Check `selected_degenerate`,
+  `event_degenerate`, `event_insufficient` and `event_band` in diagnostics.
+  Missing band limits are unavailable. Only claim simultaneous coverage
+  for periods with finite band limits. The `few_draws` warning uses 200
+  usable replicates as a screening threshold. Check stability across seeds
+  and with more draws. A numerical check cannot validate the design.
 - Supply horizon and gaps to withhold pre-treatment blocks. Compare the
   signed placebo and cell RMSE to meaningful changes in the outcome.
   Check planned, observed, scored, status and detail. Never use the

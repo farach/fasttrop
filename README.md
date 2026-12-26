@@ -58,8 +58,15 @@ When a policy rolls out in stages, an early adopter may contribute eight
 months of observations and a late adopter only two. In the
 [store example](https://farach.github.io/fasttrop/articles/study-workflow.html),
 the policy adds two orders per treated store-month. Giving every store
-the same weight changes that to a loss of one order per month. fasttrop
-0.7.0 shows which observations and weights account for the change.
+the same weight changes that to a loss of one order per month. Both
+numbers come from a deliberately noiseless simulation. The change
+from one fewer order to four more after month two comes entirely from
+which stores are still observed.
+
+For a seasonal example with noise and effects that grow within stores,
+try `trop_simulate_rollout(seed = 26)`. The [public-data checks](https://farach.github.io/fasttrop/articles/empirical.html)
+compare estimates with direct calculations, published tables and
+results from fixest, did and synthdid.
 
 ## Install the package
 
@@ -135,6 +142,7 @@ if (requireNamespace("jsonlite", quietly = TRUE)) {
 }
 if (requireNamespace("ggplot2", quietly = TRUE)) {
   coverage <- plot(fit, type = "coverage")
+  rollout <- plot(fit, type = "rollout", window = c(0, 4))
   comparison <- plot(scenarios)
 }
 generics::tidy(fit, conf.int = TRUE)
@@ -143,7 +151,8 @@ generics::glance(fit)
 
 Use `plot(fit)` for event estimates with uncertainty. This recalculates
 grouped draws. Use `plot(event_table)` to reuse a table from `trop_effects()`.
-The other plot types are `"counterfactual"`, `"adoption"`, `"coverage"` and
+`"rollout"` aligns cohort estimates, the pooled and balanced averages and
+contributing unit counts. The other types are `"counterfactual"`, `"adoption"`, `"coverage"` and
 `"sensitivity"`. The methods return ggplot2 objects. The tidy and glance
 methods work with broom and modelsummary.
 
@@ -158,12 +167,21 @@ study <- trop_explain(fit, weights = "unit", window = c(0, 2), balance = TRUE)
 study$steps
 audit <- trop_audit(study, horizon = 2, seed = 1, models = list(original = fit))
 audit$review
+audit$event_inference
 audit$backtest
 audit$comparison
 if (requireNamespace("jsonlite", quietly = TRUE)) {
   files <- trop_bundle(audit, tempfile())
 }
 ```
+
+Local bootstrap audits replay the grouped draws by default. Set
+`check_events = FALSE` to skip the extra work. Check `inference` in
+`event_inference` before reporting uncertainty. A degenerate group has
+no resolvable bootstrap variation. Its point estimate remains visible,
+but its interval and tests are unavailable. A simultaneous band applies
+only to groups with finite band limits. A warning about fewer than 200
+usable draws is a prompt to check stability across seeds and larger runs.
 
 `trop_backtest()` hides the last untreated periods for the eventual
 adopters. A large placebo deserves investigation. A small one cannot

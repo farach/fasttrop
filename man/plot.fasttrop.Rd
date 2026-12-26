@@ -8,7 +8,8 @@
 \usage{
 \method{plot}{fasttrop}(
   x,
-  type = c("event_study", "counterfactual", "adoption", "coverage", "sensitivity"),
+  type = c("event_study", "counterfactual", "adoption", "coverage", "sensitivity",
+    "rollout"),
   ...
 )
 
@@ -25,6 +26,8 @@ and observed versus untreated outcomes for a global fit.}
 \item{...}{For event studies, arguments to \code{\link[=trop_effects]{trop_effects()}}, for example
 \code{window}, \code{balance} or \code{n_boot = 0} for a quick plot. Otherwise arguments
 to \code{\link[=trop_cells]{trop_cells()}} for coverage or \code{\link[=trop_sensitivity]{trop_sensitivity()}} for sensitivity.
+For a rollout, supply an optional finite integer \code{window} (default
+range of estimated event times).
 Use \code{plot(table)} to reuse an existing table without refitting.
 \code{ggplot2::autoplot()} uses the same defaults as \code{plot()} for fasttrop
 fits and \code{\link[=trop_explain]{trop_explain()}} results, including when cfcompare is loaded.}
@@ -40,10 +43,18 @@ A counterfactual plot averages over the same treated cells in each calendar
 period. Its composition can change. Adoption displays the treatment flag
 even when the outcome is missing. Check exclusions with \code{\link[=trop_cells]{trop_cells()}}.
 }
+\details{
+For a single adoption per unit, \code{type = "rollout"} aligns cohort averages,
+the equal-cell average, the average for units observed throughout the
+window, and contributing unit counts. It shows point estimates only.
+Choose a shorter window if no unit covers the entire range. Estimates
+without a contributing cell are shown as a dash.
+}
 \examples{
 if (requireNamespace("ggplot2", quietly = TRUE)) {
   d <- trop_simulate(15, 10, 5, 3, seed = 42)
   fit <- trop(d, "y", "d", "unit", "time", lambda = c(.2, .5, 1), se = "none")
   plot(fit, type = "coverage")
+  plot(fit, type = "rollout", window = c(0, 2))
 }
 }

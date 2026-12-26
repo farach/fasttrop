@@ -5,7 +5,7 @@ description: Plan, estimate, diagnose and report a Triply Robust Panel study in 
 
 # Study a rollout with fasttrop
 
-Use fasttrop 0.7.0 or later. Read the installed guide with
+Use fasttrop 0.7.1 or later. Read the installed guide with
 `cat(fasttrop::trop_agent_guide())` for examples and export fields.
 Use `fasttrop::trop()` explicitly if cfcompare is also attached.
 
@@ -43,6 +43,10 @@ Use `fasttrop::trop()` explicitly if cfcompare is also attached.
 8. Check schema_version before reading JSON. Schema 2 audits use review
    values stop, review and no_flags. Inspect optional tables for errors,
    changing support and convergence. Never treat no_flags as causal evidence.
+   Check event_inference and composition. If the sample changes, compare a
+   balanced window and individual cohorts before describing a time pattern.
+   Withhold inference on degenerate or insufficient rows. A missing band
+   cannot support simultaneous claims. Disclose few_draws and event_band.
    Write `trop_bundle()` to a new directory for offline reproduction.
 9. Report the estimate, units, uncertainty, contributing sample, assumptions,
    and unresolved findings. Label pointwise intervals and simultaneous bands.

@@ -84,6 +84,8 @@ navbar:
       menu:
       - text: How we checked fasttrop
         href: articles/validation.html
+      - text: Checks against public data
+        href: articles/empirical.html
       - text: How fast is fasttrop?
         href: articles/speed.html
 
@@ -108,6 +110,7 @@ articles:
   desc: See how we checked the results and the speed of the package.
   contents:
   - articles/validation
+  - articles/empirical
   - articles/speed
 - title: Words
   desc: Find the meaning of the words that the articles use.
@@ -164,6 +167,7 @@ reference:
   desc: Make a panel with a known effect.
   contents:
   - trop_simulate
+  - trop_simulate_rollout
 
 figures:
   dev: ragg::agg_png

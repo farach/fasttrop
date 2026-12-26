@@ -55,6 +55,7 @@ export(trop_report)
 export(trop_rollout)
 export(trop_sensitivity)
 export(trop_simulate)
+export(trop_simulate_rollout)
 export(trop_stepdown)
 export(trop_threads)
 importFrom(generics,

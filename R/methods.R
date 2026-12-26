@@ -27,10 +27,12 @@ print.fasttrop <- function(x, digits = 4L, ...) {
     cat(sprintf("  Cells outside of `target`: %d (not in the estimate)\n", x$n_excluded_cells))
   }
   cat(sprintf("  ATT: %s", format(signif(x$estimate, digits))))
-  if (is.finite(x$std.error)) {
+  if (is.finite(x$conf.low)) {
     cat(sprintf("  (SE %s, %g%% CI %s to %s)", format(signif(x$std.error, digits)),
                 100 * x$conf.level, format(signif(x$conf.low, digits)),
                 format(signif(x$conf.high, digits))))
+  } else if (is.finite(x$std.error)) {
+    cat("  (degenerate bootstrap, interval unavailable)")
   }
   cat("\n")
   cat(sprintf("  lambda: time = %s, unit = %s, nn = %s\n",

@@ -102,16 +102,28 @@
 #' give the draws with `boot_rows`.
 #'
 #' The columns `band.low` and `band.high` give a simultaneous band with the
-#' sup-t method. The band has a critical value for all groups. The critical
+#' sup-t method. The band has a critical value for eligible groups. The critical
 #' value is a quantile of the largest absolute value of the standardized draws
-#' over the groups. The band contains all true group effects with the
-#' probability `conf_level`, if the bootstrap is correct.
+#' over the eligible groups. The band targets simultaneous coverage of
+#' those groups at `conf_level` under a valid bootstrap.
 #'
 #' The band uses only the draws with a value for all groups. The centers and
 #' the standard errors of the band also come from these draws. Thus, if some
 #' draws have no value for a group, the band and the interval of that group use
 #' different draws. If fewer than 2 draws have a value for all groups, the
 #' band is not available.
+#'
+#' A constant bootstrap distribution cannot calibrate uncertainty. To avoid
+#' standardizing roundoff, fasttrop also treats a standard deviation up to
+#' 256 times machine epsilon times the group's scale as degenerate. Scale
+#' uses the largest absolute draw, absolute estimate and weighted mean
+#' absolute observed outcome in the group (relative to the untreated mean
+#' for ratios). There is no fixed floor in outcome units. This numerical
+#' screen does not establish whether the design supports inference.
+#' The sample standard deviation stays visible. Degenerate rows have no
+#' interval and do not enter the simultaneous maximum. The band checks
+#' complete draws separately. Inspect `inference` (ok, degenerate, or
+#' insufficient) and `band.low` and `band.high` before using a row.
 #'
 #' The intervals `conf.low` and `conf.high` are for one group each. The band
 #' needs many draws. With only one group, the band columns are `NA`.
@@ -284,6 +296,10 @@ trop_effects <- function(fit, by = c("event_time", "cohort", "time", "unit", "ov
     effects_boot(fit, lapply(groups, `[[`, "id"), sizes, rows, wt, checkpoint, progress, original)
   }
   ends <- cumsum(sizes)
+  # Older fits or manual cell exclusions can lack matching raw outcomes.
+  magnitude <- if (!is.null(rows) && length(fit$observed) == sum(is.finite(fit$tau))) {
+    abs(observed_matrix(fit))
+  }
   meta <- list(anticipation = anticipation, window = window, weights = wt$label,
                event_given = !is.null(P$event), units = fit$units)
   out <- lapply(seq_along(groups), function(k) {
@@ -291,7 +307,7 @@ trop_effects <- function(fit, by = c("event_time", "cohort", "time", "unit", "ov
     d <- if (!is.null(boot)) boot$draws[, cols, drop = FALSE]
     obs <- if (!is.null(boot$observed)) boot$observed[, cols, drop = FALSE]
     effects_table(groups[[k]], fit$tau, d, rows, conf_level, ci, wt, boot$diagnostics,
-                  meta, original, obs)
+                  meta, original, obs, magnitude)
   })
   if (!is.null(boot)) few_draws_warning(out, if (multi) names(specs) else NULL)
   if (!multi) return(out[[1L]])
@@ -478,7 +494,7 @@ group_estimates <- function(id, tau, G, wt) {
 
 # The result for one set of groups.
 effects_table <- function(grp, tau, draws, rows, conf_level, ci, wt, diagnostics, meta,
-                          original = NULL, obs = NULL) {
+                          original = NULL, obs = NULL, magnitude = NULL) {
   G <- length(grp$labels)
   ge <- group_estimates(grp$id, tau, G, wt)
   out <- data.frame(group = grp$labels, estimate = ge$estimate, n_cells = ge$n_cells,
@@ -508,7 +524,10 @@ effects_table <- function(grp, tau, draws, rows, conf_level, ci, wt, diagnostics
   if (isTRUE(wt$balanced)) attr(out, "balanced") <- TRUE
   if (!is.null(draws)) {
     colnames(draws) <- as.character(grp$labels)
-    out <- add_boot_columns(out, out$estimate, draws, rows, conf_level, ci)
+    scale <- if (is.null(magnitude)) abs(out$estimate) else
+      group_estimates(grp$id, magnitude, G, wt)$estimate
+    if (!is.null(original)) scale <- scale / abs(out$counterfactual_mean)
+    out <- add_boot_columns(out, out$estimate, draws, rows, conf_level, ci, scale)
     attr(out, "diagnostics") <- diagnostics
   }
   attr(out, "by") <- grp$name
@@ -523,7 +542,7 @@ effects_table <- function(grp, tau, draws, rows, conf_level, ci, wt, diagnostics
 }
 
 # Standard errors, intervals, the band, and the number of draws for each row.
-add_boot_columns <- function(out, est, draws, rows, conf_level, ci) {
+add_boot_columns <- function(out, est, draws, rows, conf_level, ci, scale = abs(est)) {
   se <- apply(draws, 2L, function(v) {
     v <- v[is.finite(v)]
     if (length(v) >= 2L) stats::sd(v) else NA_real_
@@ -541,7 +560,13 @@ add_boot_columns <- function(out, est, draws, rows, conf_level, ci) {
     out$conf.low <- q[1L, ]
     out$conf.high <- q[2L, ]
   }
-  band <- if (ncol(draws) > 1L) supt_band(draws, conf_level) else list(crit = NA_real_, se = NA_real_)
+  scale <- pmax(abs(est), scale)
+  degenerate <- negligible_spread(se, draw_scale(draws, scale))
+  out$inference <- ifelse(!is.finite(se), "insufficient", ifelse(degenerate, "degenerate", "ok"))
+  out$conf.low[degenerate] <- out$conf.high[degenerate] <- NA_real_
+  attr(out, "precision_scale") <- scale
+  band <- if (ncol(draws) > 1L) supt_band(draws, conf_level, scale, degenerate) else
+    list(crit = NA_real_, se = NA_real_)
   out$band.low <- est - band$crit * band$se
   out$band.high <- est + band$crit * band$se
   out$n_draws <- as.integer(colSums(is.finite(draws)))
@@ -570,7 +595,7 @@ print.trop_effects <- function(x, digits = 4L, ...) {
     B <- nrow(rows)
     nc <- attr(x, "n_complete")
     if (nrow(x) > 1L && is.finite(attr(x, "critical"))) {
-      cat(sprintf("Bootstrap: %d draws. The band is simultaneous (sup-t) at the %g%% level. It uses the %d draws with a value for all rows.\n",
+      cat(sprintf("Bootstrap: %d draws. The band is simultaneous (sup-t) for eligible rows at the %g%% level. It uses the %d draws with a value for all rows.\n",
                   B, 100 * attr(x, "conf.level"), nc))
       if (nc < B) {
         cat("The intervals use all the draws with a value for each row. Thus, the band and the intervals use different draws.\n")
@@ -621,7 +646,7 @@ as.data.frame.trop_effects <- function(x, row.names = NULL, optional = FALSE, ..
   class(out) <- "data.frame"
   for (a in c("draws", "rows", "critical", "by", "conf.level", "n_complete", "diagnostics",
               "anticipation", "window", "weights", "ci_type", "contrast_note", "seconds",
-              "event_given", "units", "coefficients", "scale", "balanced")) {
+              "event_given", "units", "coefficients", "scale", "balanced", "precision_scale")) {
     attr(out, a) <- NULL
   }
   rownames(out) <- NULL
@@ -829,15 +854,16 @@ effects_boot <- function(fit, ids, sizes, rows, wt, checkpoint = NULL, progress 
 # The sup-t band from the draws with a value for all groups. The centers, the
 # standard errors, and the critical value come from these draws. The critical
 # value is a quantile of the largest absolute standardized draw over the
-# groups. A group with no change in these draws has a standard error of 0.
-supt_band <- function(draws, level) {
+# groups. Only groups with resolvable variability enter the maximum.
+supt_band <- function(draws, level, scale = 0, exclude = FALSE) {
   none <- list(crit = NA_real_, se = rep(NA_real_, ncol(draws)))
   complete <- rowSums(!is.finite(draws)) == 0L
   if (sum(complete) < 2L) return(none)
   D <- draws[complete, , drop = FALSE]
   se <- apply(D, 2L, stats::sd)
-  use <- is.finite(se) & se > 0
+  use <- is.finite(se) & !negligible_spread(se, draw_scale(D, scale)) & !exclude
   if (!any(use)) return(none)
+  se[!use] <- NA_real_
   Z <- abs(sweep(sweep(D[, use, drop = FALSE], 2L, colMeans(D[, use, drop = FALSE])), 2L,
                  se[use], "/"))
   m <- apply(Z, 1L, max)
@@ -867,7 +893,10 @@ supt_band <- function(draws, level) {
 #' The function uses only the draws that have a value for all estimates. It
 #' gives a warning message if some draws do not have a value for all
 #' estimates. The print method shows the number of draws that it uses. The
-#' result is not exact if the number of draws is small.
+#' result is not exact if the number of draws is small. Groups with
+#' unresolved variation on the joint draws are excluded from the maximum.
+#' Their test statistics and p-values are missing. See [trop_effects()]
+#' for the relative precision threshold.
 #'
 #' @section Joint draws:
 #' Draw b of each object must use the same units. Give the same `boot_rows`
@@ -910,7 +939,7 @@ supt_band <- function(draws, level) {
 #' @export
 trop_stepdown <- function(x) {
   st <- stack_draws(x, "trop_stepdown")
-  res <- romano_wolf(st$estimate, st$draws)
+  res <- romano_wolf(st$estimate, st$draws, st$scale)
   out <- data.frame(name = st$labels, res, row.names = NULL)
   B <- nrow(st$draws)
   n_used <- attr(res, "n_draws")
@@ -951,6 +980,7 @@ stack_draws <- function(x, what) {
   nm <- names(x)
   if (is.null(nm)) nm <- rep("", length(x))
   est <- numeric(0)
+  scale <- numeric(0)
   lab <- character(0)
   draws <- NULL
   rows <- NULL
@@ -968,6 +998,7 @@ stack_draws <- function(x, what) {
       d <- if (is.null(e$boot$draws)) NULL else matrix(e$boot$draws, ncol = 1L)
       u <- e$units
       est_k <- e$estimate
+      scale_k <- outcome_scale(est_k, e$observed)
       lab_k <- own
       level <- level %||% e$conf.level
     } else if (inherits(e, "trop_effects")) {
@@ -975,6 +1006,7 @@ stack_draws <- function(x, what) {
       d <- effect_draws(e)
       u <- attr(e, "units")
       est_k <- e$estimate
+      scale_k <- attr(e, "precision_scale") %||% abs(est_k)
       g <- effect_labels(e)
       lab_k <- if (!nzchar(nm[k]) && length(x) == 1L) g else paste0(own, ": ", g)
       level <- level %||% attr(e, "conf.level")
@@ -999,6 +1031,7 @@ stack_draws <- function(x, what) {
       units <- u
     }
     est <- c(est, est_k)
+    scale <- c(scale, scale_k)
     lab <- c(lab, lab_k)
     draws <- cbind(draws, d)
   }
@@ -1030,7 +1063,7 @@ stack_draws <- function(x, what) {
   colnames(draws) <- lab
   # A result of these objects has the unit names only if each object has valid
   # names. Otherwise, a later comparison can use names that do not apply.
-  list(estimate = est, draws = draws, labels = lab, rows = rows,
+  list(estimate = est, draws = draws, labels = lab, rows = rows, scale = scale,
        units = if (keyed) units else NULL, conf_level = level)
 }
 
@@ -1060,16 +1093,18 @@ unit_keys <- function(u, N) {
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
-romano_wolf <- function(est, draws) {
+romano_wolf <- function(est, draws, scale = abs(est)) {
   K <- length(est)
   D <- draws[rowSums(!is.finite(draws)) == 0L, , drop = FALSE]
   B <- nrow(D)
   if (B < 2L) stop("The objects have fewer than 2 bootstrap draws with a value for all estimates.", call. = FALSE)
   se <- apply(D, 2L, stats::sd)
-  Z <- abs(sweep(sweep(D, 2L, colMeans(D)), 2L, se, "/"))
-  tstat <- est / se
+  denom <- se
+  denom[negligible_spread(se, draw_scale(D, scale))] <- NA_real_
+  Z <- abs(sweep(sweep(D, 2L, colMeans(D)), 2L, denom, "/"))
+  tstat <- est / denom
   p_raw <- p_adj <- rep(NA_real_, K)
-  usable <- which(is.finite(se) & se > 0 & is.finite(est))
+  usable <- which(is.finite(denom) & is.finite(est))
   if (length(usable) > 0L) {
     ord <- usable[order(abs(tstat[usable]), decreasing = TRUE)]
     prev <- 0

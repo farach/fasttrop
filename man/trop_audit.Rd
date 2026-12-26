@@ -11,7 +11,8 @@ trop_audit(
   seed = 1L,
   donors = FALSE,
   models = list(),
-  term = NULL
+  term = NULL,
+  check_events = TRUE
 )
 }
 \arguments{
@@ -32,17 +33,24 @@ keeps panel row positions instead of donor labels.}
 
 \item{term}{Exact coefficient name for fixest. Required for multiple
 coefficients. Supply a named character vector for multiple models.}
+
+\item{check_events}{Set FALSE to skip replaying event-time draws.}
 }
 \value{
 A schema 2 \code{\link[=trop_report]{trop_report()}} with a \code{review} field and optional
-\code{backtest}, \code{influence} and \code{comparison} tables. Stop on \code{"stop"}, inspect
+\code{event_inference}, \code{backtest}, \code{influence} and \code{comparison} tables.
+The event table excludes unit labels and bootstrap samples.
+Stop on \code{"stop"}, inspect
 warnings on \code{"review"}, and check assumptions even on \code{"no_flags"}.
 This is a review of diagnostics, not a test of causality. The report
 includes model labels, column names and warning text. Review before sharing.
 }
 \description{
-Run the diagnostics for a fit or a selected target. Expensive checks are
-opt-in. The same object supplies the reference for all comparisons.
+Run the diagnostics for a fit or a selected target. Local bootstrap fits
+replay grouped draws by default to check event-time uncertainty. The
+warning for fewer than 200 usable draws is a screening heuristic. More
+draws do not guarantee valid inference. Check the design and repeat with
+different seeds. The same object supplies the reference for all comparisons.
 The backtest always checks the original adoption cohorts. It never
 conditions on which units had successful post-treatment estimates.
 }

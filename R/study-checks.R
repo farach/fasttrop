@@ -154,6 +154,15 @@ trop_diagnose <- function(fit) {
           finding("usable_draws", if (sum(is.finite(b$draws)) < 2) "error" else if (b$n_failed) "warning" else "info",
                   sum(is.finite(b$draws)), sprintf("Usable draws out of %d.", length(b$draws)),
                   "Check the number and composition of draws before inference."),
+        if (!is.null(b) && sum(is.finite(b$draws)) < 200L)
+          finding("few_draws", "warning", sum(is.finite(b$draws)),
+                  "Fewer than 200 usable draws. Tail estimates may be unstable.",
+                  "Increase n_boot and check stability across seeds."),
+        if (!is.null(b) && negligible_spread(fit$std.error,
+            max(outcome_scale(fit$estimate, fit$observed), abs(b$draws[is.finite(b$draws)]))))
+          finding("degenerate", "warning", fit$std.error,
+                  "No resolvable bootstrap variation in the overall estimate.",
+                  "Withhold intervals and tests. Check the design and resampling units."),
         issues("bootstrap_support", sum(b$diagnostics$n_dropped > 0),
                "Draws losing target cells.", "Check support and resampling strata."),
         issues("bootstrap_fit", sum(b$diagnostics$n_nonconverged + b$diagnostics$n_failed > 0),

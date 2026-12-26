@@ -180,7 +180,8 @@ as_att.fasttrop <- function(x, method = NULL, ...) {
   }
   diag <- trop_diagnose(f)
   note <- c(if (inherits(x, "trop_explanation")) r$effect else "Equal cells",
-            if (is.null(f$boot)) "point estimate only" else
+            if (is.null(f$boot)) "point estimate only" else if (!is.finite(r$conf.low))
+              "interval unavailable" else
               sprintf("%g%% %s CI", 100 * f$conf.level, f$ci_type),
             diag$code[diag$severity != "info"])
   d <- data.frame(method = method, estimate = r$estimate, std.error = r$std.error,

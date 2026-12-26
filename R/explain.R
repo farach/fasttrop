@@ -48,6 +48,7 @@ trop_explain <- function(fit, weights, window = NULL, balance = FALSE) {
   estimate <- tidy.trop_effects(selected, conf.int = TRUE)
   estimate$term <- label
   structure(list(estimate = estimate, steps = steps, counts = as.list(attr(coverage, "totals")),
+                 inference = selected$inference,
                  coverage = coverage, usable = if (is.null(fit$boot)) 0L else selected$n_draws,
                  target = list(weights = weights, window = window, balance = balance), fit = fit),
             class = "trop_explanation")

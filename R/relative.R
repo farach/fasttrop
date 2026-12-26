@@ -29,6 +29,8 @@
 #' @param conf_level Confidence level. Defaults to the level of the fit.
 #' @param ci Either `"normal"` or `"percentile"`. Defaults to the interval
 #'   type of the fit.
+#' @details If the bootstrap variation is indistinguishable from numerical
+#'   noise, the relative interval is missing. See [trop_effects()].
 #' @return `trop_counterfactual()` returns a data frame with `unit`, `time`,
 #'   `tau`, `observed`, and `counterfactual` in the order of `as.data.frame(fit)`.
 #'   `trop_relative()` returns a list with the relative `estimate`, `std.error`,
@@ -113,7 +115,10 @@ trop_relative <- function(fit, conf_level = fit$conf.level, ci = fit$ci_type,
     }
     if (sum(ok) >= 2L) {
       se <- stats::sd(draws[ok])
-      interval <- att_interval(estimate, draws[ok], se, conf_level, ci)
+      scale <- outcome_scale(fit$estimate, fit$observed) / abs(baseline)
+      if (!negligible_spread(se, max(scale, abs(draws[ok])))) {
+        interval <- att_interval(estimate, draws[ok], se, conf_level, ci)
+      }
     } else {
       warning("Fewer than 2 usable relative draws. No standard error or interval.", call. = FALSE)
     }

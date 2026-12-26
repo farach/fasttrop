@@ -263,6 +263,11 @@
 #'   the section Event times. [trop_matrix()] takes a numeric matrix with the
 #'   dimensions of `W`.
 #'
+#' @section Degenerate draws:
+#' When variation is indistinguishable from numerical noise, the sample
+#' standard deviation remains available but the interval is missing.
+#' Inspect [trop_diagnose()] and see [trop_effects()] for the threshold.
+#'
 #' @return An object of class `trop`. It is a list with these elements and with
 #'   other elements:
 #'   * `estimate`: the ATT.

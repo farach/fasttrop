@@ -81,15 +81,16 @@ gives one fewer order. The same weights go into each percentage's
 denominator. Orders have a meaningful zero. A percentage would be hard
 to interpret for a centered score or an untreated mean near zero.
 
-## Does the policy improve with time?
+## The average rises because six stores leave the sample
 
-```{r count-store, fig.alt = "Twelve stores contribute for two months and only six thereafter."}
-plot(fit, type = "coverage")
-```
+Period 0 is the month of adoption. In periods 0 and 1, averaging six
+effects of +4 with six of -6 gives -1. Starting in period 2, the data
+end for the late adopters. The remaining stores still gain four orders
+each. **No store improves with time in this example.** A dash means
+we have no follow-up for that cohort.
 
-```{r store-event, fig.alt = "Average orders fall by one in the first two months and rise by four thereafter. The sample changes at month three."}
-event <- trop_effects(fit, by = "event_time")
-plot(event)
+```{r store-event, fig.height = 3.8, fig.alt = "At periods zero and one, twelve stores average a loss of one order. Six remain from period two. Those six gain four orders in every observed month."}
+plot(fit, type = "rollout", window = c(0, 7))
 ```
 
 Only early stores contribute after the second month. Compare the same
@@ -104,6 +105,60 @@ balanced
 stopifnot(abs(cells$estimate - 2) < 1e-5, abs(stores$estimate + 1) < 1e-5,
           all(abs(balanced$estimate - 4) < 1e-5))
 ```
+
+The data have no random noise. Changing the mix of stores in a bootstrap
+draw changes the first two averages. In later months the remaining
+stores all have the same effect. Dividing by a standard error close to
+machine precision can magnify rounding noise and distort the band for
+other months. Since version 0.7.1, these rows keep their point estimates
+and drop out of the simultaneous maximum. Missing limits should never be
+read as evidence of perfect precision.
+
+```{r store-diagnostics}
+review <- trop_audit(fit)
+review$event_inference[, c("event_time", "n_units", "estimate", "inference")]
+review$diagnostics[review$diagnostics$severity == "warning", c("code", "evidence")]
+```
+
+The 40 draws here illustrate diagnostics. For a study, use enough draws
+to check stability and justify the resampling scheme. A larger bootstrap
+cannot supply the missing months of late follow-up.
+
+## When the effect really does grow
+
+Now simulate monthly sales at 36 stores for two years. Sales include
+annual seasonality, a trend and shocks that persist across months.
+Eighteen stores never adopt. Three cohorts of six adopt in months 13,
+16 and 19. Each participating store starts with its own effect. That
+effect rises by 0.5 sales units per month through period 5, then stays
+flat. The pooled average can still move when the next cohort drops out.
+
+```{r seasonal, fig.height = 4.2, fig.alt = "The pooled and fixed-sample paths differ. The number of stores falls from eighteen to twelve to six."}
+sales <- trop_simulate_rollout(seed = 26)
+seasonal <- fasttrop::trop(
+  sales, "sales", "treated", "store", "month",
+  target = "target", event_time = "event_time",
+  lambda = c(.1, .1, 1), se = "none",
+  control = trop_control(threads = 1, max_iter = 2000)
+)
+plot(seasonal, type = "rollout")
+```
+
+Because we simulated the outcomes, we can check the estimates against
+the true effects on the same six early adopters. The noise means the
+estimates will fluctuate even after the true effect stops growing.
+
+```{r seasonal-truth}
+fixed <- trop_effects(seasonal, window = c(0, 11), balance = TRUE)
+early <- subset(sales, treated == 1 & start == 13)
+truth <- with(early, tapply(effect, event_time, mean))
+stopifnot(all(fixed$n_units == 6), all(abs(diff(truth)[6:11]) < 1e-8))
+data.frame(period = fixed$event_time, true_effect = round(as.numeric(truth), 2),
+           estimate = round(fixed$estimate, 2))
+```
+
+For examples using observations from actual studies, see the
+[public-data comparisons](empirical.html).
 
 ## Compare assumptions and report
 

@@ -227,16 +227,28 @@ make the fit with \code{se = "none"}. Then include \code{"overall"} in the list,
 give the draws with \code{boot_rows}.
 
 The columns \code{band.low} and \code{band.high} give a simultaneous band with the
-sup-t method. The band has a critical value for all groups. The critical
+sup-t method. The band has a critical value for eligible groups. The critical
 value is a quantile of the largest absolute value of the standardized draws
-over the groups. The band contains all true group effects with the
-probability \code{conf_level}, if the bootstrap is correct.
+over the eligible groups. The band targets simultaneous coverage of
+those groups at \code{conf_level} under a valid bootstrap.
 
 The band uses only the draws with a value for all groups. The centers and
 the standard errors of the band also come from these draws. Thus, if some
 draws have no value for a group, the band and the interval of that group use
 different draws. If fewer than 2 draws have a value for all groups, the
 band is not available.
+
+A constant bootstrap distribution cannot calibrate uncertainty. To avoid
+standardizing roundoff, fasttrop also treats a standard deviation up to
+256 times machine epsilon times the group's scale as degenerate. Scale
+uses the largest absolute draw, absolute estimate and weighted mean
+absolute observed outcome in the group (relative to the untreated mean
+for ratios). There is no fixed floor in outcome units. This numerical
+screen does not establish whether the design supports inference.
+The sample standard deviation stays visible. Degenerate rows have no
+interval and do not enter the simultaneous maximum. The band checks
+complete draws separately. Inspect \code{inference} (ok, degenerate, or
+insufficient) and \code{band.low} and \code{band.high} before using a row.
 
 The intervals \code{conf.low} and \code{conf.high} are for one group each. The band
 needs many draws. With only one group, the band columns are \code{NA}.

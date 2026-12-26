@@ -80,6 +80,9 @@ The function stops for an undefined point estimate and warns about omitted
 draws or a change of sign in the denominator. In these cases, prefer the
 ATT in outcome units. The usual bootstrap intervals for a ratio can be
 unreliable near zero.
+
+If the bootstrap variation is indistinguishable from numerical
+noise, the relative interval is missing. See \code{\link[=trop_effects]{trop_effects()}}.
 }
 \examples{
 panel <- trop_simulate(14, 10, 5, 3, seed = 1)

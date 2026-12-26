@@ -28,10 +28,11 @@ assumptions and share the results with reproducible R code.
 
 ## Who counts in a rollout?
 
-In a [worked example](articles/study-workflow.html), the estimated effect
-changes from two more orders to one fewer order when each store gets the
-same weight. Learn how to spot a change in the sample, plot an event study
-and export a report. For automated analysis, read the
+In a [simulated rollout](articles/study-workflow.html), the average effect
+rises from one fewer order to four more when six stores leave the sample.
+Compare cohorts, the same stores over time and the number of observations
+in one chart. Then check the estimates against
+[three public datasets](articles/empirical.html). For automated analysis, read the
 [agent guide](https://github.com/farach/fasttrop/blob/main/inst/agents/guide.md).
 
 ## What fasttrop does

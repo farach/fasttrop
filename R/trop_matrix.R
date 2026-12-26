@@ -317,7 +317,10 @@ trop_run <- function(plan) {
     ok <- draws[is.finite(draws)]
     if (length(ok) >= 2L) {
       std_error <- stats::sd(ok)
-      ci <- att_interval(est$att, ok, std_error, plan$conf_level, plan$ci)
+      scale <- outcome_scale(est$att, plan$original[is.finite(tau)])
+      if (!negligible_spread(std_error, max(scale, abs(ok)))) {
+        ci <- att_interval(est$att, ok, std_error, plan$conf_level, plan$ci)
+      }
     }
     if (length(ok) < length(draws)) {
       warning(sprintf("In %d of %d bootstrap draws, no treated cell has an effect. The standard error and the interval do not use these draws.",

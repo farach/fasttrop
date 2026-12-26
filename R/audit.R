@@ -23,6 +23,10 @@ selected_report <- function(r, x) {
                      "Original fit diagnostics precede selected target checks.")
   sign_change <- x$steps$estimate[1L] * x$steps$estimate[3L] < 0
   r$diagnostics <- rbind(r$diagnostics,
+    if (identical(x$inference, "degenerate"))
+      finding("selected_degenerate", "warning", x$estimate$std.error,
+              "No resolvable bootstrap variation in the selected estimate.",
+              "Withhold intervals and tests for this target."),
     finding("selected_units", if (n < 5L) "warning" else "info", n,
             "Contributing units after all restrictions.", "Review the sample for inference."),
     finding("selected_change", if (sign_change) "warning" else "info",
@@ -41,8 +45,11 @@ selected_report <- function(r, x) {
 
 #' Review a study and its optional refits
 #'
-#' Run the diagnostics for a fit or a selected target. Expensive checks are
-#' opt-in. The same object supplies the reference for all comparisons.
+#' Run the diagnostics for a fit or a selected target. Local bootstrap fits
+#' replay grouped draws by default to check event-time uncertainty. The
+#' warning for fewer than 200 usable draws is a screening heuristic. More
+#' draws do not guarantee valid inference. Check the design and repeat with
+#' different seeds. The same object supplies the reference for all comparisons.
 #' The backtest always checks the original adoption cohorts. It never
 #' conditions on which units had successful post-treatment estimates.
 #'
@@ -53,9 +60,12 @@ selected_report <- function(r, x) {
 #'   labels to [trop_influence()]. FALSE skips donor refits. The report
 #'   keeps panel row positions instead of donor labels.
 #' @param models Optional named list of models for [trop_compare()].
+#' @param check_events Set FALSE to skip replaying event-time draws.
 #' @inheritParams trop_compare
 #' @return A schema 2 [trop_report()] with a `review` field and optional
-#'   `backtest`, `influence` and `comparison` tables. Stop on `"stop"`, inspect
+#'   `event_inference`, `backtest`, `influence` and `comparison` tables.
+#'   The event table excludes unit labels and bootstrap samples.
+#'   Stop on `"stop"`, inspect
 #'   warnings on `"review"`, and check assumptions even on `"no_flags"`.
 #'   This is a review of diagnostics, not a test of causality. The report
 #'   includes model labels, column names and warning text. Review before sharing.
@@ -67,7 +77,7 @@ selected_report <- function(r, x) {
 #' a$backtest
 #' @export
 trop_audit <- function(fit, horizon = NULL, gaps = 0L, seed = 1L,
-                       donors = FALSE, models = list(), term = NULL) {
+                       donors = FALSE, models = list(), term = NULL, check_events = TRUE) {
   f <- study_fit(fit)
   r <- trop_report(fit)
   r$schema_version <- 2L
@@ -76,6 +86,28 @@ trop_audit <- function(fit, horizon = NULL, gaps = 0L, seed = 1L,
   if (!is.list(models) || is.data.frame(models)) stop("Supply a list of models.", call. = FALSE)
   if (is.logical(donors)) check_flag(donors, "donors")
   if (is.null(donors)) stop("Use FALSE to skip donor checks.", call. = FALSE)
+  check_flag(check_events, "check_events")
+  if (!check_events) args$check_events <- FALSE
+  if (check_events && f$method == "local" && !is.null(f$boot) && any(is.finite(f$tau))) {
+    spec <- if (inherits(fit, "trop_explanation")) fit$target else list()
+    z <- do.call(trop_effects, c(list(fit = f, by = "event_time", ci = f$ci_type), spec))
+    r$event_inference <- as.data.frame(z)
+    complete <- attr(z, "n_complete")
+    flat <- sum(z$inference == "degenerate")
+    missing <- sum(z$inference == "insufficient")
+    r$diagnostics <- rbind(r$diagnostics,
+      if (flat) finding("event_degenerate", "warning", flat,
+                        "Periods with no resolvable bootstrap variation.",
+                        "Report estimates only for these periods. Check resampling support."),
+      if (missing) finding("event_insufficient", "warning", missing,
+                           "Periods with fewer than two usable draws.",
+                           "Withhold intervals and inspect coverage."),
+      if (nrow(z) > 1L) finding("event_band",
+        if (complete < length(f$boot$draws) || any(!is.finite(z$band.low))) "warning" else "info",
+        complete, sprintf("Complete draws. Bands available for %d of %d periods.",
+                          sum(is.finite(z$band.low)), nrow(z)),
+        "Restrict simultaneous claims to supported periods. Check missing draws."))
+  }
   if (!is.null(horizon)) {
     r$backtest <- trop_backtest(f, horizon, gaps, seed)
     b <- r$backtest

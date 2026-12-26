@@ -376,6 +376,13 @@ from a wrong \eqn{\phi}. A covariate that the treatment changes can also
 make a bias. Use only covariates that the treatment does not change.
 }
 
+\section{Degenerate draws}{
+
+When variation is indistinguishable from numerical noise, the sample
+standard deviation remains available but the interval is missing.
+Inspect \code{\link[=trop_diagnose]{trop_diagnose()}} and see \code{\link[=trop_effects]{trop_effects()}} for the threshold.
+}
+
 \examples{
 sim <- trop_simulate(n_units = 20, n_periods = 12, n_treated = 5,
                      n_post = 3, effect = 1, seed = 1)

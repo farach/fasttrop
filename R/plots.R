@@ -7,12 +7,20 @@
 #' period. Its composition can change. Adoption displays the treatment flag
 #' even when the outcome is missing. Check exclusions with [trop_cells()].
 #'
+#' For a single adoption per unit, `type = "rollout"` aligns cohort averages,
+#' the equal-cell average, the average for units observed throughout the
+#' window, and contributing unit counts. It shows point estimates only.
+#' Choose a shorter window if no unit covers the entire range. Estimates
+#' without a contributing cell are shown as a dash.
+#'
 #' @param x A fasttrop fit, a [trop_effects()] table or a [trop_sensitivity()] table.
 #' @param type Figure to produce. The default is an event study for a local fit
 #'   and observed versus untreated outcomes for a global fit.
 #' @param ... For event studies, arguments to [trop_effects()], for example
 #'   `window`, `balance` or `n_boot = 0` for a quick plot. Otherwise arguments
 #'   to [trop_cells()] for coverage or [trop_sensitivity()] for sensitivity.
+#'   For a rollout, supply an optional finite integer `window` (default
+#'   range of estimated event times).
 #'   Use `plot(table)` to reuse an existing table without refitting.
 #'   `ggplot2::autoplot()` uses the same defaults as `plot()` for fasttrop
 #'   fits and [trop_explain()] results, including when cfcompare is loaded.
@@ -22,11 +30,12 @@
 #'   d <- trop_simulate(15, 10, 5, 3, seed = 42)
 #'   fit <- trop(d, "y", "d", "unit", "time", lambda = c(.2, .5, 1), se = "none")
 #'   plot(fit, type = "coverage")
+#'   plot(fit, type = "rollout", window = c(0, 2))
 #' }
 #' @importFrom graphics plot
 #' @export
 plot.fasttrop <- function(x, type = c("event_study", "counterfactual", "adoption",
-                                      "coverage", "sensitivity"), ...) {
+                                      "coverage", "sensitivity", "rollout"), ...) {
   check_study(x)
   need_plot()
   .data <- NULL
@@ -38,6 +47,7 @@ plot.fasttrop <- function(x, type = c("event_study", "counterfactual", "adoption
     return(plot(do.call(trop_effects, c(list(fit = x, by = "event_time"), args))))
   }
   if (type == "sensitivity") return(plot(trop_sensitivity(x, ...)))
+  if (type == "rollout") return(rollout_plot(x, ...))
   if (type == "coverage") {
     d <- trop_cells(x, by = "event_time", ...)
     class(d) <- "data.frame"
@@ -112,15 +122,24 @@ plot.trop_effects <- function(x, ...) {
     ggplot2::geom_hline(yintercept = 0, colour = "#677983", linetype = 2)
   note <- "Point estimates only"
   if (any(is.finite(d$conf.low))) {
-    simultaneous <- all(is.finite(d$band.low))
+    simultaneous <- any(is.finite(d$band.low))
     interval <- if (simultaneous) "simultaneous band" else "pointwise intervals"
     note <- sprintf("%g%% %s", 100 * attr(x, "conf.level"), interval)
     if (simultaneous) {
       p <- p + ggplot2::geom_linerange(ggplot2::aes(ymin = .data$band.low, ymax = .data$band.high),
-                                         colour = "#0B6E79", linewidth = 1)
+                                         colour = "#0B6E79", linewidth = 1, na.rm = TRUE)
     } else {
       p <- p + ggplot2::geom_linerange(ggplot2::aes(ymin = .data$conf.low, ymax = .data$conf.high),
                                          colour = "#0B6E79", linewidth = 1, na.rm = TRUE)
+    }
+  }
+  if (!is.null(d$inference)) {
+    shown <- if (any(is.finite(d$band.low))) d$band.low else d$conf.low
+    missing <- sum(!is.finite(shown))
+    if (missing) note <- sprintf("%s. Intervals unavailable for %d of %d groups.",
+                                 note, missing, nrow(d))
+    if (nrow(d) > 1L && !any(is.finite(d$band.low))) {
+      note <- paste(note, "Simultaneous band unavailable.")
     }
   }
   p + ggplot2::geom_point(colour = "#103C48", size = 2.6) +

@@ -1,0 +1,30 @@
+test_that("the seasonal rollout has a reproducible known path within stores", {
+  set.seed(181)
+  s <- .Random.seed
+  d <- trop_simulate_rollout(seed = 26)
+  expect_identical(.Random.seed, s)
+  expect_identical(d, trop_simulate_rollout(seed = 26))
+  expect_error(trop_simulate_rollout(0), "size")
+  expect_equal(nrow(d), 36 * 24)
+  expect_equal(d$y0 + d$effect, d$sales)
+  expect_true(all(d$effect[d$treated == 0] == 0))
+  expect_equal(diff(d$effect[d$store == 1 & d$treated == 1]), c(rep(.5, 5), rep(0, 6)))
+  expect_equal(as.integer(table(d$event_time[d$treated == 1])), rep(c(18, 12, 6), c(6, 3, 3)))
+  expect_gt(stats::sd(d$effect[d$treated == 1 & d$event_time == 0]), 0)
+})
+
+test_that("rollout plots align cohorts, balanced estimates and changing denominators", {
+  skip_if_not_installed("ggplot2")
+  f <- store_fit(se = "none")
+  p <- plot(f, type = "rollout")
+  expect_silent(ggplot2::ggplot_build(p))
+  d <- p$data
+  expect_equal(d$estimate[d$series == "All available"], c(-1, -1, rep(4, 6)), tolerance = 1e-6)
+  expect_equal(d$estimate[d$series == "Same units"], rep(4, 8), tolerance = 1e-6)
+  expect_equal(d$label[d$series == "Units available"], rep(c("12", "6"), c(2, 6)))
+  expect_equal(d$label[d$series == "Start 15"], c("-6", "-6", rep("-", 6)))
+  p2 <- plot(f, type = "rollout", window = 0:1)
+  expect_equal(p2$data$estimate[p2$data$series == "Same units"], c(-1, -1), tolerance = 1e-6)
+  expect_error(plot(f, type = "rollout", window = c(0, 8)), "full event window")
+  expect_error(plot(f, type = "rollout", window = c(0, 1.5)), "integer")
+})

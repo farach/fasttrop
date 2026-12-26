@@ -25,6 +25,10 @@ this reference.
 
 ## Information for the reviewers
 
+- The public-data comparisons run separately from the package checks.
+  The installed package includes only their aggregate results. Its tests
+  and examples run without downloading study data.
+
 - The offline guide and agent skill under `inst/agents` are text files.
   The package never connects to a model or configures a tool. The guide's
   R example runs in the test suite. The Markdown and Quarto reports
