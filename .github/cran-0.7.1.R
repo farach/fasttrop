@@ -1,13 +1,13 @@
-# One-time release of the tested 0.6.0 archive. Manual dispatch is read-only.
+# One-time release of the tested 0.7.1 archive. Manual dispatch is read-only.
 mode <- match.arg(commandArgs(TRUE), c("rehearse", "submit"))
-archive <- normalizePath("fasttrop_0.6.0.tar.gz", mustWork = TRUE)
+archive <- normalizePath("fasttrop_0.7.1.tar.gz", mustWork = TRUE)
 email <- "alexfarach@gmail.com"
 info <- read.dcf("fasttrop/DESCRIPTION")
-stopifnot(info[1, "Package"] == "fasttrop", info[1, "Version"] == "0.6.0",
+stopifnot(info[1, "Package"] == "fasttrop", info[1, "Version"] == "0.7.1",
           info[1, "Maintainer"] == paste0("Alex Farach <", email, ">"))
 log <- readLines("fasttrop.Rcheck/00check.log")
 tests <- readLines("fasttrop.Rcheck/tests/testthat.Rout")
-stopifnot(any(grepl("FAIL 0 | WARN 0 | SKIP 0 | PASS 1634", tests, fixed = TRUE)),
+stopifnot(any(grepl("FAIL 0 | WARN 0 | SKIP 0 | PASS 1825", tests, fixed = TRUE)),
           any(grepl("checking PDF version of manual.*OK", log)))
 status <- grep("^Status:", log, value = TRUE)
 if (!identical(status, "Status: OK") &&
@@ -62,10 +62,10 @@ check_cran <- function() {
 client <- devtools:::upload_cran
 stopifnot(identical(devtools:::cran_submission_url, paste0(portal, "index2.php")))
 comments <- c(
-  "This is the first submission of fasttrop, version 0.6.0.",
+  "This is the first submission of fasttrop, version 0.7.1.",
   "The maintainer scheduled this upload through GitHub Actions. The archive",
   "passed R CMD check --as-cran on Linux with R-devel, including the PDF",
-  "manual and 1,634 test assertions.",
+  "manual and 1,825 test assertions.",
   "", readLines("cran-comments.md")
 )
 writeLines(comments, "fasttrop/cran-comments.md")

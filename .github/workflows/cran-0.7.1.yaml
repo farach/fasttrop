@@ -1,4 +1,4 @@
-name: fasttrop 0.6.0 CRAN submission
+name: fasttrop 0.7.1 CRAN submission
 run-name: ${{ github.event_name == 'schedule' && 'January 8 CRAN submission' || 'CRAN rehearsal (no upload)' }}
 
 on:
@@ -12,7 +12,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: fasttrop-cran-0.6.0
+  group: fasttrop-cran-0.7.1
   cancel-in-progress: false
 
 jobs:
@@ -21,9 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      ARCHIVE: fasttrop_0.6.0.tar.gz
-      SHA256: e1a88b7d2d5d08e4a00b2864ca6c10d4284ab4e31c7c570897b878cae8f547a7
-      RELEASE: e0faa19612806b2c0f2d69f4633aedf0dffcffc7
+      ARCHIVE: fasttrop_0.7.1.tar.gz
+      SHA256: 5b64a1dca76de1137f48415fb5c8e70dbc97f309f9437d6bdf5c690e3af710db
+      RELEASE: 591e16416a9ffe9dc9c613b4f49efbfcd9e01348
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '1'
     steps:
@@ -45,7 +45,7 @@ jobs:
 
           # Serialize both schedules. A failed or ambiguous POST must never be retried.
           api="repos/$GITHUB_REPOSITORY/actions"
-          runs=$(gh api "$api/workflows/cran-0.6.0.yaml/runs?event=schedule&per_page=100")
+          runs=$(gh api "$api/workflows/cran-0.7.1.yaml/runs?event=schedule&per_page=100")
           jq -e --argjson id "$GITHUB_RUN_ID" '
             .total_count == (.workflow_runs | length) and any(.workflow_runs[]; .id == $id)
           ' <<< "$runs" > /dev/null
@@ -71,8 +71,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/farach/fasttrop/git/ref/tags/v0.6.0 --jq .object.sha)" = "$RELEASE"
-          gh release download v0.6.0 --pattern "$ARCHIVE" --repo farach/fasttrop
+          test "$(gh api repos/farach/fasttrop/git/ref/tags/v0.7.1 --jq .object.sha)" = "$RELEASE"
+          gh release download v0.7.1 --pattern "$ARCHIVE" --repo farach/fasttrop
           echo "$SHA256  $ARCHIVE" | sha256sum --check
           tar -xzf "$ARCHIVE"
 
@@ -99,7 +99,7 @@ jobs:
         with:
           working-directory: fasttrop
           cache: always
-          extra-packages: any::devtools, any::httr2, any::xml2, any::V8
+          extra-packages: any::devtools, any::httr2, any::xml2, any::V8, any::cfcompare
 
       - name: Run R-devel checks on the archive including the PDF manual
         if: steps.gate.outputs.mode
@@ -111,10 +111,10 @@ jobs:
         if: steps.gate.outputs.mode
         env:
           MODE: ${{ steps.gate.outputs.mode }}
-        run: Rscript --vanilla .github/cran-0.6.0.R rehearse
+        run: Rscript --vanilla .github/cran-0.7.1.R rehearse
 
       - name: Submit once
         if: github.event_name == 'schedule' && github.run_attempt == '1' && steps.gate.outputs.mode == 'submit'
         run: |
           echo "$SHA256  $ARCHIVE" | sha256sum --check
-          Rscript --vanilla .github/cran-0.6.0.R submit
+          Rscript --vanilla .github/cran-0.7.1.R submit
