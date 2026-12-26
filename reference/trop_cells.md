@@ -15,7 +15,8 @@ trop_cells(
   window = NULL,
   anticipation = 0L,
   weights = c("cell", "unit"),
-  unit_weights = NULL
+  unit_weights = NULL,
+  balance = FALSE
 )
 
 # S3 method for class 'trop_cells'
@@ -55,6 +56,13 @@ print(x, digits = 3L, ...)
   An optional numeric vector with one weight of 0 or more for each unit.
   A named vector must have a value for each unit name of the fit. A
   vector without names must be in the order of the rows of the panel.
+
+- balance:
+
+  With `TRUE`, supply a finite integer `window`. Keep only units with an
+  estimated effect at every event time in that window. Applies to one
+  adoption per unit. This fixes the eligible units before resampling. A
+  draw may still lose support, so inspect its diagnostics.
 
 - x:
 

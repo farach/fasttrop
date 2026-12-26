@@ -287,7 +287,7 @@ res <- trop_effects(fit, by = list(att = "overall", event = "event_time",
 #> Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 1 s.
 #> Bootstrap draws: 48 of 100 done. Time: 1 s. Time left: about 1 s.
 #> Bootstrap draws: 64 of 100 done. Time: 1 s. Time left: about 1 s.
-#> Bootstrap draws: 80 of 100 done. Time: 2 s. Time left: about 0 s.
+#> Bootstrap draws: 80 of 100 done. Time: 1 s. Time left: about 0 s.
 #> Bootstrap draws: 96 of 100 done. Time: 2 s. Time left: about 0 s.
 #> Bootstrap draws: 100 of 100 done. Time: 2 s. Time left: about 0 s.
 res$event

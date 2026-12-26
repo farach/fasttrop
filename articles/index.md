@@ -23,6 +23,12 @@ Read the results of a fit and know the limits of the method.
   What each number in the output of fasttrop means, and what to do when
   fasttrop gives a warning message.
 
+- [Who counts in a
+  rollout?](https://farach.github.io/fasttrop/articles/study-workflow.md):
+
+  See how the same data can give two more orders per store-month and one
+  fewer order per store. Check the sample and share the analysis.
+
 - [Use
   covariates](https://farach.github.io/fasttrop/articles/covariates.md):
 

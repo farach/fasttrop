@@ -176,9 +176,9 @@ summary(fit_cv)
 #>   Bootstrap: 100 draws (stratified), 0 without an estimate, normal interval
 #>   Bootstrap fits: all converged, and no fit failed
 #>   Treated units: 5 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0
-#>   Time: 0.848 s in total, 0.841 s in the C code (4 threads)
-#>   C time by step: tuning 0.516 s, estimate 0.004 s, bootstrap 0.321 s
-#>   fasttrop 0.5.0
+#>   Time: 0.730 s in total, 0.725 s in the C code (4 threads)
+#>   C time by step: tuning 0.455 s, estimate 0.003 s, bootstrap 0.266 s
+#>   fasttrop 0.6.0
 ```
 
 The function [`summary()`](https://rdrr.io/r/base/summary.html) also
@@ -236,6 +236,76 @@ fit <- trop(panel, outcome = "y", treatment = "d", unit = "unit", time = "time",
 The number of threads does not change the results. With the same `seed`,
 a fit gives the same result each time. The `seed` argument does not
 change the random number generator of your R session.
+
+## Check who contributes
+
+Before fitting a study, check the treatment history and the availability
+of untreated outcomes. After fitting, compare the equal-cell estimate
+with the equal-unit estimate and inspect how many units contribute at
+each event time. Warnings need interpretation even when the fit
+finishes.
+
+``` r
+
+trop_check(panel, "y", "d", "unit", "time")
+#>            code severity value
+#> 1        design     info     1
+#> 2  target_cells     info    15
+#> 3 treated_units     info     5
+#> 4  anticipation     info     0
+#>                                                                       evidence
+#> 1                                  block design. Value counts distinct starts.
+#> 2                                 Treated cells with an outcome in the target.
+#> 3                                          Units contributing target outcomes.
+#> 4 Marked treated cells before event time zero. Timing needs external evidence.
+#>                                                                                  action
+#> 1                 The triple robustness proof covers a block design with fixed weights.
+#> 2                                                      Confirm the intended population.
+#> 3                                    Unit bootstrap inference needs many treated units.
+#> 4 Use trop_rollout() to keep anticipated exposure out of controls and specify a target.
+trop_diagnose(fit)
+#>              code severity      value
+#> 1          design     info   1.000000
+#> 2    target_cells     info  15.000000
+#> 3   treated_units     info   5.000000
+#> 4    anticipation     info   0.000000
+#> 5   unit_weighted     info   1.118779
+#> 6 estimated_cells     info  15.000000
+#> 7    usable_draws     info 100.000000
+#>                                                                       evidence
+#> 1                                  block design. Value counts distinct starts.
+#> 2                                 Treated cells with an outcome in the target.
+#> 3                                          Units contributing target outcomes.
+#> 4 Marked treated cells before event time zero. Timing needs external evidence.
+#> 5                       Equal-unit estimate. Equal-cell estimate is 1.1187789.
+#> 6                                         Treated cells with finite estimates.
+#> 7                                                     Usable draws out of 100.
+#>                                                                                  action
+#> 1                 The triple robustness proof covers a block design with fixed weights.
+#> 2                                                      Confirm the intended population.
+#> 3                                    Unit bootstrap inference needs many treated units.
+#> 4 Use trop_rollout() to keep anticipated exposure out of controls and specify a target.
+#> 5                         Choose the population and weights from the research question.
+#> 6                                                        Compare with the target count.
+#> 7                           Check the number and composition of draws before inference.
+trop_cells(fit)
+#> TROP cells by event time
+#>   Weights: each cell has the same weight.
+#>  event_time n_units n_cells n_excluded n_skipped share
+#>           0       5       5          0         0 0.333
+#>           1       5       5          0         0 0.333
+#>           2       5       5          0         0 0.333
+#> Cells in the estimate: 15. The column share is the weight of each group in the overall estimate.
+generics::tidy(fit, conf.int = TRUE)
+#>   term estimate std.error  conf.low conf.high
+#> 1  ATT 1.118779 0.2198546 0.6878718  1.549686
+```
+
+Use `trop_report(fit)` for a study summary with reproduction code.
+[`trop_export()`](https://farach.github.io/fasttrop/reference/trop_report.md)
+writes Markdown, Quarto or JSON. The offline guide
+[`trop_agent_guide()`](https://farach.github.io/fasttrop/reference/trop_agent_guide.md)
+explains the fields and provides a runnable example.
 
 ## Next steps
 

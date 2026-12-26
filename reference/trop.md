@@ -212,6 +212,8 @@ other elements:
 
 - `package`: the version of fasttrop, and its commit if it is known.
 
+- `settings`: seed, tuning settings, targeting and input column names.
+
 - `timing`: the time in the C code and the total time, in seconds.
 
 ## Methods

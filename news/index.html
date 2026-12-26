@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,6 +19,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-learn" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Learn</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-learn"><li><a class="dropdown-item" href="../articles/the-big-idea.html">TROP in plain words</a></li>
     <li><a class="dropdown-item" href="../articles/read-your-results.html">How to read your results</a></li>
+    <li><a class="dropdown-item" href="../articles/study-workflow.html">Who counts in a rollout?</a></li>
     <li><a class="dropdown-item" href="../articles/covariates.html">Use covariates</a></li>
     <li><a class="dropdown-item" href="../articles/event-studies.html">Effects by group and many tests</a></li>
     <li><a class="dropdown-item" href="../articles/large-studies.html">Plan, run, and examine a large study</a></li>
@@ -56,6 +57,18 @@
       <small>Source: <a href="https://github.com/farach/fasttrop/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="fasttrop-060">fasttrop 0.6.0<a class="anchor" aria-label="anchor" href="#fasttrop-060"></a></h2>
+<ul><li>
+<code><a href="../reference/trop_check.html">trop_check()</a></code> screens a panel before estimation. <code><a href="../reference/trop_check.html">trop_diagnose()</a></code> flags changes in composition, weighting, numerical support, tuning and bootstrap reliability.</li>
+<li>
+<code><a href="../reference/trop_cells.html">trop_cells()</a></code> and <code><a href="../reference/trop_effects.html">trop_effects()</a></code> can restrict a window to units with estimates at every event time. Grouped and weighted relative effects use the same cells and weights in both means within each bootstrap draw. The original <code>trop_relative(fit)</code> result is unchanged.</li>
+<li>
+<code><a href="../reference/trop_sensitivity.html">trop_sensitivity()</a></code> compares weights, balanced samples, alternative penalties, covariates, omitted units and cohorts, and anticipation.</li>
+<li>New ggplot2 methods show event studies, counterfactuals, adoption, coverage and sensitivity. Tidy and glance methods work with broom and modelsummary.</li>
+<li>
+<code><a href="../reference/trop_report.html">trop_report()</a></code> and <code><a href="../reference/trop_report.html">trop_export()</a></code> provide study summaries, replay code and Markdown, Quarto or JSON output. Use a new fit for these features and sensitivity refits. The package bundles a guide and reusable skill for agents. Read them with <code><a href="../reference/trop_agent_guide.html">trop_agent_guide()</a></code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="fasttrop-050">fasttrop 0.5.0<a class="anchor" aria-label="anchor" href="#fasttrop-050"></a></h2>
 <ul><li>

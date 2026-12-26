@@ -10,10 +10,11 @@ articles:
   articles/limits: limits.html
   articles/read-your-results: read-your-results.html
   articles/speed: speed.html
+  articles/study-workflow: study-workflow.html
   articles/the-big-idea: the-big-idea.html
   articles/tuning-grid: tuning-grid.html
   articles/validation: validation.html
-last_built: 2026-12-25T22:46Z
+last_built: 2026-12-26T00:51Z
 urls:
   reference: https://farach.github.io/fasttrop/reference
   article: https://farach.github.io/fasttrop/articles

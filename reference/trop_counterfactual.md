@@ -4,15 +4,25 @@
 observed outcome. `trop_relative()` divides the ATT by the mean of these
 estimated outcomes without treatment. Multiply the result by 100 for a
 percentage. Both functions use the original outcome units, even with
-`demean = TRUE` or residualized covariates. Neither function fits the
-model again.
+`demean = TRUE` or residualized covariates. The unweighted overall
+result reuses existing draws.
 
 ## Usage
 
 ``` r
 trop_counterfactual(fit)
 
-trop_relative(fit, conf_level = fit$conf.level, ci = fit$ci_type)
+trop_relative(
+  fit,
+  conf_level = fit$conf.level,
+  ci = fit$ci_type,
+  by = NULL,
+  weights = c("cell", "unit"),
+  unit_weights = NULL,
+  window = NULL,
+  balance = FALSE,
+  anticipation = 0L
+)
 ```
 
 ## Arguments
@@ -31,6 +41,43 @@ trop_relative(fit, conf_level = fit$conf.level, ci = fit$ci_type)
 
   Either `"normal"` or `"percentile"`. Defaults to the interval type of
   the fit.
+
+- by:
+
+  Leave `NULL` for the original overall list. A group name such as
+  `"overall"`, `"event_time"` or `"cohort"`, a weight or a window
+  requests a local
+  [`trop_effects()`](https://farach.github.io/fasttrop/reference/trop_effects.md)
+  table on the relative scale. The table includes both means. This path
+  refits the bootstrap using the fit's draw rows.
+
+- weights:
+
+  Use `"cell"` or `"unit"`. Refer to the section Weights.
+
+- unit_weights:
+
+  An optional numeric vector with one weight of 0 or more for each unit.
+  A named vector must have a value for each unit name of the fit. A
+  vector without names must be in the order of the rows of the panel.
+
+- window:
+
+  An optional vector with 2 event times. The function uses cells with an
+  event time from `window[1]` to `window[2]`.
+
+- balance:
+
+  With `TRUE`, supply a finite integer `window`. Keep only units with an
+  estimated effect at every event time in that window. Applies to one
+  adoption per unit. This fixes the eligible units before resampling. A
+  draw may still lose support, so inspect its diagnostics.
+
+- anticipation:
+
+  The number of treated periods at the start of each run that come
+  before the true start. Refer to the section Anticipation. The default
+  0 uses the first treated period as the start.
 
 ## Value
 

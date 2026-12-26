@@ -1,5 +1,33 @@
 # Changelog
 
+## fasttrop 0.6.0
+
+- [`trop_check()`](https://farach.github.io/fasttrop/reference/trop_check.md)
+  screens a panel before estimation.
+  [`trop_diagnose()`](https://farach.github.io/fasttrop/reference/trop_check.md)
+  flags changes in composition, weighting, numerical support, tuning and
+  bootstrap reliability.
+- [`trop_cells()`](https://farach.github.io/fasttrop/reference/trop_cells.md)
+  and
+  [`trop_effects()`](https://farach.github.io/fasttrop/reference/trop_effects.md)
+  can restrict a window to units with estimates at every event time.
+  Grouped and weighted relative effects use the same cells and weights
+  in both means within each bootstrap draw. The original
+  `trop_relative(fit)` result is unchanged.
+- [`trop_sensitivity()`](https://farach.github.io/fasttrop/reference/trop_sensitivity.md)
+  compares weights, balanced samples, alternative penalties, covariates,
+  omitted units and cohorts, and anticipation.
+- New ggplot2 methods show event studies, counterfactuals, adoption,
+  coverage and sensitivity. Tidy and glance methods work with broom and
+  modelsummary.
+- [`trop_report()`](https://farach.github.io/fasttrop/reference/trop_report.md)
+  and
+  [`trop_export()`](https://farach.github.io/fasttrop/reference/trop_report.md)
+  provide study summaries, replay code and Markdown, Quarto or JSON
+  output. Use a new fit for these features and sensitivity refits. The
+  package bundles a guide and reusable skill for agents. Read them with
+  [`trop_agent_guide()`](https://farach.github.io/fasttrop/reference/trop_agent_guide.md).
+
 ## fasttrop 0.5.0
 
 - [`trop_counterfactual()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)

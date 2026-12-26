@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,6 +19,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-learn" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Learn</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-learn"><li><a class="dropdown-item" href="../articles/the-big-idea.html">TROP in plain words</a></li>
     <li><a class="dropdown-item" href="../articles/read-your-results.html">How to read your results</a></li>
+    <li><a class="dropdown-item" href="../articles/study-workflow.html">Who counts in a rollout?</a></li>
     <li><a class="dropdown-item" href="../articles/covariates.html">Use covariates</a></li>
     <li><a class="dropdown-item" href="../articles/event-studies.html">Effects by group and many tests</a></li>
     <li><a class="dropdown-item" href="../articles/large-studies.html">Plan, run, and examine a large study</a></li>
@@ -101,6 +102,57 @@
 
         </dt>
         <dd>Outcomes without treatment and relative effects</dd>
+
+        <dt>
+
+          <code><a href="plot.fasttrop.html">plot(<i>&lt;fasttrop&gt;</i>)</a></code> <code><a href="plot.fasttrop.html">plot(<i>&lt;trop_effects&gt;</i>)</a></code> <code><a href="plot.fasttrop.html">plot(<i>&lt;trop_sensitivity&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Plot a TROP fit, a group table or a sensitivity comparison</dd>
+
+        <dt>
+
+          <code><a href="tidy.fasttrop.html">tidy(<i>&lt;fasttrop&gt;</i>)</a></code> <code><a href="tidy.fasttrop.html">tidy(<i>&lt;trop_effects&gt;</i>)</a></code> <code><a href="tidy.fasttrop.html">glance(<i>&lt;fasttrop&gt;</i>)</a></code> <code><a href="tidy.fasttrop.html">glance(<i>&lt;trop_effects&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Extract estimates and fit information for tables</dd>
+      </dl></div><div class="section level2">
+      <h2 id="check-and-report-a-study">Check and report a study<a class="anchor" aria-label="anchor" href="#check-and-report-a-study"></a></h2>
+
+      <div class="section-desc"><p>Examine a design, compare alternative assumptions and share reproducible results.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="trop_check.html">trop_check()</a></code> <code><a href="trop_check.html">trop_diagnose()</a></code>
+
+        </dt>
+        <dd>Check a panel before fitting and diagnose a fitted study</dd>
+
+        <dt>
+
+          <code><a href="trop_sensitivity.html">trop_sensitivity()</a></code>
+
+        </dt>
+        <dd>Compare study populations and model specifications</dd>
+
+        <dt>
+
+          <code><a href="trop_report.html">trop_report()</a></code> <code><a href="trop_report.html">print(<i>&lt;trop_report&gt;</i>)</a></code> <code><a href="trop_report.html">trop_export()</a></code>
+
+        </dt>
+        <dd>Prepare a study report and export it for people or software</dd>
+
+        <dt>
+
+          <code><a href="trop_agent_guide.html">trop_agent_guide()</a></code>
+
+        </dt>
+        <dd>Read the offline agent guide</dd>
       </dl></div><div class="section level2">
       <h2 id="plan-a-study">Plan a study<a class="anchor" aria-label="anchor" href="#plan-a-study"></a></h2>
 

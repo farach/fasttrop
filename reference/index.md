@@ -29,6 +29,34 @@ Show a fit and get its parts.
   [`trop_relative()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)
   : Outcomes without treatment and relative effects
 
+- [`plot(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/plot.fasttrop.md)
+  [`plot(`*`<trop_effects>`*`)`](https://farach.github.io/fasttrop/reference/plot.fasttrop.md)
+  [`plot(`*`<trop_sensitivity>`*`)`](https://farach.github.io/fasttrop/reference/plot.fasttrop.md)
+  : Plot a TROP fit, a group table or a sensitivity comparison
+
+- [`tidy(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/tidy.fasttrop.md)
+  [`tidy(`*`<trop_effects>`*`)`](https://farach.github.io/fasttrop/reference/tidy.fasttrop.md)
+  [`glance(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/tidy.fasttrop.md)
+  [`glance(`*`<trop_effects>`*`)`](https://farach.github.io/fasttrop/reference/tidy.fasttrop.md)
+  : Extract estimates and fit information for tables
+
+## Check and report a study
+
+Examine a design, compare alternative assumptions and share reproducible
+results.
+
+- [`trop_check()`](https://farach.github.io/fasttrop/reference/trop_check.md)
+  [`trop_diagnose()`](https://farach.github.io/fasttrop/reference/trop_check.md)
+  : Check a panel before fitting and diagnose a fitted study
+- [`trop_sensitivity()`](https://farach.github.io/fasttrop/reference/trop_sensitivity.md)
+  : Compare study populations and model specifications
+- [`trop_report()`](https://farach.github.io/fasttrop/reference/trop_report.md)
+  [`print(`*`<trop_report>`*`)`](https://farach.github.io/fasttrop/reference/trop_report.md)
+  [`trop_export()`](https://farach.github.io/fasttrop/reference/trop_report.md)
+  : Prepare a study report and export it for people or software
+- [`trop_agent_guide()`](https://farach.github.io/fasttrop/reference/trop_agent_guide.md)
+  : Read the offline agent guide
+
 ## Plan a study
 
 Make the treatment and the target from start dates, and count the cells

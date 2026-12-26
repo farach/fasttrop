@@ -32,7 +32,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-learn">
 <li><a class="dropdown-item" href="../articles/the-big-idea.html">TROP in plain words</a></li>
     <li><a class="dropdown-item" href="../articles/read-your-results.html">How to read your results</a></li>
+    <li><a class="dropdown-item" href="../articles/study-workflow.html">Who counts in a rollout?</a></li>
     <li><a class="dropdown-item" href="../articles/covariates.html">Use covariates</a></li>
     <li><a class="dropdown-item" href="../articles/event-studies.html">Effects by group and many tests</a></li>
     <li><a class="dropdown-item" href="../articles/large-studies.html">Plan, run, and examine a large study</a></li>
@@ -139,9 +140,9 @@ follow a hidden pattern more strongly than the untreated units.</p>
 <span><span class="co">#&gt;   Bootstrap: 200 draws (stratified), 0 without an estimate, normal interval</span></span>
 <span><span class="co">#&gt;   Bootstrap fits: all converged, and no fit failed</span></span>
 <span><span class="co">#&gt;   Treated units: 8 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0</span></span>
-<span><span class="co">#&gt;   Time: 13.435 s in total, 13.420 s in the C code (4 threads)</span></span>
-<span><span class="co">#&gt;   C time by step: tuning 7.609 s, estimate 0.029 s, bootstrap 5.783 s</span></span>
-<span><span class="co">#&gt;   fasttrop 0.5.0</span></span></code></pre></div>
+<span><span class="co">#&gt;   Time: 12.118 s in total, 12.104 s in the C code (4 threads)</span></span>
+<span><span class="co">#&gt;   C time by step: tuning 6.921 s, estimate 0.026 s, bootstrap 5.157 s</span></span>
+<span><span class="co">#&gt;   fasttrop 0.6.0</span></span></code></pre></div>
 <p>The first lines of the output give the method, the design, and the
 size of the panel. fasttrop finds the design from the treatment column.
 Make sure that the design is the design that you expect. If it is not,

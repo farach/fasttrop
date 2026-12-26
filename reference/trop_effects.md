@@ -25,7 +25,9 @@ trop_effects(
   weights = c("cell", "unit"),
   unit_weights = NULL,
   checkpoint = NULL,
-  progress = FALSE
+  progress = FALSE,
+  balance = FALSE,
+  scale = c("outcome", "relative")
 )
 
 # S3 method for class 'trop_effects'
@@ -115,6 +117,21 @@ vcov(object, ...)
 - progress:
 
   Logical. If `TRUE`, the function shows the progress of the bootstrap.
+
+- balance:
+
+  With `TRUE`, supply a finite integer `window`. Keep only units with an
+  estimated effect at every event time in that window. Applies to one
+  adoption per unit. This fixes the eligible units before resampling. A
+  draw may still lose support, so inspect its diagnostics.
+
+- scale:
+
+  Use `"relative"` for the ratio of the weighted mean effect to the
+  weighted mean untreated outcome in each group. Both means use the same
+  cells and weights, recalculated within each draw. Requires a
+  meaningful zero. Multiply by 100 for percentages. See
+  [`trop_relative()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md).
 
 - x:
 

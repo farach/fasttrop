@@ -1,0 +1,68 @@
+# Plot a TROP fit, a group table or a sensitivity comparison
+
+These methods return editable ggplot2 figures. Event studies show point
+estimates with a simultaneous band when available, or pointwise
+intervals when no band can be calculated. A coverage plot counts
+contributing units. A counterfactual plot averages over the same treated
+cells in each calendar period. Its composition can change. Adoption
+displays the treatment flag even when the outcome is missing. Check
+exclusions with
+[`trop_cells()`](https://farach.github.io/fasttrop/reference/trop_cells.md).
+
+## Usage
+
+``` r
+# S3 method for class 'fasttrop'
+plot(
+  x,
+  type = c("event_study", "counterfactual", "adoption", "coverage", "sensitivity"),
+  ...
+)
+
+# S3 method for class 'trop_effects'
+plot(x, ...)
+
+# S3 method for class 'trop_sensitivity'
+plot(x, ...)
+```
+
+## Arguments
+
+- x:
+
+  A fasttrop fit, a
+  [`trop_effects()`](https://farach.github.io/fasttrop/reference/trop_effects.md)
+  table or a
+  [`trop_sensitivity()`](https://farach.github.io/fasttrop/reference/trop_sensitivity.md)
+  table.
+
+- type:
+
+  Figure to produce. The default is an event study for a local fit and
+  observed versus untreated outcomes for a global fit.
+
+- ...:
+
+  For event studies, arguments to
+  [`trop_effects()`](https://farach.github.io/fasttrop/reference/trop_effects.md),
+  for example `window`, `balance` or `n_boot = 0` for a quick plot.
+  Otherwise arguments to
+  [`trop_cells()`](https://farach.github.io/fasttrop/reference/trop_cells.md)
+  for coverage or
+  [`trop_sensitivity()`](https://farach.github.io/fasttrop/reference/trop_sensitivity.md)
+  for sensitivity. Use `plot(table)` to reuse an existing table without
+  refitting.
+
+## Value
+
+A ggplot object. Requires the suggested package ggplot2.
+
+## Examples
+
+``` r
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  d <- trop_simulate(15, 10, 5, 3, seed = 42)
+  fit <- trop(d, "y", "d", "unit", "time", lambda = c(.2, .5, 1), se = "none")
+  plot(fit, type = "coverage")
+}
+```

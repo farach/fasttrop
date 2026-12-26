@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-learn">
 <li><a class="dropdown-item" href="../articles/the-big-idea.html">TROP in plain words</a></li>
     <li><a class="dropdown-item" href="../articles/read-your-results.html">How to read your results</a></li>
+    <li><a class="dropdown-item" href="../articles/study-workflow.html">Who counts in a rollout?</a></li>
     <li><a class="dropdown-item" href="../articles/covariates.html">Use covariates</a></li>
     <li><a class="dropdown-item" href="../articles/event-studies.html">Effects by group and many tests</a></li>
     <li><a class="dropdown-item" href="../articles/large-studies.html">Plan, run, and examine a large study</a></li>
@@ -255,9 +256,9 @@ cells.</p>
 <span><span class="co">#&gt;   Bootstrap: 100 draws (stratified), 0 without an estimate, normal interval</span></span>
 <span><span class="co">#&gt;   Bootstrap fits: all converged, and no fit failed</span></span>
 <span><span class="co">#&gt;   Treated units: 5 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0</span></span>
-<span><span class="co">#&gt;   Time: 0.848 s in total, 0.841 s in the C code (4 threads)</span></span>
-<span><span class="co">#&gt;   C time by step: tuning 0.516 s, estimate 0.004 s, bootstrap 0.321 s</span></span>
-<span><span class="co">#&gt;   fasttrop 0.5.0</span></span></code></pre></div>
+<span><span class="co">#&gt;   Time: 0.730 s in total, 0.725 s in the C code (4 threads)</span></span>
+<span><span class="co">#&gt;   C time by step: tuning 0.455 s, estimate 0.003 s, bootstrap 0.266 s</span></span>
+<span><span class="co">#&gt;   fasttrop 0.6.0</span></span></code></pre></div>
 <p>The function <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> also gives the result of the
 tuning, the bootstrap, and the time of the calculation. With
 <code>cv_cells = NULL</code>, the default, the cross-validation uses all
@@ -309,6 +310,72 @@ number of threads. To set the number of threads, use
 <code>seed</code>, a fit gives the same result each time. The
 <code>seed</code> argument does not change the random number generator
 of your R session.</p>
+</div>
+<div class="section level2">
+<h2 id="check-who-contributes">Check who contributes<a class="anchor" aria-label="anchor" href="#check-who-contributes"></a>
+</h2>
+<p>Before fitting a study, check the treatment history and the
+availability of untreated outcomes. After fitting, compare the
+equal-cell estimate with the equal-unit estimate and inspect how many
+units contribute at each event time. Warnings need interpretation even
+when the fit finishes.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/trop_check.html">trop_check</a></span><span class="op">(</span><span class="va">panel</span>, <span class="st">"y"</span>, <span class="st">"d"</span>, <span class="st">"unit"</span>, <span class="st">"time"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;            code severity value</span></span>
+<span><span class="co">#&gt; 1        design     info     1</span></span>
+<span><span class="co">#&gt; 2  target_cells     info    15</span></span>
+<span><span class="co">#&gt; 3 treated_units     info     5</span></span>
+<span><span class="co">#&gt; 4  anticipation     info     0</span></span>
+<span><span class="co">#&gt;                                                                       evidence</span></span>
+<span><span class="co">#&gt; 1                                  block design. Value counts distinct starts.</span></span>
+<span><span class="co">#&gt; 2                                 Treated cells with an outcome in the target.</span></span>
+<span><span class="co">#&gt; 3                                          Units contributing target outcomes.</span></span>
+<span><span class="co">#&gt; 4 Marked treated cells before event time zero. Timing needs external evidence.</span></span>
+<span><span class="co">#&gt;                                                                                  action</span></span>
+<span><span class="co">#&gt; 1                 The triple robustness proof covers a block design with fixed weights.</span></span>
+<span><span class="co">#&gt; 2                                                      Confirm the intended population.</span></span>
+<span><span class="co">#&gt; 3                                    Unit bootstrap inference needs many treated units.</span></span>
+<span><span class="co">#&gt; 4 Use trop_rollout() to keep anticipated exposure out of controls and specify a target.</span></span>
+<span><span class="fu"><a href="../reference/trop_check.html">trop_diagnose</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt;              code severity      value</span></span>
+<span><span class="co">#&gt; 1          design     info   1.000000</span></span>
+<span><span class="co">#&gt; 2    target_cells     info  15.000000</span></span>
+<span><span class="co">#&gt; 3   treated_units     info   5.000000</span></span>
+<span><span class="co">#&gt; 4    anticipation     info   0.000000</span></span>
+<span><span class="co">#&gt; 5   unit_weighted     info   1.118779</span></span>
+<span><span class="co">#&gt; 6 estimated_cells     info  15.000000</span></span>
+<span><span class="co">#&gt; 7    usable_draws     info 100.000000</span></span>
+<span><span class="co">#&gt;                                                                       evidence</span></span>
+<span><span class="co">#&gt; 1                                  block design. Value counts distinct starts.</span></span>
+<span><span class="co">#&gt; 2                                 Treated cells with an outcome in the target.</span></span>
+<span><span class="co">#&gt; 3                                          Units contributing target outcomes.</span></span>
+<span><span class="co">#&gt; 4 Marked treated cells before event time zero. Timing needs external evidence.</span></span>
+<span><span class="co">#&gt; 5                       Equal-unit estimate. Equal-cell estimate is 1.1187789.</span></span>
+<span><span class="co">#&gt; 6                                         Treated cells with finite estimates.</span></span>
+<span><span class="co">#&gt; 7                                                     Usable draws out of 100.</span></span>
+<span><span class="co">#&gt;                                                                                  action</span></span>
+<span><span class="co">#&gt; 1                 The triple robustness proof covers a block design with fixed weights.</span></span>
+<span><span class="co">#&gt; 2                                                      Confirm the intended population.</span></span>
+<span><span class="co">#&gt; 3                                    Unit bootstrap inference needs many treated units.</span></span>
+<span><span class="co">#&gt; 4 Use trop_rollout() to keep anticipated exposure out of controls and specify a target.</span></span>
+<span><span class="co">#&gt; 5                         Choose the population and weights from the research question.</span></span>
+<span><span class="co">#&gt; 6                                                        Compare with the target count.</span></span>
+<span><span class="co">#&gt; 7                           Check the number and composition of draws before inference.</span></span>
+<span><span class="fu"><a href="../reference/trop_cells.html">trop_cells</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; TROP cells by event time</span></span>
+<span><span class="co">#&gt;   Weights: each cell has the same weight.</span></span>
+<span><span class="co">#&gt;  event_time n_units n_cells n_excluded n_skipped share</span></span>
+<span><span class="co">#&gt;           0       5       5          0         0 0.333</span></span>
+<span><span class="co">#&gt;           1       5       5          0         0 0.333</span></span>
+<span><span class="co">#&gt;           2       5       5          0         0 0.333</span></span>
+<span><span class="co">#&gt; Cells in the estimate: 15. The column share is the weight of each group in the overall estimate.</span></span>
+<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fit</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   term estimate std.error  conf.low conf.high</span></span>
+<span><span class="co">#&gt; 1  ATT 1.118779 0.2198546 0.6878718  1.549686</span></span></code></pre></div>
+<p>Use <code>trop_report(fit)</code> for a study summary with
+reproduction code. <code><a href="../reference/trop_report.html">trop_export()</a></code> writes Markdown, Quarto or
+JSON. The offline guide <code><a href="../reference/trop_agent_guide.html">trop_agent_guide()</a></code> explains the
+fields and provides a runnable example.</p>
 </div>
 <div class="section level2">
 <h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
