@@ -176,9 +176,9 @@ summary(fit_cv)
 #>   Bootstrap: 100 draws (stratified), 0 without an estimate, normal interval
 #>   Bootstrap fits: all converged, and no fit failed
 #>   Treated units: 5 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0
-#>   Time: 0.835 s in total, 0.830 s in the C code (4 threads)
-#>   C time by step: tuning 0.522 s, estimate 0.004 s, bootstrap 0.304 s
-#>   fasttrop 0.7.0
+#>   Time: 1.061 s in total, 1.052 s in the C code (4 threads)
+#>   C time by step: tuning 0.670 s, estimate 0.005 s, bootstrap 0.377 s
+#>   fasttrop 0.7.1
 ```
 
 The function [`summary()`](https://rdrr.io/r/base/summary.html) also
@@ -272,6 +272,7 @@ trop_diagnose(fit)
 #> 5   unit_weighted     info   1.118779
 #> 6 estimated_cells     info  15.000000
 #> 7    usable_draws     info 100.000000
+#> 8       few_draws  warning 100.000000
 #>                                                                       evidence
 #> 1                                  block design. Value counts distinct starts.
 #> 2                                 Treated cells with an outcome in the target.
@@ -280,6 +281,7 @@ trop_diagnose(fit)
 #> 5                       Equal-unit estimate. Equal-cell estimate is 1.1187789.
 #> 6                                         Treated cells with finite estimates.
 #> 7                                                     Usable draws out of 100.
+#> 8                 Fewer than 200 usable draws. Tail estimates may be unstable.
 #>                                                                                  action
 #> 1                 The triple robustness proof covers a block design with fixed weights.
 #> 2                                                      Confirm the intended population.
@@ -288,6 +290,7 @@ trop_diagnose(fit)
 #> 5                         Choose the population and weights from the research question.
 #> 6                                                        Compare with the target count.
 #> 7                           Check the number and composition of draws before inference.
+#> 8                                     Increase n_boot and check stability across seeds.
 trop_cells(fit)
 #> TROP cells by event time
 #>   Weights: each cell has the same weight.

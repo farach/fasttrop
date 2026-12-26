@@ -13,7 +13,7 @@ bootstrap standard errors, intervals, and simultaneous bands for all groups."><m
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,7 @@ bootstrap standard errors, intervals, and simultaneous bands for all groups."><m
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-evidence" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Evidence</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-evidence"><li><a class="dropdown-item" href="../articles/validation.html">How we checked fasttrop</a></li>
+    <li><a class="dropdown-item" href="../articles/empirical.html">Checks against public data</a></li>
     <li><a class="dropdown-item" href="../articles/speed.html">How fast is fasttrop?</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -327,15 +328,26 @@ groups, give them in one list to <code>by</code>. To calculate the draws only on
 make the fit with <code>se = "none"</code>. Then include <code>"overall"</code> in the list, and
 give the draws with <code>boot_rows</code>.</p>
 <p>The columns <code>band.low</code> and <code>band.high</code> give a simultaneous band with the
-sup-t method. The band has a critical value for all groups. The critical
+sup-t method. The band has a critical value for eligible groups. The critical
 value is a quantile of the largest absolute value of the standardized draws
-over the groups. The band contains all true group effects with the
-probability <code>conf_level</code>, if the bootstrap is correct.</p>
+over the eligible groups. The band targets simultaneous coverage of
+those groups at <code>conf_level</code> under a valid bootstrap.</p>
 <p>The band uses only the draws with a value for all groups. The centers and
 the standard errors of the band also come from these draws. Thus, if some
 draws have no value for a group, the band and the interval of that group use
 different draws. If fewer than 2 draws have a value for all groups, the
 band is not available.</p>
+<p>A constant bootstrap distribution cannot calibrate uncertainty. To avoid
+standardizing roundoff, fasttrop also treats a standard deviation up to
+256 times machine epsilon times the group's scale as degenerate. Scale
+uses the largest absolute draw, absolute estimate and weighted mean
+absolute observed outcome in the group (relative to the untreated mean
+for ratios). There is no fixed floor in outcome units. This numerical
+screen does not establish whether the design supports inference.
+The sample standard deviation stays visible. Degenerate rows have no
+interval and do not enter the simultaneous maximum. The band checks
+complete draws separately. Inspect <code>inference</code> (ok, degenerate, or
+insufficient) and <code>band.low</code> and <code>band.high</code> before using a row.</p>
 <p>The intervals <code>conf.low</code> and <code>conf.high</code> are for one group each. The band
 needs many draws. With only one group, the band columns are <code>NA</code>.</p>
     </div>
@@ -392,15 +404,15 @@ folder before it starts the bootstrap.</p>
 <span class="r-in"><span><span class="fu">trop_effects</span><span class="op">(</span><span class="va">fit</span>, by <span class="op">=</span> <span class="st">"event_time"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TROP effects by event time</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Weights: each cell has the same weight.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  event_time estimate n_cells n_units std.error conf.low conf.high band.low</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           0  1.41712       5       5    0.3535   0.7243     2.110   0.6428</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           1  1.97684       5       5    0.4643   1.0669     2.887   0.9599</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           2 -0.03763       5       5    0.3825  -0.7873     0.712  -0.8755</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  band.high n_draws</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2.1914      50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2.9938      50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     0.8002      50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Bootstrap: 50 draws. The band is simultaneous (sup-t) at the 95% level. It uses the 50 draws with a value for all rows.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  event_time estimate n_cells n_units std.error conf.low conf.high inference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           0  1.41712       5       5    0.3535   0.7243     2.110        ok</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           1  1.97684       5       5    0.4643   1.0669     2.887        ok</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           2 -0.03763       5       5    0.3825  -0.7873     0.712        ok</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  band.low band.high n_draws</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    0.6428    2.1914      50</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    0.9599    2.9938      50</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -0.8755    0.8002      50</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bootstrap: 50 draws. The band is simultaneous (sup-t) for eligible rows at the 95% level. It uses the 50 draws with a value for all rows.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Two sets of groups with one bootstrap sweep.</span></span></span>
 <span class="r-in"><span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu">trop_effects</span><span class="op">(</span><span class="va">fit</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>event <span class="op">=</span> <span class="st">"event_time"</span>, time <span class="op">=</span> <span class="st">"time"</span><span class="op">)</span><span class="op">)</span></span></span>

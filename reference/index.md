@@ -121,3 +121,5 @@ Make a panel with a known effect.
 
 - [`trop_simulate()`](https://farach.github.io/fasttrop/reference/trop_simulate.md)
   : Simulated panel with a factor structure
+- [`trop_simulate_rollout()`](https://farach.github.io/fasttrop/reference/trop_simulate_rollout.md)
+  : Simulate a staggered store rollout with changing treatment effects

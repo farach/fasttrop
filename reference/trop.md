@@ -450,6 +450,16 @@ remove the bias from a wrong \\\phi\\. A covariate that the treatment
 changes can also make a bias. Use only covariates that the treatment
 does not change.
 
+## Degenerate draws
+
+When variation is indistinguishable from numerical noise, the sample
+standard deviation remains available but the interval is missing.
+Inspect
+[`trop_diagnose()`](https://farach.github.io/fasttrop/reference/trop_check.md)
+and see
+[`trop_effects()`](https://farach.github.io/fasttrop/reference/trop_effects.md)
+for the threshold.
+
 ## References
 
 Athey, S., Imbens, G. W., Qu, Z., and Viviano, D. (2026). Triply Robust

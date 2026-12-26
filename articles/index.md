@@ -70,6 +70,13 @@ See how we checked the results and the speed of the package.
   The comparisons with other implementations, the tests of the tuning
   and the bootstrap, and the simulations with a known effect.
 
+- [Checking estimates against public
+  data](https://farach.github.io/fasttrop/articles/empirical.md):
+
+  Compare fasttrop with published estimates, arithmetic and other R
+  packages. See where the comparison stops when only two waves are
+  available.
+
 - [How fast is
   fasttrop?](https://farach.github.io/fasttrop/articles/speed.md):
 

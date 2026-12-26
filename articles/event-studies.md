@@ -79,19 +79,19 @@ ev <- trop_effects(fit, by = "event_time")
 ev
 #> TROP effects by event time
 #>   Weights: each cell has the same weight.
-#>  event_time estimate n_cells n_units std.error conf.low conf.high band.low
-#>           0   1.2331      12      12    0.3824   0.4836     1.983  0.27808
-#>           1   1.5221       8       8    0.3752   0.7867     2.258  0.58494
-#>           2   1.2890       7       7    0.2511   0.7970     1.781  0.66200
-#>           3   0.8586       6       6    0.1949   0.4767     1.241  0.37194
-#>           4   1.4251       4       4    0.5728   0.3024     2.548 -0.00547
-#>  band.high n_draws
-#>      2.188     100
-#>      2.459     100
-#>      1.916     100
-#>      1.345     100
-#>      2.856     100
-#> Bootstrap: 100 draws. The band is simultaneous (sup-t) at the 95% level. It uses the 100 draws with a value for all rows.
+#>  event_time estimate n_cells n_units std.error conf.low conf.high inference
+#>           0   1.2331      12      12    0.3824   0.4836     1.983        ok
+#>           1   1.5221       8       8    0.3752   0.7867     2.258        ok
+#>           2   1.2890       7       7    0.2511   0.7970     1.781        ok
+#>           3   0.8586       6       6    0.1949   0.4767     1.241        ok
+#>           4   1.4251       4       4    0.5728   0.3024     2.548        ok
+#>  band.low band.high n_draws
+#>   0.27808     2.188     100
+#>   0.58494     2.459     100
+#>   0.66200     1.916     100
+#>   0.37194     1.345     100
+#>  -0.00547     2.856     100
+#> Bootstrap: 100 draws. The band is simultaneous (sup-t) for eligible rows at the 95% level. It uses the 100 draws with a value for all rows.
 ```
 
 The estimate of a group is the mean of the effects of its cells. The
@@ -288,7 +288,7 @@ grid](https://farach.github.io/fasttrop/articles/tuning-grid.md).
 
 fit$package
 #> $version
-#> [1] "0.7.0"
+#> [1] "0.7.1"
 #> 
 #> $sha
 #> [1] NA

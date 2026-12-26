@@ -32,7 +32,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,6 +62,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-evidence" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Evidence</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-evidence">
 <li><a class="dropdown-item" href="../articles/validation.html">How we checked fasttrop</a></li>
+    <li><a class="dropdown-item" href="../articles/empirical.html">Checks against public data</a></li>
     <li><a class="dropdown-item" href="../articles/speed.html">How fast is fasttrop?</a></li>
   </ul>
 </li>
@@ -169,19 +170,19 @@ matrix with one group number for each cell.</p>
 <span><span class="va">ev</span></span>
 <span><span class="co">#&gt; TROP effects by event time</span></span>
 <span><span class="co">#&gt;   Weights: each cell has the same weight.</span></span>
-<span><span class="co">#&gt;  event_time estimate n_cells n_units std.error conf.low conf.high band.low</span></span>
-<span><span class="co">#&gt;           0   1.2331      12      12    0.3824   0.4836     1.983  0.27808</span></span>
-<span><span class="co">#&gt;           1   1.5221       8       8    0.3752   0.7867     2.258  0.58494</span></span>
-<span><span class="co">#&gt;           2   1.2890       7       7    0.2511   0.7970     1.781  0.66200</span></span>
-<span><span class="co">#&gt;           3   0.8586       6       6    0.1949   0.4767     1.241  0.37194</span></span>
-<span><span class="co">#&gt;           4   1.4251       4       4    0.5728   0.3024     2.548 -0.00547</span></span>
-<span><span class="co">#&gt;  band.high n_draws</span></span>
-<span><span class="co">#&gt;      2.188     100</span></span>
-<span><span class="co">#&gt;      2.459     100</span></span>
-<span><span class="co">#&gt;      1.916     100</span></span>
-<span><span class="co">#&gt;      1.345     100</span></span>
-<span><span class="co">#&gt;      2.856     100</span></span>
-<span><span class="co">#&gt; Bootstrap: 100 draws. The band is simultaneous (sup-t) at the 95% level. It uses the 100 draws with a value for all rows.</span></span></code></pre></div>
+<span><span class="co">#&gt;  event_time estimate n_cells n_units std.error conf.low conf.high inference</span></span>
+<span><span class="co">#&gt;           0   1.2331      12      12    0.3824   0.4836     1.983        ok</span></span>
+<span><span class="co">#&gt;           1   1.5221       8       8    0.3752   0.7867     2.258        ok</span></span>
+<span><span class="co">#&gt;           2   1.2890       7       7    0.2511   0.7970     1.781        ok</span></span>
+<span><span class="co">#&gt;           3   0.8586       6       6    0.1949   0.4767     1.241        ok</span></span>
+<span><span class="co">#&gt;           4   1.4251       4       4    0.5728   0.3024     2.548        ok</span></span>
+<span><span class="co">#&gt;  band.low band.high n_draws</span></span>
+<span><span class="co">#&gt;   0.27808     2.188     100</span></span>
+<span><span class="co">#&gt;   0.58494     2.459     100</span></span>
+<span><span class="co">#&gt;   0.66200     1.916     100</span></span>
+<span><span class="co">#&gt;   0.37194     1.345     100</span></span>
+<span><span class="co">#&gt;  -0.00547     2.856     100</span></span>
+<span><span class="co">#&gt; Bootstrap: 100 draws. The band is simultaneous (sup-t) for eligible rows at the 95% level. It uses the 100 draws with a value for all rows.</span></span></code></pre></div>
 <p>The estimate of a group is the mean of the effects of its cells. The
 column <code>n_cells</code> gives the number of cells, and
 <code>n_units</code> gives the number of units. The column
@@ -339,7 +340,7 @@ results. For a fit that uses cross-validation, see <a href="tuning-grid.html">Ch
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="va">package</span></span>
 <span><span class="co">#&gt; $version</span></span>
-<span><span class="co">#&gt; [1] "0.7.0"</span></span>
+<span><span class="co">#&gt; [1] "0.7.1"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $sha</span></span>
 <span><span class="co">#&gt; [1] NA</span></span></code></pre></div>

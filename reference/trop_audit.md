@@ -1,9 +1,13 @@
 # Review a study and its optional refits
 
-Run the diagnostics for a fit or a selected target. Expensive checks are
-opt-in. The same object supplies the reference for all comparisons. The
-backtest always checks the original adoption cohorts. It never
-conditions on which units had successful post-treatment estimates.
+Run the diagnostics for a fit or a selected target. Local bootstrap fits
+replay grouped draws by default to check event-time uncertainty. The
+warning for fewer than 200 usable draws is a screening heuristic. More
+draws do not guarantee valid inference. Check the design and repeat with
+different seeds. The same object supplies the reference for all
+comparisons. The backtest always checks the original adoption cohorts.
+It never conditions on which units had successful post-treatment
+estimates.
 
 ## Usage
 
@@ -15,7 +19,8 @@ trop_audit(
   seed = 1L,
   donors = FALSE,
   models = list(),
-  term = NULL
+  term = NULL,
+  check_events = TRUE
 )
 ```
 
@@ -58,15 +63,20 @@ trop_audit(
   Exact coefficient name for fixest. Required for multiple coefficients.
   Supply a named character vector for multiple models.
 
+- check_events:
+
+  Set FALSE to skip replaying event-time draws.
+
 ## Value
 
 A schema 2
 [`trop_report()`](https://farach.github.io/fasttrop/reference/trop_report.md)
-with a `review` field and optional `backtest`, `influence` and
-`comparison` tables. Stop on `"stop"`, inspect warnings on `"review"`,
-and check assumptions even on `"no_flags"`. This is a review of
-diagnostics, not a test of causality. The report includes model labels,
-column names and warning text. Review before sharing.
+with a `review` field and optional `event_inference`, `backtest`,
+`influence` and `comparison` tables. The event table excludes unit
+labels and bootstrap samples. Stop on `"stop"`, inspect warnings on
+`"review"`, and check assumptions even on `"no_flags"`. This is a review
+of diagnostics, not a test of causality. The report includes model
+labels, column names and warning text. Review before sharing.
 
 ## Examples
 

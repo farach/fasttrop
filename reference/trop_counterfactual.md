@@ -107,6 +107,10 @@ warns about omitted draws or a change of sign in the denominator. In
 these cases, prefer the ATT in outcome units. The usual bootstrap
 intervals for a ratio can be unreliable near zero.
 
+If the bootstrap variation is indistinguishable from numerical noise,
+the relative interval is missing. See
+[`trop_effects()`](https://farach.github.io/fasttrop/reference/trop_effects.md).
+
 ## Examples
 
 ``` r

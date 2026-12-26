@@ -62,7 +62,11 @@ smaller than the adjusted p-value of an estimate with a larger
 The function uses only the draws that have a value for all estimates. It
 gives a warning message if some draws do not have a value for all
 estimates. The print method shows the number of draws that it uses. The
-result is not exact if the number of draws is small.
+result is not exact if the number of draws is small. Groups with
+unresolved variation on the joint draws are excluded from the maximum.
+Their test statistics and p-values are missing. See
+[`trop_effects()`](https://farach.github.io/fasttrop/reference/trop_effects.md)
+for the relative precision threshold.
 
 ## Joint draws
 

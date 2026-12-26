@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,6 +58,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-evidence" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Evidence</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-evidence">
 <li><a class="dropdown-item" href="../articles/validation.html">How we checked fasttrop</a></li>
+    <li><a class="dropdown-item" href="../articles/empirical.html">Checks against public data</a></li>
     <li><a class="dropdown-item" href="../articles/speed.html">How fast is fasttrop?</a></li>
   </ul>
 </li>
@@ -256,9 +257,9 @@ cells.</p>
 <span><span class="co">#&gt;   Bootstrap: 100 draws (stratified), 0 without an estimate, normal interval</span></span>
 <span><span class="co">#&gt;   Bootstrap fits: all converged, and no fit failed</span></span>
 <span><span class="co">#&gt;   Treated units: 5 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0</span></span>
-<span><span class="co">#&gt;   Time: 0.835 s in total, 0.830 s in the C code (4 threads)</span></span>
-<span><span class="co">#&gt;   C time by step: tuning 0.522 s, estimate 0.004 s, bootstrap 0.304 s</span></span>
-<span><span class="co">#&gt;   fasttrop 0.7.0</span></span></code></pre></div>
+<span><span class="co">#&gt;   Time: 1.061 s in total, 1.052 s in the C code (4 threads)</span></span>
+<span><span class="co">#&gt;   C time by step: tuning 0.670 s, estimate 0.005 s, bootstrap 0.377 s</span></span>
+<span><span class="co">#&gt;   fasttrop 0.7.1</span></span></code></pre></div>
 <p>The function <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> also gives the result of the
 tuning, the bootstrap, and the time of the calculation. With
 <code>cv_cells = NULL</code>, the default, the cross-validation uses all
@@ -345,6 +346,7 @@ when the fit finishes.</p>
 <span><span class="co">#&gt; 5   unit_weighted     info   1.118779</span></span>
 <span><span class="co">#&gt; 6 estimated_cells     info  15.000000</span></span>
 <span><span class="co">#&gt; 7    usable_draws     info 100.000000</span></span>
+<span><span class="co">#&gt; 8       few_draws  warning 100.000000</span></span>
 <span><span class="co">#&gt;                                                                       evidence</span></span>
 <span><span class="co">#&gt; 1                                  block design. Value counts distinct starts.</span></span>
 <span><span class="co">#&gt; 2                                 Treated cells with an outcome in the target.</span></span>
@@ -353,6 +355,7 @@ when the fit finishes.</p>
 <span><span class="co">#&gt; 5                       Equal-unit estimate. Equal-cell estimate is 1.1187789.</span></span>
 <span><span class="co">#&gt; 6                                         Treated cells with finite estimates.</span></span>
 <span><span class="co">#&gt; 7                                                     Usable draws out of 100.</span></span>
+<span><span class="co">#&gt; 8                 Fewer than 200 usable draws. Tail estimates may be unstable.</span></span>
 <span><span class="co">#&gt;                                                                                  action</span></span>
 <span><span class="co">#&gt; 1                 The triple robustness proof covers a block design with fixed weights.</span></span>
 <span><span class="co">#&gt; 2                                                      Confirm the intended population.</span></span>
@@ -361,6 +364,7 @@ when the fit finishes.</p>
 <span><span class="co">#&gt; 5                         Choose the population and weights from the research question.</span></span>
 <span><span class="co">#&gt; 6                                                        Compare with the target count.</span></span>
 <span><span class="co">#&gt; 7                           Check the number and composition of draws before inference.</span></span>
+<span><span class="co">#&gt; 8                                     Increase n_boot and check stability across seeds.</span></span>
 <span><span class="fu"><a href="../reference/trop_cells.html">trop_cells</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; TROP cells by event time</span></span>
 <span><span class="co">#&gt;   Weights: each cell has the same weight.</span></span>

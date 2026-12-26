@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-evidence" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Evidence</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-evidence"><li><a class="dropdown-item" href="../articles/validation.html">How we checked fasttrop</a></li>
+    <li><a class="dropdown-item" href="../articles/empirical.html">Checks against public data</a></li>
     <li><a class="dropdown-item" href="../articles/speed.html">How fast is fasttrop?</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -57,6 +58,15 @@
       <small>Source: <a href="https://github.com/farach/fasttrop/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.1" id="fasttrop-071">fasttrop 0.7.1<a class="anchor" aria-label="anchor" href="#fasttrop-071"></a></h2>
+<ul><li>Fixed a numerical problem in simultaneous bands and stepdown tests. Standardizing bootstrap fluctuations near machine precision could widen other groups’ bands and change adjusted p-values. Recompute grouped inference if a previous result had an effectively constant group. Estimates and sample standard deviations remain available. Unresolved rows have missing intervals and tests.</li>
+<li>
+<code><a href="../reference/trop_audit.html">trop_audit()</a></code> reports event-time support and bootstrap diagnostics alongside composition warnings. Use <code>check_events = FALSE</code> to skip the extra grouped bootstrap. The agent guide covers these checks.</li>
+<li>
+<code>plot(fit, type = "rollout")</code> shows cohorts, pooled and balanced estimates and unit counts together. <code><a href="../reference/trop_simulate_rollout.html">trop_simulate_rollout()</a></code> supplies a seasonal sales panel with serial dependence and heterogeneous effects.</li>
+<li>The rollout article separates a composition example from changing effects. New public-data checks compare estimates with published results, direct calculations and other R packages.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.0" id="fasttrop-070">fasttrop 0.7.0<a class="anchor" aria-label="anchor" href="#fasttrop-070"></a></h2>
 <ul><li>

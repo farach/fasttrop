@@ -15,7 +15,8 @@ exclusions with
 # S3 method for class 'fasttrop'
 plot(
   x,
-  type = c("event_study", "counterfactual", "adoption", "coverage", "sensitivity"),
+  type = c("event_study", "counterfactual", "adoption", "coverage", "sensitivity",
+    "rollout"),
   ...
 )
 
@@ -50,8 +51,9 @@ plot(x, ...)
   [`trop_cells()`](https://farach.github.io/fasttrop/reference/trop_cells.md)
   for coverage or
   [`trop_sensitivity()`](https://farach.github.io/fasttrop/reference/trop_sensitivity.md)
-  for sensitivity. Use `plot(table)` to reuse an existing table without
-  refitting.
+  for sensitivity. For a rollout, supply an optional finite integer
+  `window` (default range of estimated event times). Use `plot(table)`
+  to reuse an existing table without refitting.
   [`ggplot2::autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   uses the same defaults as
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for fasttrop
@@ -63,6 +65,14 @@ plot(x, ...)
 
 A ggplot object. Requires the suggested package ggplot2.
 
+## Details
+
+For a single adoption per unit, `type = "rollout"` aligns cohort
+averages, the equal-cell average, the average for units observed
+throughout the window, and contributing unit counts. It shows point
+estimates only. Choose a shorter window if no unit covers the entire
+range. Estimates without a contributing cell are shown as a dash.
+
 ## Examples
 
 ``` r
@@ -70,5 +80,6 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
   d <- trop_simulate(15, 10, 5, 3, seed = 42)
   fit <- trop(d, "y", "d", "unit", "time", lambda = c(.2, .5, 1), se = "none")
   plot(fit, type = "coverage")
+  plot(fit, type = "rollout", window = c(0, 2))
 }
 ```

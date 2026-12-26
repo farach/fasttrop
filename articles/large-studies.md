@@ -284,9 +284,9 @@ res <- trop_effects(fit, by = list(att = "overall", event = "event_time",
                     boot_rows = rows, checkpoint = ck, progress = TRUE)
 #> Bootstrap: 100 draws with 4 thread(s). 0 draw(s) are done.
 #> Bootstrap draws: 16 of 100 done. Time: 0 s. Time left: about 2 s.
-#> Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 1 s.
+#> Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 2 s.
 #> Bootstrap draws: 48 of 100 done. Time: 1 s. Time left: about 1 s.
-#> Bootstrap draws: 64 of 100 done. Time: 1 s. Time left: about 1 s.
+#> Bootstrap draws: 64 of 100 done. Time: 2 s. Time left: about 1 s.
 #> Bootstrap draws: 80 of 100 done. Time: 2 s. Time left: about 0 s.
 #> Bootstrap draws: 96 of 100 done. Time: 2 s. Time left: about 0 s.
 #> Bootstrap draws: 100 of 100 done. Time: 2 s. Time left: about 0 s.
@@ -294,17 +294,17 @@ res$event
 #> TROP effects by event time
 #>   The event times come from `event_time` of the fit.
 #>   Weights: each cell has the same weight.
-#>  event_time estimate n_cells n_units std.error conf.low conf.high band.low
-#>           0   0.8926      24      24   0.07136   0.7527     1.032   0.7273
-#>           1   1.1279      24      24   0.07412   0.9826     1.273   0.9563
-#>           2   1.4224      24      24   0.07171   1.2819     1.563   1.2564
-#>           3   1.5266      24      24   0.06964   1.3901     1.663   1.3653
-#>  band.high n_draws
-#>      1.058     100
-#>      1.299     100
-#>      1.588     100
-#>      1.688     100
-#> Bootstrap: 100 draws. The band is simultaneous (sup-t) at the 95% level. It uses the 100 draws with a value for all rows.
+#>  event_time estimate n_cells n_units std.error conf.low conf.high inference
+#>           0   0.8926      24      24   0.07136   0.7527     1.032        ok
+#>           1   1.1279      24      24   0.07412   0.9826     1.273        ok
+#>           2   1.4224      24      24   0.07171   1.2819     1.563        ok
+#>           3   1.5266      24      24   0.06964   1.3901     1.663        ok
+#>  band.low band.high n_draws
+#>    0.7273     1.058     100
+#>    0.9563     1.299     100
+#>    1.2564     1.588     100
+#>    1.3653     1.688     100
+#> Bootstrap: 100 draws. The band is simultaneous (sup-t) for eligible rows at the 95% level. It uses the 100 draws with a value for all rows.
 ```
 
 If R stops before the end, run the same call again. The function reads
@@ -371,10 +371,10 @@ trop_effects(low, by = "overall", boot_rows = rows[1:10, ])
 #> `max_iter` in trop_control().
 #> TROP effects of the overall estimate
 #>   Weights: each cell has the same weight.
-#>  overall estimate n_cells n_units std.error conf.low conf.high band.low
-#>  overall    1.242      96      24   0.03602    1.172     1.313       NA
-#>  band.high n_draws
-#>         NA      10
+#>  overall estimate n_cells n_units std.error conf.low conf.high inference
+#>  overall    1.242      96      24   0.03602    1.172     1.313        ok
+#>  band.low band.high n_draws
+#>        NA        NA      10
 #> Bootstrap: 10 draws. The band needs 2 or more rows.
 #> Bootstrap fits: 960 fit(s) in 10 draw(s) did not converge.
 #> Refer to attr(x, "diagnostics") for the counts of each draw.
@@ -404,10 +404,13 @@ ct <- trop_contrast(res$event, list(
 ct
 #> TROP effects by contrast
 #>   Each row is a linear combination of estimates.
-#>       contrast estimate std.error conf.low conf.high band.low band.high n_draws
-#>       mean_0_3    1.242   0.04214   1.1598    1.3250   1.1544    1.3304     100
-#>  change_0_to_3    0.634   0.08452   0.4684    0.7997   0.4575    0.8105     100
-#> Bootstrap: 100 draws. The band is simultaneous (sup-t) at the 95% level. It uses the 100 draws with a value for all rows.
+#>       contrast estimate std.error conf.low conf.high inference band.low
+#>       mean_0_3    1.242   0.04214   1.1598    1.3250        ok   1.1544
+#>  change_0_to_3    0.634   0.08452   0.4684    0.7997        ok   0.4575
+#>  band.high n_draws
+#>     1.3304     100
+#>     0.8105     100
+#> Bootstrap: 100 draws. The band is simultaneous (sup-t) for eligible rows at the 95% level. It uses the 100 draws with a value for all rows.
 ```
 
 The result is a `trop_effects` object. Thus,

@@ -289,16 +289,29 @@ one time, make the fit with `se = "none"`. Then include `"overall"` in
 the list, and give the draws with `boot_rows`.
 
 The columns `band.low` and `band.high` give a simultaneous band with the
-sup-t method. The band has a critical value for all groups. The critical
-value is a quantile of the largest absolute value of the standardized
-draws over the groups. The band contains all true group effects with the
-probability `conf_level`, if the bootstrap is correct.
+sup-t method. The band has a critical value for eligible groups. The
+critical value is a quantile of the largest absolute value of the
+standardized draws over the eligible groups. The band targets
+simultaneous coverage of those groups at `conf_level` under a valid
+bootstrap.
 
 The band uses only the draws with a value for all groups. The centers
 and the standard errors of the band also come from these draws. Thus, if
 some draws have no value for a group, the band and the interval of that
 group use different draws. If fewer than 2 draws have a value for all
 groups, the band is not available.
+
+A constant bootstrap distribution cannot calibrate uncertainty. To avoid
+standardizing roundoff, fasttrop also treats a standard deviation up to
+256 times machine epsilon times the group's scale as degenerate. Scale
+uses the largest absolute draw, absolute estimate and weighted mean
+absolute observed outcome in the group (relative to the untreated mean
+for ratios). There is no fixed floor in outcome units. This numerical
+screen does not establish whether the design supports inference. The
+sample standard deviation stays visible. Degenerate rows have no
+interval and do not enter the simultaneous maximum. The band checks
+complete draws separately. Inspect `inference` (ok, degenerate, or
+insufficient) and `band.low` and `band.high` before using a row.
 
 The intervals `conf.low` and `conf.high` are for one group each. The
 band needs many draws. With only one group, the band columns are `NA`.
@@ -364,15 +377,15 @@ fit <- trop(sim, "y", "d", "unit", "time",
 trop_effects(fit, by = "event_time")
 #> TROP effects by event time
 #>   Weights: each cell has the same weight.
-#>  event_time estimate n_cells n_units std.error conf.low conf.high band.low
-#>           0  1.41712       5       5    0.3535   0.7243     2.110   0.6428
-#>           1  1.97684       5       5    0.4643   1.0669     2.887   0.9599
-#>           2 -0.03763       5       5    0.3825  -0.7873     0.712  -0.8755
-#>  band.high n_draws
-#>     2.1914      50
-#>     2.9938      50
-#>     0.8002      50
-#> Bootstrap: 50 draws. The band is simultaneous (sup-t) at the 95% level. It uses the 50 draws with a value for all rows.
+#>  event_time estimate n_cells n_units std.error conf.low conf.high inference
+#>           0  1.41712       5       5    0.3535   0.7243     2.110        ok
+#>           1  1.97684       5       5    0.4643   1.0669     2.887        ok
+#>           2 -0.03763       5       5    0.3825  -0.7873     0.712        ok
+#>  band.low band.high n_draws
+#>    0.6428    2.1914      50
+#>    0.9599    2.9938      50
+#>   -0.8755    0.8002      50
+#> Bootstrap: 50 draws. The band is simultaneous (sup-t) for eligible rows at the 95% level. It uses the 50 draws with a value for all rows.
 
 # Two sets of groups with one bootstrap sweep.
 both <- trop_effects(fit, by = list(event = "event_time", time = "time"))

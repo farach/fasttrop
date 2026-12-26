@@ -1,5 +1,26 @@
 # Changelog
 
+## fasttrop 0.7.1
+
+- Fixed a numerical problem in simultaneous bands and stepdown tests.
+  Standardizing bootstrap fluctuations near machine precision could
+  widen other groups’ bands and change adjusted p-values. Recompute
+  grouped inference if a previous result had an effectively constant
+  group. Estimates and sample standard deviations remain available.
+  Unresolved rows have missing intervals and tests.
+- [`trop_audit()`](https://farach.github.io/fasttrop/reference/trop_audit.md)
+  reports event-time support and bootstrap diagnostics alongside
+  composition warnings. Use `check_events = FALSE` to skip the extra
+  grouped bootstrap. The agent guide covers these checks.
+- `plot(fit, type = "rollout")` shows cohorts, pooled and balanced
+  estimates and unit counts together.
+  [`trop_simulate_rollout()`](https://farach.github.io/fasttrop/reference/trop_simulate_rollout.md)
+  supplies a seasonal sales panel with serial dependence and
+  heterogeneous effects.
+- The rollout article separates a composition example from changing
+  effects. New public-data checks compare estimates with published
+  results, direct calculations and other R packages.
+
 ## fasttrop 0.7.0
 
 - [`trop_explain()`](https://farach.github.io/fasttrop/reference/trop_explain.md)

@@ -32,7 +32,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,6 +62,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-evidence" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Evidence</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-evidence">
 <li><a class="dropdown-item" href="../articles/validation.html">How we checked fasttrop</a></li>
+    <li><a class="dropdown-item" href="../articles/empirical.html">Checks against public data</a></li>
     <li><a class="dropdown-item" href="../articles/speed.html">How fast is fasttrop?</a></li>
   </ul>
 </li>
@@ -343,9 +344,9 @@ real study must use more draws.</p>
 <span>                    boot_rows <span class="op">=</span> <span class="va">rows</span>, checkpoint <span class="op">=</span> <span class="va">ck</span>, progress <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Bootstrap: 100 draws with 4 thread(s). 0 draw(s) are done.</span></span>
 <span><span class="co">#&gt; Bootstrap draws: 16 of 100 done. Time: 0 s. Time left: about 2 s.</span></span>
-<span><span class="co">#&gt; Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 1 s.</span></span>
+<span><span class="co">#&gt; Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 2 s.</span></span>
 <span><span class="co">#&gt; Bootstrap draws: 48 of 100 done. Time: 1 s. Time left: about 1 s.</span></span>
-<span><span class="co">#&gt; Bootstrap draws: 64 of 100 done. Time: 1 s. Time left: about 1 s.</span></span>
+<span><span class="co">#&gt; Bootstrap draws: 64 of 100 done. Time: 2 s. Time left: about 1 s.</span></span>
 <span><span class="co">#&gt; Bootstrap draws: 80 of 100 done. Time: 2 s. Time left: about 0 s.</span></span>
 <span><span class="co">#&gt; Bootstrap draws: 96 of 100 done. Time: 2 s. Time left: about 0 s.</span></span>
 <span><span class="co">#&gt; Bootstrap draws: 100 of 100 done. Time: 2 s. Time left: about 0 s.</span></span>
@@ -353,17 +354,17 @@ real study must use more draws.</p>
 <span><span class="co">#&gt; TROP effects by event time</span></span>
 <span><span class="co">#&gt;   The event times come from `event_time` of the fit.</span></span>
 <span><span class="co">#&gt;   Weights: each cell has the same weight.</span></span>
-<span><span class="co">#&gt;  event_time estimate n_cells n_units std.error conf.low conf.high band.low</span></span>
-<span><span class="co">#&gt;           0   0.8926      24      24   0.07136   0.7527     1.032   0.7273</span></span>
-<span><span class="co">#&gt;           1   1.1279      24      24   0.07412   0.9826     1.273   0.9563</span></span>
-<span><span class="co">#&gt;           2   1.4224      24      24   0.07171   1.2819     1.563   1.2564</span></span>
-<span><span class="co">#&gt;           3   1.5266      24      24   0.06964   1.3901     1.663   1.3653</span></span>
-<span><span class="co">#&gt;  band.high n_draws</span></span>
-<span><span class="co">#&gt;      1.058     100</span></span>
-<span><span class="co">#&gt;      1.299     100</span></span>
-<span><span class="co">#&gt;      1.588     100</span></span>
-<span><span class="co">#&gt;      1.688     100</span></span>
-<span><span class="co">#&gt; Bootstrap: 100 draws. The band is simultaneous (sup-t) at the 95% level. It uses the 100 draws with a value for all rows.</span></span></code></pre></div>
+<span><span class="co">#&gt;  event_time estimate n_cells n_units std.error conf.low conf.high inference</span></span>
+<span><span class="co">#&gt;           0   0.8926      24      24   0.07136   0.7527     1.032        ok</span></span>
+<span><span class="co">#&gt;           1   1.1279      24      24   0.07412   0.9826     1.273        ok</span></span>
+<span><span class="co">#&gt;           2   1.4224      24      24   0.07171   1.2819     1.563        ok</span></span>
+<span><span class="co">#&gt;           3   1.5266      24      24   0.06964   1.3901     1.663        ok</span></span>
+<span><span class="co">#&gt;  band.low band.high n_draws</span></span>
+<span><span class="co">#&gt;    0.7273     1.058     100</span></span>
+<span><span class="co">#&gt;    0.9563     1.299     100</span></span>
+<span><span class="co">#&gt;    1.2564     1.588     100</span></span>
+<span><span class="co">#&gt;    1.3653     1.688     100</span></span>
+<span><span class="co">#&gt; Bootstrap: 100 draws. The band is simultaneous (sup-t) for eligible rows at the 95% level. It uses the 100 draws with a value for all rows.</span></span></code></pre></div>
 <p>If R stops before the end, run the same call again. The function
 reads the file and calculates only the draws that are not in it. The
 results are equal to the results of one run without a stop. The file has
@@ -416,10 +417,10 @@ not use such a limit in a real study.</p>
 <span><span class="co">#&gt; `max_iter` in trop_control().</span></span>
 <span><span class="co">#&gt; TROP effects of the overall estimate</span></span>
 <span><span class="co">#&gt;   Weights: each cell has the same weight.</span></span>
-<span><span class="co">#&gt;  overall estimate n_cells n_units std.error conf.low conf.high band.low</span></span>
-<span><span class="co">#&gt;  overall    1.242      96      24   0.03602    1.172     1.313       NA</span></span>
-<span><span class="co">#&gt;  band.high n_draws</span></span>
-<span><span class="co">#&gt;         NA      10</span></span>
+<span><span class="co">#&gt;  overall estimate n_cells n_units std.error conf.low conf.high inference</span></span>
+<span><span class="co">#&gt;  overall    1.242      96      24   0.03602    1.172     1.313        ok</span></span>
+<span><span class="co">#&gt;  band.low band.high n_draws</span></span>
+<span><span class="co">#&gt;        NA        NA      10</span></span>
 <span><span class="co">#&gt; Bootstrap: 10 draws. The band needs 2 or more rows.</span></span>
 <span><span class="co">#&gt; Bootstrap fits: 960 fit(s) in 10 draw(s) did not converge.</span></span>
 <span><span class="co">#&gt; Refer to attr(x, "diagnostics") for the counts of each draw.</span></span></code></pre></div>
@@ -444,10 +445,13 @@ calculate the estimator again.</p>
 <span><span class="va">ct</span></span>
 <span><span class="co">#&gt; TROP effects by contrast</span></span>
 <span><span class="co">#&gt;   Each row is a linear combination of estimates.</span></span>
-<span><span class="co">#&gt;       contrast estimate std.error conf.low conf.high band.low band.high n_draws</span></span>
-<span><span class="co">#&gt;       mean_0_3    1.242   0.04214   1.1598    1.3250   1.1544    1.3304     100</span></span>
-<span><span class="co">#&gt;  change_0_to_3    0.634   0.08452   0.4684    0.7997   0.4575    0.8105     100</span></span>
-<span><span class="co">#&gt; Bootstrap: 100 draws. The band is simultaneous (sup-t) at the 95% level. It uses the 100 draws with a value for all rows.</span></span></code></pre></div>
+<span><span class="co">#&gt;       contrast estimate std.error conf.low conf.high inference band.low</span></span>
+<span><span class="co">#&gt;       mean_0_3    1.242   0.04214   1.1598    1.3250        ok   1.1544</span></span>
+<span><span class="co">#&gt;  change_0_to_3    0.634   0.08452   0.4684    0.7997        ok   0.4575</span></span>
+<span><span class="co">#&gt;  band.high n_draws</span></span>
+<span><span class="co">#&gt;     1.3304     100</span></span>
+<span><span class="co">#&gt;     0.8105     100</span></span>
+<span><span class="co">#&gt; Bootstrap: 100 draws. The band is simultaneous (sup-t) for eligible rows at the 95% level. It uses the 100 draws with a value for all rows.</span></span></code></pre></div>
 <p>The result is a <code>trop_effects</code> object. Thus,
 <code><a href="../reference/trop_stepdown.html">trop_stepdown()</a></code> can adjust the p-values of all the tests in
 a family together.</p>

@@ -51,10 +51,11 @@ fit <- fasttrop::trop(
 #> block design. This design is staggered.
 diagnostics <- trop_diagnose(fit)
 diagnostics[diagnostics$severity != "info", c("code", "evidence")]
-#>            code                                        evidence
-#> 1        design staggered design. Value counts distinct starts.
-#> 5   composition Units missing at least one observed event time.
-#> 6 unit_weighted  Equal-unit estimate. Equal-cell estimate is 2.
+#>            code                                                     evidence
+#> 1        design              staggered design. Value counts distinct starts.
+#> 5   composition              Units missing at least one observed event time.
+#> 6 unit_weighted               Equal-unit estimate. Equal-cell estimate is 2.
+#> 9     few_draws Fewer than 200 usable draws. Tail estimates may be unstable.
 ```
 
 ``` r
@@ -92,25 +93,22 @@ gives one fewer order. The same weights go into each percentage’s
 denominator. Orders have a meaningful zero. A percentage would be hard
 to interpret for a centered score or an untreated mean near zero.
 
-## Does the policy improve with time?
+## The average rises because six stores leave the sample
+
+Period 0 is the month of adoption. In periods 0 and 1, averaging six
+effects of +4 with six of -6 gives -1. Starting in period 2, the data
+end for the late adopters. The remaining stores still gain four orders
+each. **No store improves with time in this example.** A dash means we
+have no follow-up for that cohort.
 
 ``` r
 
-plot(fit, type = "coverage")
+plot(fit, type = "rollout", window = c(0, 7))
 ```
 
-![Twelve stores contribute for two months and only six
-thereafter.](study-workflow_files/figure-html/count-store-1.png)
-
-``` r
-
-event <- trop_effects(fit, by = "event_time")
-plot(event)
-```
-
-![Average orders fall by one in the first two months and rise by four
-thereafter. The sample changes at month
-three.](study-workflow_files/figure-html/store-event-1.png)
+![At periods zero and one, twelve stores average a loss of one order.
+Six remain from period two. Those six gain four orders in every observed
+month.](study-workflow_files/figure-html/store-event-1.png)
 
 Only early stores contribute after the second month. Compare the same
 stores through all eight months by requesting event times 0 through 7.
@@ -155,6 +153,106 @@ balanced
 stopifnot(abs(cells$estimate - 2) < 1e-5, abs(stores$estimate + 1) < 1e-5,
           all(abs(balanced$estimate - 4) < 1e-5))
 ```
+
+The data have no random noise. Changing the mix of stores in a bootstrap
+draw changes the first two averages. In later months the remaining
+stores all have the same effect. Dividing by a standard error close to
+machine precision can magnify rounding noise and distort the band for
+other months. Since version 0.7.1, these rows keep their point estimates
+and drop out of the simultaneous maximum. Missing limits should never be
+read as evidence of perfect precision.
+
+``` r
+
+review <- trop_audit(fit)
+review$event_inference[, c("event_time", "n_units", "estimate", "inference")]
+#>   event_time n_units estimate  inference
+#> 1          0      12       -1         ok
+#> 2          1      12       -1         ok
+#> 3          2       6        4 degenerate
+#> 4          3       6        4 degenerate
+#> 5          4       6        4 degenerate
+#> 6          5       6        4 degenerate
+#> 7          6       6        4 degenerate
+#> 8          7       6        4 degenerate
+review$diagnostics[review$diagnostics$severity == "warning", c("code", "evidence")]
+#>                code
+#> 1            design
+#> 5       composition
+#> 6     unit_weighted
+#> 9         few_draws
+#> 10 event_degenerate
+#> 11       event_band
+#>                                                        evidence
+#> 1               staggered design. Value counts distinct starts.
+#> 5               Units missing at least one observed event time.
+#> 6                Equal-unit estimate. Equal-cell estimate is 2.
+#> 9  Fewer than 200 usable draws. Tail estimates may be unstable.
+#> 10              Periods with no resolvable bootstrap variation.
+#> 11          Complete draws. Bands available for 2 of 8 periods.
+```
+
+The 40 draws here illustrate diagnostics. For a study, use enough draws
+to check stability and justify the resampling scheme. A larger bootstrap
+cannot supply the missing months of late follow-up.
+
+## When the effect really does grow
+
+Now simulate monthly sales at 36 stores for two years. Sales include
+annual seasonality, a trend and shocks that persist across months.
+Eighteen stores never adopt. Three cohorts of six adopt in months 13, 16
+and 19. Each participating store starts with its own effect. That effect
+rises by 0.5 sales units per month through period 5, then stays flat.
+The pooled average can still move when the next cohort drops out.
+
+``` r
+
+sales <- trop_simulate_rollout(seed = 26)
+seasonal <- fasttrop::trop(
+  sales, "sales", "treated", "store", "month",
+  target = "target", event_time = "event_time",
+  lambda = c(.1, .1, 1), se = "none",
+  control = trop_control(threads = 1, max_iter = 2000)
+)
+#> Warning: Theorem 5.1 of the paper (triple robustness) has a proof only for a
+#> block design. This design is staggered.
+plot(seasonal, type = "rollout")
+```
+
+![The pooled and fixed-sample paths differ. The number of stores falls
+from eighteen to twelve to
+six.](study-workflow_files/figure-html/seasonal-1.png)
+
+Because we simulated the outcomes, we can check the estimates against
+the true effects on the same six early adopters. The noise means the
+estimates will fluctuate even after the true effect stops growing.
+
+``` r
+
+fixed <- trop_effects(seasonal, window = c(0, 11), balance = TRUE)
+early <- subset(sales, treated == 1 & start == 13)
+truth <- with(early, tapply(effect, event_time, mean))
+stopifnot(all(fixed$n_units == 6), all(abs(diff(truth)[6:11]) < 1e-8))
+data.frame(period = fixed$event_time, true_effect = round(as.numeric(truth), 2),
+           estimate = round(fixed$estimate, 2))
+#>    period true_effect estimate
+#> 1       0        2.15     2.37
+#> 2       1        2.65     3.07
+#> 3       2        3.15     4.42
+#> 4       3        3.65     5.41
+#> 5       4        4.15     5.31
+#> 6       5        4.65     5.23
+#> 7       6        4.65     5.39
+#> 8       7        4.65     4.16
+#> 9       8        4.65     6.94
+#> 10      9        4.65     6.42
+#> 11     10        4.65     3.97
+#> 12     11        4.65     4.95
+```
+
+For examples using observations from actual studies, see the
+[public-data
+comparisons](https://farach.github.io/fasttrop/articles/empirical.md).
 
 ## Compare assumptions and report
 

@@ -4,6 +4,7 @@
 <url><loc>https://farach.github.io/fasttrop/LICENSE.html</loc></url>
 <url><loc>https://farach.github.io/fasttrop/SECURITY.html</loc></url>
 <url><loc>https://farach.github.io/fasttrop/articles/covariates.html</loc></url>
+<url><loc>https://farach.github.io/fasttrop/articles/empirical.html</loc></url>
 <url><loc>https://farach.github.io/fasttrop/articles/event-studies.html</loc></url>
 <url><loc>https://farach.github.io/fasttrop/articles/fasttrop.html</loc></url>
 <url><loc>https://farach.github.io/fasttrop/articles/glossary.html</loc></url>
@@ -47,6 +48,7 @@
 <url><loc>https://farach.github.io/fasttrop/reference/trop_rollout.html</loc></url>
 <url><loc>https://farach.github.io/fasttrop/reference/trop_sensitivity.html</loc></url>
 <url><loc>https://farach.github.io/fasttrop/reference/trop_simulate.html</loc></url>
+<url><loc>https://farach.github.io/fasttrop/reference/trop_simulate_rollout.html</loc></url>
 <url><loc>https://farach.github.io/fasttrop/reference/trop_stepdown.html</loc></url>
 <url><loc>https://farach.github.io/fasttrop/reference/trop_threads.html</loc></url>
 </urlset>

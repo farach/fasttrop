@@ -82,11 +82,11 @@ trop_contrast(ev, list(mean_0_2 = c("0" = 1, "1" = 1, "2" = 1) / 3,
                        last_minus_first = c("2" = 1, "0" = -1)))
 #> TROP effects by contrast
 #>   Each row is a linear combination of estimates.
-#>          contrast estimate std.error conf.low conf.high band.low band.high
-#>          mean_0_2    1.119    0.2020   0.7228    1.5147   0.7323    1.5052
-#>  last_minus_first   -1.455    0.5742  -2.5801   -0.3294  -2.5531   -0.3564
-#>  n_draws
-#>       50
-#>       50
-#> Bootstrap: 50 draws. The band is simultaneous (sup-t) at the 95% level. It uses the 50 draws with a value for all rows.
+#>          contrast estimate std.error conf.low conf.high inference band.low
+#>          mean_0_2    1.119    0.2020   0.7228    1.5147        ok   0.7323
+#>  last_minus_first   -1.455    0.5742  -2.5801   -0.3294        ok  -2.5531
+#>  band.high n_draws
+#>     1.5052      50
+#>    -0.3564      50
+#> Bootstrap: 50 draws. The band is simultaneous (sup-t) for eligible rows at the 95% level. It uses the 50 draws with a value for all rows.
 ```

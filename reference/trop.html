@@ -19,7 +19,7 @@ the treated unit. Time weights decrease with the distance in periods."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,7 @@ the treated unit. Time weights decrease with the distance in periods."><meta pro
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-evidence" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Evidence</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-evidence"><li><a class="dropdown-item" href="../articles/validation.html">How we checked fasttrop</a></li>
+    <li><a class="dropdown-item" href="../articles/empirical.html">Checks against public data</a></li>
     <li><a class="dropdown-item" href="../articles/speed.html">How fast is fasttrop?</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -474,6 +475,14 @@ adds a term: the imbalance of the covariates times the error in \(\phi\).
 Thus, the weights can decrease the bias, but they do not remove the bias
 from a wrong \(\phi\). A covariate that the treatment changes can also
 make a bias. Use only covariates that the treatment does not change.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="degenerate-draws">Degenerate draws<a class="anchor" aria-label="anchor" href="#degenerate-draws"></a></h2>
+
+
+<p>When variation is indistinguishable from numerical noise, the sample
+standard deviation remains available but the interval is missing.
+Inspect <code><a href="trop_check.html">trop_diagnose()</a></code> and see <code><a href="trop_effects.html">trop_effects()</a></code> for the threshold.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
