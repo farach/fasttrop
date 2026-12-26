@@ -26,7 +26,14 @@ jobs:
           - {os: ubuntu-latest,  r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,  r: 'release'}
           - {os: ubuntu-latest,  r: 'oldrel-1'}
-          - {os: ubuntu-22.04,   r: '4.1'}
+          - os: ubuntu-22.04
+            r: '4.1'
+            # Include all of fasttrop's Suggests explicitly. ggplot2 4 needs
+            # S7, and optional dependencies of ggplot2 3 require newer R.
+            dependencies: 'c("Depends", "Imports", "LinkingTo")'
+            extra: >-
+              any::rcmdcheck, ggplot2@3.5.2, any::bench, any::broom,
+              any::jsonlite, any::knitr, any::rmarkdown, any::testthat
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -45,9 +52,8 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          # ggplot2 4 uses S7, whose current release needs R >= 4.2.
-          # Exercise the plot tests on R 4.1 with the last 3.x series.
-          extra-packages: ${{ matrix.config.r == '4.1' && 'any::rcmdcheck, ggplot2@3.5.2' || 'any::rcmdcheck' }}
+          dependencies: ${{ matrix.config.dependencies || '"all"' }}
+          extra-packages: ${{ matrix.config.extra || 'any::rcmdcheck' }}
           needs: check
 
       - uses: r-lib/actions/check-r-package@v2
