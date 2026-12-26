@@ -1,13 +1,16 @@
 # Prepare a study report and export it for people or software
 
-The report covers the overall equal-cell effect. It records sample
-restrictions, support, tuning, inference, warnings and code to rerun the
-fit. Supply the original data as `panel` (or the original matrices and
-any optional inputs named in the code). Custom bootstrap rows must be
-supplied separately. Randomized runs without a seed may differ. Keep the
-input data and the fitted R object for full reproducibility. Review
-column names, scenario labels and diagnostics before sharing. The export
-omits the raw panel, individual effects and bootstrap rows.
+A fit reports the overall equal-cell effect. A
+[`trop_explain()`](https://farach.github.io/fasttrop/reference/trop_explain.md)
+result reports the chosen population, weights and interval. It records
+sample restrictions, support, tuning, inference, warnings and code to
+rerun the fit. Supply the original data as `panel` (or the original
+matrices and any optional inputs named in the code). Custom bootstrap
+rows must be supplied separately. Randomized runs without a seed may
+differ. Keep the input data and the fitted R object for full
+reproducibility. Review column names, scenario labels and diagnostics
+before sharing. The export omits the raw panel, individual effects and
+bootstrap rows.
 
 ## Usage
 
@@ -29,7 +32,9 @@ trop_export(x, file)
 
 - fit:
 
-  A fit from fasttrop 0.6.0 or later.
+  A fit from fasttrop 0.6.0 or later or a
+  [`trop_explain()`](https://farach.github.io/fasttrop/reference/trop_explain.md)
+  result.
 
 - diagnostics:
 
@@ -51,7 +56,7 @@ trop_export(x, file)
 
 - x:
 
-  A report or fit to export.
+  A report, audit, explanation or fit to export.
 
 - ...:
 
@@ -62,7 +67,10 @@ trop_export(x, file)
 `trop_report()` returns a printable list. `trop_export()` writes the
 file and returns its path invisibly. JSON schema 1 uses arrays of
 records for tables, null for missing values and strings for infinite
-penalties. The estimate is in outcome units.
+penalties. Schema 2 adds selected targets or an audit. The estimate is
+in outcome units. See
+[`trop_bundle()`](https://farach.github.io/fasttrop/reference/trop_bundle.md)
+for multiple files.
 
 ## Examples
 

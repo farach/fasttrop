@@ -176,9 +176,9 @@ summary(fit_cv)
 #>   Bootstrap: 100 draws (stratified), 0 without an estimate, normal interval
 #>   Bootstrap fits: all converged, and no fit failed
 #>   Treated units: 5 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0
-#>   Time: 1.071 s in total, 1.061 s in the C code (4 threads)
-#>   C time by step: tuning 0.680 s, estimate 0.005 s, bootstrap 0.376 s
-#>   fasttrop 0.6.0
+#>   Time: 0.835 s in total, 0.830 s in the C code (4 threads)
+#>   C time by step: tuning 0.522 s, estimate 0.004 s, bootstrap 0.304 s
+#>   fasttrop 0.7.0
 ```
 
 The function [`summary()`](https://rdrr.io/r/base/summary.html) also

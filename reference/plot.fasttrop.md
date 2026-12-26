@@ -52,6 +52,12 @@ plot(x, ...)
   [`trop_sensitivity()`](https://farach.github.io/fasttrop/reference/trop_sensitivity.md)
   for sensitivity. Use `plot(table)` to reuse an existing table without
   refitting.
+  [`ggplot2::autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  uses the same defaults as
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for fasttrop
+  fits and
+  [`trop_explain()`](https://farach.github.io/fasttrop/reference/trop_explain.md)
+  results, including when cfcompare is loaded.
 
 ## Value
 

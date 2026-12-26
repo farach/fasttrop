@@ -1,5 +1,35 @@
 # Changelog
 
+## fasttrop 0.7.0
+
+- [`trop_explain()`](https://farach.github.io/fasttrop/reference/trop_explain.md)
+  separates changes in the sample from changes in weighting. Plots,
+  reports and exports use the selected estimate and its own interval.
+- [`trop_backtest()`](https://farach.github.io/fasttrop/reference/trop_backtest.md)
+  holds out untreated periods for each adoption cohort. It repeats
+  tuning within the fold when the original fit used cross-validation.
+  [`trop_influence()`](https://farach.github.io/fasttrop/reference/trop_influence.md)
+  omits never-treated donors one at a time and checks support.
+- [`trop_compare()`](https://farach.github.io/fasttrop/reference/trop_compare.md)
+  accepts results from cfcompare, did, fixest, fect and synthdid. It
+  computes differences only for verified targets.
+  [`cfcompare::bind_att()`](https://takuma1102.github.io/cfcompare/reference/bind_att.html)
+  accepts fasttrop fits and selected targets.
+  [`cfcompare::counterfactual_matrix()`](https://takuma1102.github.io/cfcompare/reference/counterfactual_matrix.html)
+  returns predictions for estimated treated cells. S3 methods use the
+  fasttrop class to avoid conflicts. Refit objects saved before 0.6.0
+  for the new methods.
+- [`trop_audit()`](https://farach.github.io/fasttrop/reference/trop_audit.md)
+  collects diagnostics and optional refits.
+  [`trop_bundle()`](https://farach.github.io/fasttrop/reference/trop_bundle.md)
+  writes offline reports, an R recipe and session information. Selected
+  reports and audits use schema 2. Ordinary fit reports retain schema 1.
+  The bundled agent guide documents both.
+- Fits with covariates retain the untransformed covariate array so
+  refits can preprocess the subset independently. This increases object
+  size. Diagnostics flag tuning failures at the selected penalties
+  separately.
+
 ## fasttrop 0.6.0
 
 - For residualized covariates, each bootstrap draw now removes unit and

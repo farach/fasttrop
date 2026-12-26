@@ -7,28 +7,25 @@ get parts of the results.
 ## Usage
 
 ``` r
-# S3 method for class 'trop'
-print(x, digits = 4L, ...)
-
 # S3 method for class 'fasttrop'
 print(x, digits = 4L, ...)
 
-# S3 method for class 'trop'
+# S3 method for class 'fasttrop'
 summary(object, ...)
 
-# S3 method for class 'summary.trop'
+# S3 method for class 'summary.fasttrop'
 print(x, digits = 4L, ...)
 
-# S3 method for class 'trop'
+# S3 method for class 'fasttrop'
 coef(object, ...)
 
-# S3 method for class 'trop'
+# S3 method for class 'fasttrop'
 confint(object, parm, level = object$conf.level, ...)
 
-# S3 method for class 'trop'
+# S3 method for class 'fasttrop'
 vcov(object, ...)
 
-# S3 method for class 'trop'
+# S3 method for class 'fasttrop'
 as.data.frame(x, row.names = NULL, optional = FALSE, ...)
 ```
 

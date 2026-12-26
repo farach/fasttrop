@@ -13,14 +13,13 @@ Calculate the TROP estimate for a data frame or for matrices.
 
 Show a fit and get its parts.
 
-- [`print(`*`<trop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
-  [`print(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
-  [`summary(`*`<trop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
-  [`print(`*`<summary.trop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
-  [`coef(`*`<trop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
-  [`confint(`*`<trop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
-  [`vcov(`*`<trop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
-  [`as.data.frame(`*`<trop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
+- [`print(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
+  [`summary(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
+  [`print(`*`<summary.fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
+  [`coef(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
+  [`confint(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
+  [`vcov(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
+  [`as.data.frame(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
   :
 
   Methods for `trop` objects
@@ -50,6 +49,20 @@ results.
   : Check a panel before fitting and diagnose a fitted study
 - [`trop_sensitivity()`](https://farach.github.io/fasttrop/reference/trop_sensitivity.md)
   : Compare study populations and model specifications
+- [`trop_explain()`](https://farach.github.io/fasttrop/reference/trop_explain.md)
+  [`print(`*`<trop_explanation>`*`)`](https://farach.github.io/fasttrop/reference/trop_explain.md)
+  [`plot(`*`<trop_explanation>`*`)`](https://farach.github.io/fasttrop/reference/trop_explain.md)
+  : Explain a change in the treatment effect
+- [`trop_backtest()`](https://farach.github.io/fasttrop/reference/trop_backtest.md)
+  : Backtest predictions on the eventual adopters
+- [`trop_influence()`](https://farach.github.io/fasttrop/reference/trop_influence.md)
+  : Measure the influence of never-treated comparison units
+- [`trop_compare()`](https://farach.github.io/fasttrop/reference/trop_compare.md)
+  : Compare fitted effects and check their treated observations
+- [`trop_audit()`](https://farach.github.io/fasttrop/reference/trop_audit.md)
+  : Review a study and its optional refits
+- [`trop_bundle()`](https://farach.github.io/fasttrop/reference/trop_bundle.md)
+  : Write an offline study bundle
 - [`trop_report()`](https://farach.github.io/fasttrop/reference/trop_report.md)
   [`print(`*`<trop_report>`*`)`](https://farach.github.io/fasttrop/reference/trop_report.md)
   [`trop_export()`](https://farach.github.io/fasttrop/reference/trop_report.md)

@@ -205,9 +205,142 @@ if (requireNamespace("jsonlite", quietly = TRUE)) {
 ```
 
 Choose an output path to keep the report and render the QMD with Quarto.
-Its R recipe assumes the original data are available as `panel`. The
-main estimate always describes the original equal-cell fit. A window
+Its R recipe assumes the original data are available as `panel`. Passing
+the fit directly gives the original equal-cell estimate. A window
 supplied to the sensitivity analysis applies to its rows alone.
+
+## Report the average store
+
+Suppose the decision concerns the average store. Set the weights once.
+The first two rows below use the same 60 store-months. The final row
+changes only the weights. fasttrop applies the new rule in each
+bootstrap draw so that the interval describes the same question as the
+point estimate.
+
+``` r
+
+study <- trop_explain(fit, weights = "unit")
+study$steps
+#>             step n_units n_cells estimate change
+#> 1 Original cells      12      60        2     NA
+#> 2 Selected cells      12      60        2      0
+#> 3    Equal units      12      60       -1     -3
+plot(study)
+```
+
+![The estimate stays at two orders when the sample is unchanged, then
+drops to minus one with equal weight per
+store.](study-workflow_files/figure-html/chosen-target-1.png)
+
+``` r
+
+stopifnot(abs(trop_report(study)$estimate$estimate + 1) < 1e-5)
+```
+
+If the question concerns the first two months, use
+`trop_explain(fit, "unit", window = c(0, 1), balance = TRUE)`. All 12
+adopters remain. Requiring eight months leaves only the six early
+stores. This changes the population before we give the stores equal
+weight.
+
+## Look for an effect before adoption
+
+Hide the last two untreated months for each cohort. When testing the
+early stores, keep data through month eight. For the late stores, keep
+data through month fourteen and drop the six stores already treated.
+Both cohorts should have placebo effects near zero in these noiseless
+data. A real study may have missing outcomes and uneven prediction
+errors.
+
+``` r
+
+folds <- trop_backtest(fit, horizon = 2)
+folds[, c("start", "first", "last", "n_donors", "scored", "placebo", "rmse", "status")]
+#>   start first last n_donors scored      placebo         rmse status
+#> 1     9     7    8       18     12 4.699944e-14 9.132631e-14     ok
+#> 2    15    13   14       12     12 6.742755e-14 9.505619e-14     ok
+stopifnot(all(abs(folds$placebo) < 1e-5))
+```
+
+This example fixes penalties in advance. With cross-validation the model
+retunes on the data available to each fold. The first marked treatment
+defines the boundary, so mark anticipated exposure in advance. These
+errors can reveal a problem. They cannot establish the causal
+assumptions.
+
+## Check donors and compare estimates
+
+Each refit below drops one of the 12 never-treated stores. It keeps the
+original penalties and the weights on the same treated observations. The
+audit omits the store labels. Use `trop_influence(study)` locally to
+identify a donor by name. If a cell loses support the change is
+unavailable.
+
+``` r
+
+models <- list(store_month = fit)
+audit <- trop_audit(study, horizon = 2, donors = TRUE, models = models)
+audit$review
+#> [1] "review"
+head(audit$influence)
+#>   row reference estimate       change selected supported  status
+#> 1  15        -1       -1 2.353673e-14       60        60 warning
+#> 2  13        -1       -1 1.909584e-14       60        60 warning
+#> 3  16        -1       -1 1.865175e-14       60        60 warning
+#> 4  18        -1       -1 1.865175e-14       60        60 warning
+#> 5  14        -1       -1 1.809664e-14       60        60 warning
+#> 6  17        -1       -1 1.776357e-14       60        60 warning
+#>                                                                                                        detail
+#> 1 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.
+#> 2 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.
+#> 3 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.
+#> 4 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.
+#> 5 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.
+#> 6 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.
+audit$comparison[, c("model", "estimate", "target", "reason", "difference")]
+#>         model estimate    target                               reason
+#> 1   Reference       -1 reference Original target for this comparison.
+#> 2 store_month        2 different         Treated cell weights differ.
+#>   difference
+#> 1          0
+#> 2         NA
+stopifnot(audit$comparison$target[2] == "different")
+if (requireNamespace("jsonlite", quietly = TRUE)) {
+  files <- trop_bundle(audit, tempfile())
+  basename(files)
+}
+#> [1] "report.json" "report.md"   "report.qmd"  "reproduce.R" "session.txt"
+```
+
+The comparison with the original fit gives two estimates on the same
+observations, with different weights. The table withholds a difference
+between targets. The earlier steps quantify the effect of changing the
+weights deliberately. For an external model, supply the fitted object in
+the `models` list. Use `term` for a fixest coefficient.
+
+| Package | Result to supply | What the comparison reads |
+|:---|:---|:---|
+| cfcompare | TROP fit | Treated cells, observed outcomes and the overall estimate |
+| did | Result of `did::aggte()` | The chosen aggregate and its standard error |
+| fixest | Fitted model | A named coefficient and its stored standard error |
+| fect | Fitted model | Overall ATT and stored uncertainty when available |
+| synthdid | Result of `synthdid_estimate()` | Block estimate without starting a new bootstrap |
+
+For a quick table, `cfcompare::bind_att(study, other_fit)` accepts a
+selected target directly. For a target check, use
+`trop_compare(study, other = other_fit)`. Keep an unknown target
+visible. Even identical counts can hide different stores or months. A
+match also leaves open how each estimator used the comparison stores.
+
+`cfcompare::counterfactual_matrix(study)` places the estimated untreated
+outcomes on the original store-by-month grid. Only treated observations
+in the selected estimate have a prediction. Other cells contain `NA`.
+
+The [integration
+script](https://github.com/farach/fasttrop/blob/main/tools/check-integrations.R)
+fits all five packages to one simulated panel. To rerun an exported
+study, supply the original panel, any custom draws and the same list of
+models.
 
 For a manuscript, `broom::tidy(fit)` and
 `modelsummary::modelsummary(list(fit))` use the same fit. To automate a

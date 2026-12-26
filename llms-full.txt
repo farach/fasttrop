@@ -1,4 +1,4 @@
-# Using fasttrop 0.6 in R
+# Using fasttrop 0.7 in R
 
 The package runs locally with no service account or API key. The estimator
 uses unit and time weights and a low-rank outcome model. It estimates the
@@ -27,6 +27,13 @@ counts <- trop_cells(fit, window = c(0, 3), balance = TRUE)
 event <- trop_effects(fit, window = c(0, 3), balance = TRUE)
 pct <- trop_relative(fit, weights = "unit", by = "overall")
 report <- trop_report(fit, diag, scenarios)
+study <- trop_explain(fit, "unit", window = c(0, 2), balance = TRUE)
+audit <- trop_audit(study, horizon = 2, gaps = 0:1, models = list(original = fit))
+stopifnot(audit$review != "stop", audit$study$n_cells == 24)
+print(audit$diagnostics[audit$diagnostics$severity != "info", ])
+print(audit$steps)
+print(audit$backtest)
+print(audit$comparison)
 print(diag)
 print(counts)
 print(event)
@@ -36,6 +43,9 @@ if (requireNamespace("jsonlite", quietly = TRUE)) {
   trop_export(report, path)
   exported <- jsonlite::read_json(path, simplifyVector = TRUE)
   stopifnot(exported$schema_version == 1, exported$inference$usable == 20)
+  paths <- trop_bundle(audit, tempfile())
+  review <- jsonlite::read_json(paths[1], simplifyVector = TRUE)
+  stopifnot(review$schema_version == 2, review$target$weights == "unit")
 }
 ```
 
@@ -88,6 +98,39 @@ values are null. Infinite penalties are "Inf". Tables are arrays of records.
   the fit. limitations gives interpretation notes. reproduce is plain R
   source for the original fit. It assumes access to the same input panel,
   software and any custom draws. Never evaluate untrusted strings.
+
+## JSON schema 2
+
+Use `trop_explain(fit, weights, window, balance)` for a selected local
+target. Decide who counts before looking at the results. `trop_report(study)`
+and `trop_audit(study)` use that target throughout. `trop_audit(fit)` keeps
+the original equal-cell target. All three return schema 2.
+
+- Read estimate, study and inference together. The headline, its standard
+  error and usable draw count refer to the selected sample. When present,
+  target gives weights, window and balance. Steps show the change due to
+  restricting the sample first and changing the weights second. Counts
+  explain exclusions. Keep selected_draws separate from usable_draws for
+  the original fit. Inspect cv_selected as well as cv_fit.
+- An audit includes review. Stop on `stop`. Inspect and disclose findings
+  on `review`. Even `no_flags` requires an argument for identification.
+  Absence of a table means the optional check did not run.
+- Supply horizon and gaps to withhold pre-treatment blocks. Compare the
+  signed placebo and cell RMSE to meaningful changes in the outcome.
+  Check planned, observed, scored, status and detail. Never use the
+  placebo as a bias correction. Backtesting uses all adoption cohorts.
+- `donors = TRUE` reruns the model for each never-treated donor. To limit
+  work, supply a vector of donor labels instead. Inspect support, changes
+  and sign reversals. The audit identifies donors by panel row.
+- Supply models as a named list. Use `did::aggte()` to choose an aggregate,
+  and term for a fixest coefficient. Only matched targets get a difference.
+  A match checks observed treated outcomes, unit and time labels, outcome
+  name and target weights. Review controls and causal assumptions yourself.
+  Preserve unknown and different statuses in summaries.
+- `trop_bundle(audit, new_directory)` writes reports, a recipe and session
+  information. The recipe needs the original inputs and any external models.
+  Fits and explanations contain private observations. Inspect labels,
+  messages and session metadata before sharing files.
 
 ## Failure cases
 

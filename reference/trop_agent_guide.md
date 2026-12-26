@@ -24,7 +24,7 @@ guide. No files are installed into an agent configuration.
 ``` r
 guide <- trop_agent_guide()
 cat(substr(guide, 1, 70))
-#> # Using fasttrop 0.6 in R
+#> # Using fasttrop 0.7 in R
 #> 
 #> The package runs locally with no service ac
 ```

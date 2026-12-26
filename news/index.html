@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,18 @@
       <small>Source: <a href="https://github.com/farach/fasttrop/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.0" id="fasttrop-070">fasttrop 0.7.0<a class="anchor" aria-label="anchor" href="#fasttrop-070"></a></h2>
+<ul><li>
+<code><a href="../reference/trop_explain.html">trop_explain()</a></code> separates changes in the sample from changes in weighting. Plots, reports and exports use the selected estimate and its own interval.</li>
+<li>
+<code><a href="../reference/trop_backtest.html">trop_backtest()</a></code> holds out untreated periods for each adoption cohort. It repeats tuning within the fold when the original fit used cross-validation. <code><a href="../reference/trop_influence.html">trop_influence()</a></code> omits never-treated donors one at a time and checks support.</li>
+<li>
+<code><a href="../reference/trop_compare.html">trop_compare()</a></code> accepts results from cfcompare, did, fixest, fect and synthdid. It computes differences only for verified targets. <code><a href="https://takuma1102.github.io/cfcompare/reference/bind_att.html" class="external-link">cfcompare::bind_att()</a></code> accepts fasttrop fits and selected targets. <code><a href="https://takuma1102.github.io/cfcompare/reference/counterfactual_matrix.html" class="external-link">cfcompare::counterfactual_matrix()</a></code> returns predictions for estimated treated cells. S3 methods use the fasttrop class to avoid conflicts. Refit objects saved before 0.6.0 for the new methods.</li>
+<li>
+<code><a href="../reference/trop_audit.html">trop_audit()</a></code> collects diagnostics and optional refits. <code><a href="../reference/trop_bundle.html">trop_bundle()</a></code> writes offline reports, an R recipe and session information. Selected reports and audits use schema 2. Ordinary fit reports retain schema 1. The bundled agent guide documents both.</li>
+<li>Fits with covariates retain the untransformed covariate array so refits can preprocess the subset independently. This increases object size. Diagnostics flag tuning failures at the selected penalties separately.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="fasttrop-060">fasttrop 0.6.0<a class="anchor" aria-label="anchor" href="#fasttrop-060"></a></h2>
 <ul><li>For residualized covariates, each bootstrap draw now removes unit and period effects from the covariates in that draw. Previously the draw used centering from the original panel. This can change outcome distances and bootstrap intervals. Start a fresh checkpoint.</li>

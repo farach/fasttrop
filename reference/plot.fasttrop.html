@@ -17,7 +17,7 @@ even when the outcome is missing. Check exclusions with trop_cells()."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -110,7 +110,9 @@ and observed versus untreated outcomes for a global fit.</p></dd>
 <dd><p>For event studies, arguments to <code><a href="trop_effects.html">trop_effects()</a></code>, for example
 <code>window</code>, <code>balance</code> or <code>n_boot = 0</code> for a quick plot. Otherwise arguments
 to <code><a href="trop_cells.html">trop_cells()</a></code> for coverage or <code><a href="trop_sensitivity.html">trop_sensitivity()</a></code> for sensitivity.
-Use <code>plot(table)</code> to reuse an existing table without refitting.</p></dd>
+Use <code>plot(table)</code> to reuse an existing table without refitting.
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">ggplot2::autoplot()</a></code> uses the same defaults as <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> for fasttrop
+fits and <code><a href="trop_explain.html">trop_explain()</a></code> results, including when cfcompare is loaded.</p></dd>
 
 </dl></div>
     <div class="section level2">
