@@ -1,3 +1,24 @@
+# fasttrop 0.7.0
+
+* `trop_explain()` separates changes in the sample from changes in weighting.
+  Plots, reports and exports use the selected estimate and its own interval.
+* `trop_backtest()` holds out untreated periods for each adoption cohort.
+  It repeats tuning within the fold when the original fit used cross-validation.
+  `trop_influence()` omits never-treated donors one at a time and checks support.
+* `trop_compare()` accepts results from cfcompare, did, fixest, fect and
+  synthdid. It computes differences only for verified targets.
+  `cfcompare::bind_att()` accepts fasttrop fits and selected targets.
+  `cfcompare::counterfactual_matrix()` returns predictions for estimated
+  treated cells. S3 methods use the fasttrop class to avoid conflicts.
+  Refit objects saved before 0.6.0 for the new methods.
+* `trop_audit()` collects diagnostics and optional refits. `trop_bundle()`
+  writes offline reports, an R recipe and session information. Selected
+  reports and audits use schema 2. Ordinary fit reports retain schema 1.
+  The bundled agent guide documents both.
+* Fits with covariates retain the untransformed covariate array so refits
+  can preprocess the subset independently. This increases object size.
+  Diagnostics flag tuning failures at the selected penalties separately.
+
 # fasttrop 0.6.0
 
 * For residualized covariates, each bootstrap draw now removes unit and

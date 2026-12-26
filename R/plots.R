@@ -14,6 +14,8 @@
 #'   `window`, `balance` or `n_boot = 0` for a quick plot. Otherwise arguments
 #'   to [trop_cells()] for coverage or [trop_sensitivity()] for sensitivity.
 #'   Use `plot(table)` to reuse an existing table without refitting.
+#'   `ggplot2::autoplot()` uses the same defaults as `plot()` for fasttrop
+#'   fits and [trop_explain()] results, including when cfcompare is loaded.
 #' @return A ggplot object. Requires the suggested package ggplot2.
 #' @examples
 #' if (requireNamespace("ggplot2", quietly = TRUE)) {
@@ -141,3 +143,9 @@ plot.trop_sensitivity <- function(x, ...) {
                   caption = sprintf("Dashed line shows the original estimate. Failed scenarios: %d.",
                                     sum(d$status == "error"))) + study_theme()
 }
+
+#' @exportS3Method ggplot2::autoplot
+autoplot.fasttrop <- function(object, ...) plot.fasttrop(object, ...)
+
+#' @exportS3Method ggplot2::autoplot
+autoplot.trop_explanation <- function(object, ...) plot.trop_explanation(object, ...)

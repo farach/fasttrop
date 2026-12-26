@@ -132,6 +132,12 @@ reference:
   contents:
   - trop_check
   - trop_sensitivity
+  - trop_explain
+  - trop_backtest
+  - trop_influence
+  - trop_compare
+  - trop_audit
+  - trop_bundle
   - trop_report
   - trop_agent_guide
 - title: Plan a study

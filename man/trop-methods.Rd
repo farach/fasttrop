@@ -2,31 +2,28 @@
 % Please edit documentation in R/methods.R
 \name{trop-methods}
 \alias{trop-methods}
-\alias{print.trop}
 \alias{print.fasttrop}
-\alias{summary.trop}
-\alias{print.summary.trop}
-\alias{coef.trop}
-\alias{confint.trop}
-\alias{vcov.trop}
-\alias{as.data.frame.trop}
+\alias{summary.fasttrop}
+\alias{print.summary.fasttrop}
+\alias{coef.fasttrop}
+\alias{confint.fasttrop}
+\alias{vcov.fasttrop}
+\alias{as.data.frame.fasttrop}
 \title{Methods for \code{trop} objects}
 \usage{
-\method{print}{trop}(x, digits = 4L, ...)
-
 \method{print}{fasttrop}(x, digits = 4L, ...)
 
-\method{summary}{trop}(object, ...)
+\method{summary}{fasttrop}(object, ...)
 
-\method{print}{summary.trop}(x, digits = 4L, ...)
+\method{print}{summary.fasttrop}(x, digits = 4L, ...)
 
-\method{coef}{trop}(object, ...)
+\method{coef}{fasttrop}(object, ...)
 
-\method{confint}{trop}(object, parm, level = object$conf.level, ...)
+\method{confint}{fasttrop}(object, parm, level = object$conf.level, ...)
 
-\method{vcov}{trop}(object, ...)
+\method{vcov}{fasttrop}(object, ...)
 
-\method{as.data.frame}{trop}(x, row.names = NULL, optional = FALSE, ...)
+\method{as.data.frame}{fasttrop}(x, row.names = NULL, optional = FALSE, ...)
 }
 \arguments{
 \item{x, object}{A \code{trop} object.}

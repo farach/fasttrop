@@ -54,6 +54,13 @@ Use `trop_counterfactual()` to inspect what the model predicts for treated
 cells without treatment. When the outcome has a meaningful zero, you can
 also report the effect as a percentage with `trop_relative()`.
 
+When a policy rolls out in stages, an early adopter may contribute eight
+months of observations and a late adopter only two. In the
+[store example](https://farach.github.io/fasttrop/articles/study-workflow.html),
+the policy adds two orders per treated store-month. Giving every store
+the same weight changes that to a loss of one order per month. fasttrop
+0.7.0 shows which observations and weights account for the change.
+
 ## Install the package
 
 fasttrop is not on CRAN at this time. To install the package from GitHub, do
@@ -139,6 +146,35 @@ grouped draws. Use `plot(event_table)` to reuse a table from `trop_effects()`.
 The other plot types are `"counterfactual"`, `"adoption"`, `"coverage"` and
 `"sensitivity"`. The methods return ggplot2 objects. The tidy and glance
 methods work with broom and modelsummary.
+
+### Keep the same question through the report
+
+Suppose each unit should count equally and each needs three periods of
+follow-up. Choose this target before examining effects. The selected
+interval reuses the original bootstrap samples with the new weights.
+
+```r
+study <- trop_explain(fit, weights = "unit", window = c(0, 2), balance = TRUE)
+study$steps
+audit <- trop_audit(study, horizon = 2, seed = 1, models = list(original = fit))
+audit$review
+audit$backtest
+audit$comparison
+if (requireNamespace("jsonlite", quietly = TRUE)) {
+  files <- trop_bundle(audit, tempfile())
+}
+```
+
+`trop_backtest()` hides the last untreated periods for the eventual
+adopters. A large placebo deserves investigation. A small one cannot
+establish a causal effect. Set `donors = TRUE` in the audit to run
+`trop_influence()` once per never-treated unit. This can be costly.
+
+`trop_compare()` accepts cfcompare TROP fits, did aggregates, fixest
+coefficients, fect overall estimates and synthdid estimates. It withholds
+differences when the treated observations or weights differ or cannot
+be verified. You can also pass fits and selected targets directly to
+`cfcompare::bind_att()`. Call `fasttrop::trop()` when both packages are attached.
 
 ### Using an agent
 

@@ -5,7 +5,7 @@ description: Plan, estimate, diagnose and report a Triply Robust Panel study in 
 
 # Study a rollout with fasttrop
 
-Use fasttrop 0.6.0 or later. Read the installed guide with
+Use fasttrop 0.7.0 or later. Read the installed guide with
 `cat(fasttrop::trop_agent_guide())` for examples and export fields.
 Use `fasttrop::trop()` explicitly if cfcompare is also attached.
 
@@ -35,7 +35,16 @@ Use `fasttrop::trop()` explicitly if cfcompare is also attached.
    from changes in the model. Never choose the sign or specification after
    looking at significance. Use `trop_relative()` only with a meaningful zero
    and a stable untreated mean. It returns fractions. Multiply by 100 once.
-7. Report the estimate, units, uncertainty, contributing sample, assumptions,
+7. For a local fit, carry the chosen target through `trop_explain()` and
+   pass the result to `trop_audit()`. Supply a horizon to check pre-treatment
+   prediction. Request donor omissions only when the cost is appropriate.
+   Pass a named models list to compare other R estimates. Keep different
+   and unknown targets separate. Never subtract an unverified estimate.
+8. Check schema_version before reading JSON. Schema 2 audits use review
+   values stop, review and no_flags. Inspect optional tables for errors,
+   changing support and convergence. Never treat no_flags as causal evidence.
+   Write `trop_bundle()` to a new directory for offline reproduction.
+9. Report the estimate, units, uncertainty, contributing sample, assumptions,
    and unresolved findings. Label pointwise intervals and simultaneous bands.
    Do not claim an effect is identified because diagnostics are quiet.
    For machine output use `trop_export()`. Keep sensitive inputs local and

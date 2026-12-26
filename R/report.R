@@ -1,6 +1,7 @@
 #' Prepare a study report and export it for people or software
 #'
-#' The report covers the overall equal-cell effect. It records sample
+#' A fit reports the overall equal-cell effect. A [trop_explain()] result
+#' reports the chosen population, weights and interval. It records sample
 #' restrictions, support, tuning, inference, warnings and code to rerun
 #' the fit. Supply the original data as `panel` (or the original matrices
 #' and any optional inputs named in the code). Custom bootstrap rows must
@@ -9,18 +10,19 @@
 #' Review column names, scenario labels and diagnostics before sharing.
 #' The export omits the raw panel, individual effects and bootstrap rows.
 #'
-#' @param fit A fit from fasttrop 0.6.0 or later.
+#' @param fit A fit from fasttrop 0.6.0 or later or a [trop_explain()] result.
 #' @param diagnostics A table from [trop_diagnose()] for this fit.
 #' @param sensitivity Optional table from [trop_sensitivity()] for this fit.
 #' @param file Optional output path ending in `.json`, `.md` or `.qmd`.
 #'   JSON requires jsonlite. Quarto can render the self-contained text of
 #'   a QMD report without executing the reproduction code.
-#' @param x A report or fit to export.
+#' @param x A report, audit, explanation or fit to export.
 #' @param ... Unused.
 #' @return `trop_report()` returns a printable list. `trop_export()`
 #'   writes the file and returns its path invisibly. JSON schema 1 uses
 #'   arrays of records for tables, null for missing values and strings
-#'   for infinite penalties. The estimate is in outcome units.
+#'   for infinite penalties. Schema 2 adds selected targets or an audit.
+#'   The estimate is in outcome units. See [trop_bundle()] for multiple files.
 #' @examples
 #' panel <- trop_simulate(16, 10, 6, 3, seed = 11)
 #' fit <- trop(panel, "y", "d", "unit", "time", lambda = c(.2, .5, 1), se = "none")
@@ -29,6 +31,8 @@
 #' trop_export(report, tempfile(fileext = ".md"))
 #' @export
 trop_report <- function(fit, diagnostics = trop_diagnose(fit), sensitivity = NULL, file = NULL) {
+  selected <- if (inherits(fit, "trop_explanation")) fit
+  fit <- study_fit(fit)
   check_study(fit)
   if (is.null(fit$settings)) stop("Refit with fasttrop 0.6.0 or later.", call. = FALSE)
   if (!is.data.frame(diagnostics) ||
@@ -65,7 +69,8 @@ trop_report <- function(fit, diagnostics = trop_diagnose(fit), sensitivity = NUL
                   covariate_method = fit$covariates$method),
     tuning = if (is.null(cv)) list(criterion = "fixed") else
       cv[intersect(names(cv), c("criterion", "n_cells", "score", "n_sets", "set_size",
-                                "n_valid_chosen", "n_evals", "boundary", "fixed_point"))],
+                                "n_valid_chosen", "n_evals", "boundary", "fixed_point",
+                                "n_nonconverged_chosen", "n_failed_chosen"))],
     inference = list(method = if (is.null(b)) "none" else "bootstrap",
                      resample = b$resample, stratified = b$strata, draws = length(b$draws),
                      usable = sum(is.finite(b$draws)), interval = fit$ci_type, level = fit$conf.level),
@@ -73,6 +78,7 @@ trop_report <- function(fit, diagnostics = trop_diagnose(fit), sensitivity = NUL
     sensitivity_window = attr(sensitivity, "window"), limitations = note,
     reproduce = study_code(fit, control)
   )
+  if (!is.null(selected)) report <- selected_report(report, selected)
   class(report) <- "trop_report"
   if (!is.null(file)) trop_export(report, file)
   report
@@ -163,6 +169,27 @@ table_block <- function(d) {
   c(header, line(rep("---", ncol(d))), records, "")
 }
 
+# Keep refit tables narrow and retain the link from each row to its warnings.
+refit_table <- function(d) {
+  notes <- unique(d$detail[nzchar(d$detail)])
+  id <- match(d$detail, notes)
+  d$status <- ifelse(is.na(id), d$status, paste(d$status, id))
+  d$detail <- NULL
+  c(table_block(d), if (length(notes)) c(paste0("- Note ", seq_along(notes), ". ",
+                                                report_cell(notes)), ""))
+}
+
+backtest_table <- function(d) {
+  d$holdout <- paste(d$first, d$last, sep = " to ")
+  d$coverage <- paste(d$scored, d$planned, sep = "/")
+  refit_table(d[c("start", "holdout", "coverage", "placebo", "rmse", "tuning", "status", "detail")])
+}
+
+influence_table <- function(d) {
+  d$support <- paste(d$supported, d$selected, sep = "/")
+  refit_table(d[c("row", "estimate", "change", "support", "status", "detail")])
+}
+
 report_text <- function(r) {
   s <- r$study
   e <- r$estimate
@@ -177,15 +204,33 @@ report_text <- function(r) {
     sens$detail <- NULL
   }
   c("# Treatment effects", "",
+    if (!is.null(r$review)) c(switch(r$review,
+      stop = "**Stop and resolve the errors below before reporting the estimate.**",
+      review = "**Review the flagged checks before interpreting the estimate.**",
+      no_flags = "No checks raised a flag. Review the assumptions before interpreting the estimate."), ""),
+    if (!is.null(r$steps)) sprintf("The selected target gives equal weight to each %s across %d units.",
+                                  if (r$sample$weighting == "unit") "unit" else "treated cell",
+                                  s$n_treated_units),
     sprintf("The %s estimate for this %s design is %.6g outcome units across %d treated cells.",
             s$method, s$design, e$estimate, s$n_cells),
     if (is.finite(e$conf.low)) sprintf("The %g%% %s interval is [%.6g, %.6g].",
                                          100 * i$level, i$interval, e$conf.low, e$conf.high),
-    sprintf("The panel has %d units and %d periods. The target excludes %d observed treated cells.",
+    sprintf("The panel has %d units and %d periods. The original target excludes %d observed treated cells.",
             s$n_units, s$n_periods, r$sample$excluded),
     if (i$draws) sprintf("The fit used %d of %d bootstrap draws.", i$usable, i$draws),
+    if (!is.null(r$steps)) c("", "## Selected target", "", table_block(r$steps)),
     "", "## Interpretation", "", paste("-", r$limitations),
     "", "## Diagnostics", "", table_block(diag),
+    if (!is.null(r$backtest)) c("## Pre-treatment backtest", "",
+      "Start and holdout refer to panel columns. Coverage counts scored cells out of those planned.",
+      "", backtest_table(r$backtest)),
+    if (!is.null(r$influence)) c("## Donor influence", "",
+      "Row identifies the omitted donor in the original panel. Support counts retained target cells.",
+      "", influence_table(r$influence)),
+    if (!is.null(r$comparison)) c("## Model comparison", "",
+      table_block(r$comparison[c("model", "engine", "effect", "estimate", "std.error",
+                                "target", "difference")]),
+      paste0("- ", report_cell(r$comparison$model), ". ", report_cell(r$comparison$reason)), ""),
     if (!is.null(r$coverage)) c("## Event coverage", "", table_block(r$coverage)),
     if (!is.null(r$sensitivity)) c("## Sensitivity", "",
       if (!is.null(r$sensitivity_window)) sprintf("Event window from %g through %g.",
@@ -201,7 +246,7 @@ report_text <- function(r) {
 #' @rdname trop_report
 #' @export
 trop_export <- function(x, file) {
-  if (inherits(x, "fasttrop")) x <- trop_report(x)
+  if (inherits(x, c("fasttrop", "trop_explanation"))) x <- trop_report(x)
   if (!inherits(x, "trop_report")) stop("Supply a fit or report.", call. = FALSE)
   if (!is.character(file) || length(file) != 1L || is.na(file) || !nzchar(file)) {
     stop("Supply a single file path.", call. = FALSE)
@@ -210,6 +255,11 @@ trop_export <- function(x, file) {
   if (ext == "json") {
     if (!requireNamespace("jsonlite", quietly = TRUE)) stop("Install jsonlite for JSON output.", call. = FALSE)
     obj <- unclass(x)
+    if (!is.null(obj$backtest)) {
+      obj$backtest$lambda_nn <- I(lapply(obj$backtest$lambda_nn, function(z) {
+        if (is.infinite(z)) "Inf" else z
+      }))
+    }
     if (!is.null(obj$sensitivity)) obj$sensitivity <- as.data.frame(obj$sensitivity)
     obj$parameters <- lapply(obj$parameters, function(v) if (is.infinite(v)) "Inf" else v)
     if (!is.null(obj$settings$grid)) {

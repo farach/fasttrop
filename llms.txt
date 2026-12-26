@@ -4,7 +4,10 @@
 
 ## Start here
 
-- [Agent guide](https://farach.github.io/fasttrop/llms-full.txt) with executable R code, decisions and JSON schema 1.
+- [Agent guide](https://farach.github.io/fasttrop/llms-full.txt) with executable R code and JSON schemas 1 and 2.
+- [Review a study](https://farach.github.io/fasttrop/reference/trop_audit.html)
+- [Compare R estimators](https://farach.github.io/fasttrop/reference/trop_compare.html)
+- [Export a reproducible study](https://farach.github.io/fasttrop/reference/trop_bundle.html)
 - [Reusable fasttrop skill](https://github.com/farach/fasttrop/blob/main/inst/agents/fasttrop/SKILL.md)
 - [Study walkthrough](https://farach.github.io/fasttrop/articles/study-workflow.html)
 - [R reference](https://farach.github.io/fasttrop/reference/index.html)

@@ -21,9 +21,10 @@ test_that("diagnostics show composition, sign reversal and solver problems", {
   expect_equal(a$value[a$code == "composition"], 6)
   expect_equal(a$severity[a$code == "unit_weighted"], "warning")
   expect_equal(a$value[a$code == "unit_weighted"], -1, tolerance = 1e-6)
-  f$cv <- list(boundary = "edge", n_nonconverged = 1, n_failed = 0)
+  f$cv <- list(boundary = "edge", n_nonconverged = 1, n_failed = 0,
+               n_nonconverged_chosen = 1, n_failed_chosen = 0)
   f$n_failed <- 1L
-  expect_true(all(c("failed", "cv_boundary", "cv_fit") %in% trop_diagnose(f)$code))
+  expect_true(all(c("failed", "cv_boundary", "cv_fit", "cv_selected") %in% trop_diagnose(f)$code))
   expect_error(trop_diagnose(list()), "fasttrop")
 })
 

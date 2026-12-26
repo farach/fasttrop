@@ -146,6 +146,9 @@ trop_diagnose <- function(fit) {
                "Review the tuning sample and grid."),
         issues("cv_fit", cv$n_nonconverged + cv$n_failed, "Tuning fits failed or did not converge.",
                "Inspect the search trace and solver limits."),
+        issues("cv_selected", cv$n_nonconverged_chosen + cv$n_failed_chosen,
+               "Tuning fits failed or did not converge at the selected penalties.",
+               "Inspect the chosen score and repeat tuning with stricter solver controls."),
         if (is.null(b)) finding("no_bootstrap", "info", 0, "Point estimate only.",
                                 "Do not report uncertainty from this fit.") else
           finding("usable_draws", if (sum(is.finite(b$draws)) < 2) "error" else if (b$n_failed) "warning" else "info",

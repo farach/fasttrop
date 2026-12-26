@@ -18,7 +18,7 @@ trop_report(
 trop_export(x, file)
 }
 \arguments{
-\item{fit}{A fit from fasttrop 0.6.0 or later.}
+\item{fit}{A fit from fasttrop 0.6.0 or later or a \code{\link[=trop_explain]{trop_explain()}} result.}
 
 \item{diagnostics}{A table from \code{\link[=trop_diagnose]{trop_diagnose()}} for this fit.}
 
@@ -28,7 +28,7 @@ trop_export(x, file)
 JSON requires jsonlite. Quarto can render the self-contained text of
 a QMD report without executing the reproduction code.}
 
-\item{x}{A report or fit to export.}
+\item{x}{A report, audit, explanation or fit to export.}
 
 \item{...}{Unused.}
 }
@@ -36,10 +36,12 @@ a QMD report without executing the reproduction code.}
 \code{trop_report()} returns a printable list. \code{trop_export()}
 writes the file and returns its path invisibly. JSON schema 1 uses
 arrays of records for tables, null for missing values and strings
-for infinite penalties. The estimate is in outcome units.
+for infinite penalties. Schema 2 adds selected targets or an audit.
+The estimate is in outcome units. See \code{\link[=trop_bundle]{trop_bundle()}} for multiple files.
 }
 \description{
-The report covers the overall equal-cell effect. It records sample
+A fit reports the overall equal-cell effect. A \code{\link[=trop_explain]{trop_explain()}} result
+reports the chosen population, weights and interval. It records sample
 restrictions, support, tuning, inference, warnings and code to rerun
 the fit. Supply the original data as \code{panel} (or the original matrices
 and any optional inputs named in the code). Custom bootstrap rows must

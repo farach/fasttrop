@@ -14,6 +14,8 @@ for (i in starts) {
   ran <- ran + 1L
 }
 stopifnot(ran >= 5L, is.finite(fit$estimate), length(fit$boot$draws) == 200L,
+          identical(audit$schema_version, 2L), audit$study$n_cells == 24L,
+          is.finite(audit$backtest$placebo), audit$comparison$target[2L] == "different",
           inherits(report, "trop_report"), identical(report$schema_version, 1L),
           isTRUE(all.equal(scenarios$estimate[1L], fit$estimate)),
           !any(scenarios$status == "error"), !any(diagnostics$severity == "error"),

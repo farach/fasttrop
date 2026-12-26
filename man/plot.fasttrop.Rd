@@ -25,7 +25,9 @@ and observed versus untreated outcomes for a global fit.}
 \item{...}{For event studies, arguments to \code{\link[=trop_effects]{trop_effects()}}, for example
 \code{window}, \code{balance} or \code{n_boot = 0} for a quick plot. Otherwise arguments
 to \code{\link[=trop_cells]{trop_cells()}} for coverage or \code{\link[=trop_sensitivity]{trop_sensitivity()}} for sensitivity.
-Use \code{plot(table)} to reuse an existing table without refitting.}
+Use \code{plot(table)} to reuse an existing table without refitting.
+\code{ggplot2::autoplot()} uses the same defaults as \code{plot()} for fasttrop
+fits and \code{\link[=trop_explain]{trop_explain()}} results, including when cfcompare is loaded.}
 }
 \value{
 A ggplot object. Requires the suggested package ggplot2.

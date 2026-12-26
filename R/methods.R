@@ -19,7 +19,7 @@ NULL
 
 #' @rdname trop-methods
 #' @export
-print.trop <- function(x, digits = 4L, ...) {
+print.fasttrop <- function(x, digits = 4L, ...) {
   cat("Triply Robust Panel (TROP) estimate\n")
   cat(sprintf("  Method: %s | Design: %s | Units: %d | Periods: %d | Treated cells: %d\n",
               x$method, x$design, x$n_units, x$n_periods, x$n_treated_cells))
@@ -42,22 +42,16 @@ print.trop <- function(x, digits = 4L, ...) {
   invisible(x)
 }
 
-# Other packages also register print.trop. Give new fits their own method
-# while keeping the original one for existing serialized fits.
 #' @rdname trop-methods
 #' @export
-print.fasttrop <- print.trop
-
-#' @rdname trop-methods
-#' @export
-summary.trop <- function(object, ...) {
-  structure(object, class = c("summary.trop", "trop"))
+summary.fasttrop <- function(object, ...) {
+  structure(object, class = c("summary.fasttrop", "fasttrop", "trop"))
 }
 
 #' @rdname trop-methods
 #' @export
-print.summary.trop <- function(x, digits = 4L, ...) {
-  print.trop(x, digits = digits)
+print.summary.fasttrop <- function(x, digits = 4L, ...) {
+  print.fasttrop(x, digits = digits)
   if (!is.null(x$cv)) {
     cat(sprintf("  Tuning: %s, score %s, %d grid evaluations\n", x$cv$criterion,
                 format(signif(x$cv$score, digits)), x$cv$n_evals))
@@ -118,11 +112,11 @@ print.summary.trop <- function(x, digits = 4L, ...) {
 
 #' @rdname trop-methods
 #' @export
-coef.trop <- function(object, ...) c(ATT = object$estimate)
+coef.fasttrop <- function(object, ...) c(ATT = object$estimate)
 
 #' @rdname trop-methods
 #' @export
-confint.trop <- function(object, parm, level = object$conf.level, ...) {
+confint.fasttrop <- function(object, parm, level = object$conf.level, ...) {
   if (!isTRUE(all.equal(level, object$conf.level))) {
     stop("Only the interval at the `conf_level` of the fit is available. To change the level, calculate the fit again.",
          call. = FALSE)
@@ -134,12 +128,12 @@ confint.trop <- function(object, parm, level = object$conf.level, ...) {
 
 #' @rdname trop-methods
 #' @export
-vcov.trop <- function(object, ...) matrix(object$std.error^2, 1L, 1L, dimnames = list("ATT", "ATT"))
+vcov.fasttrop <- function(object, ...) matrix(object$std.error^2, 1L, 1L, dimnames = list("ATT", "ATT"))
 
 #' @rdname trop-methods
 #' @param row.names,optional Not used.
 #' @export
-as.data.frame.trop <- function(x, row.names = NULL, optional = FALSE, ...) {
+as.data.frame.fasttrop <- function(x, row.names = NULL, optional = FALSE, ...) {
   trop_cell_frame(x, FALSE)
 }
 

@@ -131,8 +131,94 @@ if (requireNamespace("jsonlite", quietly = TRUE)) {
 
 Choose an output path to keep the report and render the QMD with Quarto.
 Its R recipe assumes the original data are available as `panel`.
-The main estimate always describes the original equal-cell fit. A
+Passing the fit directly gives the original equal-cell estimate. A
 window supplied to the sensitivity analysis applies to its rows alone.
+
+## Report the average store
+
+Suppose the decision concerns the average store. Set the weights once.
+The first two rows below use the same 60 store-months. The final row
+changes only the weights. fasttrop applies the new rule in each bootstrap
+draw so that the interval describes the same question as the point estimate.
+
+```{r chosen-target, fig.alt = "The estimate stays at two orders when the sample is unchanged, then drops to minus one with equal weight per store."}
+study <- trop_explain(fit, weights = "unit")
+study$steps
+plot(study)
+stopifnot(abs(trop_report(study)$estimate$estimate + 1) < 1e-5)
+```
+
+If the question concerns the first two months, use
+`trop_explain(fit, "unit", window = c(0, 1), balance = TRUE)`. All 12
+adopters remain. Requiring eight months leaves only the six early stores.
+This changes the population before we give the stores equal weight.
+
+## Look for an effect before adoption
+
+Hide the last two untreated months for each cohort. When testing the
+early stores, keep data through month eight. For the late stores, keep
+data through month fourteen and drop the six stores already treated.
+Both cohorts should have placebo effects near zero in these noiseless
+data. A real study may have missing outcomes and uneven prediction errors.
+
+```{r pre-adoption}
+folds <- trop_backtest(fit, horizon = 2)
+folds[, c("start", "first", "last", "n_donors", "scored", "placebo", "rmse", "status")]
+stopifnot(all(abs(folds$placebo) < 1e-5))
+```
+
+This example fixes penalties in advance. With cross-validation the model
+retunes on the data available to each fold. The first marked treatment
+defines the boundary, so mark anticipated exposure in advance. These
+errors can reveal a problem. They cannot establish the causal assumptions.
+
+## Check donors and compare estimates
+
+Each refit below drops one of the 12 never-treated stores. It keeps
+the original penalties and the weights on the same treated observations.
+The audit omits the store labels. Use `trop_influence(study)` locally to
+identify a donor by name. If a cell loses support the change is unavailable.
+
+```{r audit-stores}
+models <- list(store_month = fit)
+audit <- trop_audit(study, horizon = 2, donors = TRUE, models = models)
+audit$review
+head(audit$influence)
+audit$comparison[, c("model", "estimate", "target", "reason", "difference")]
+stopifnot(audit$comparison$target[2] == "different")
+if (requireNamespace("jsonlite", quietly = TRUE)) {
+  files <- trop_bundle(audit, tempfile())
+  basename(files)
+}
+```
+
+The comparison with the original fit gives two estimates on the same
+observations, with different weights. The table withholds a difference
+between targets. The earlier steps quantify the effect of changing the
+weights deliberately. For an external model, supply the fitted object in
+the `models` list. Use `term` for a fixest coefficient.
+
+| Package | Result to supply | What the comparison reads |
+|:--|:--|:--|
+| cfcompare | TROP fit | Treated cells, observed outcomes and the overall estimate |
+| did | Result of `did::aggte()` | The chosen aggregate and its standard error |
+| fixest | Fitted model | A named coefficient and its stored standard error |
+| fect | Fitted model | Overall ATT and stored uncertainty when available |
+| synthdid | Result of `synthdid_estimate()` | Block estimate without starting a new bootstrap |
+
+For a quick table, `cfcompare::bind_att(study, other_fit)` accepts a
+selected target directly. For a target check, use
+`trop_compare(study, other = other_fit)`. Keep an unknown target visible.
+Even identical counts can hide different stores or months. A match
+also leaves open how each estimator used the comparison stores.
+
+`cfcompare::counterfactual_matrix(study)` places the estimated untreated
+outcomes on the original store-by-month grid. Only treated observations in
+the selected estimate have a prediction. Other cells contain `NA`.
+
+The [integration script](https://github.com/farach/fasttrop/blob/main/tools/check-integrations.R)
+fits all five packages to one simulated panel. To rerun an exported study,
+supply the original panel, any custom draws and the same list of models.
 
 For a manuscript, `broom::tidy(fit)` and `modelsummary::modelsummary(list(fit))`
 use the same fit. To automate a study, read `cat(trop_agent_guide())` or
