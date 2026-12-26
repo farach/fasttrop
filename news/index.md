@@ -2,6 +2,10 @@
 
 ## fasttrop 0.6.0
 
+- For residualized covariates, each bootstrap draw now removes unit and
+  period effects from the covariates in that draw. Previously the draw
+  used centering from the original panel. This can change outcome
+  distances and bootstrap intervals. Start a fresh checkpoint.
 - [`trop_check()`](https://farach.github.io/fasttrop/reference/trop_check.md)
   screens a panel before estimation.
   [`trop_diagnose()`](https://farach.github.io/fasttrop/reference/trop_check.md)

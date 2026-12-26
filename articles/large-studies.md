@@ -283,7 +283,7 @@ res <- trop_effects(fit, by = list(att = "overall", event = "event_time",
                                    cohort = "cohort"),
                     boot_rows = rows, checkpoint = ck, progress = TRUE)
 #> Bootstrap: 100 draws with 4 thread(s). 0 draw(s) are done.
-#> Bootstrap draws: 16 of 100 done. Time: 0 s. Time left: about 2 s.
+#> Bootstrap draws: 16 of 100 done. Time: 0 s. Time left: about 1 s.
 #> Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 1 s.
 #> Bootstrap draws: 48 of 100 done. Time: 1 s. Time left: about 1 s.
 #> Bootstrap draws: 64 of 100 done. Time: 1 s. Time left: about 1 s.

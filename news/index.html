@@ -59,7 +59,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="fasttrop-060">fasttrop 0.6.0<a class="anchor" aria-label="anchor" href="#fasttrop-060"></a></h2>
-<ul><li>
+<ul><li>For residualized covariates, each bootstrap draw now removes unit and period effects from the covariates in that draw. Previously the draw used centering from the original panel. This can change outcome distances and bootstrap intervals. Start a fresh checkpoint.</li>
+<li>
 <code><a href="../reference/trop_check.html">trop_check()</a></code> screens a panel before estimation. <code><a href="../reference/trop_check.html">trop_diagnose()</a></code> flags changes in composition, weighting, numerical support, tuning and bootstrap reliability.</li>
 <li>
 <code><a href="../reference/trop_cells.html">trop_cells()</a></code> and <code><a href="../reference/trop_effects.html">trop_effects()</a></code> can restrict a window to units with estimates at every event time. Grouped and weighted relative effects use the same cells and weights in both means within each bootstrap draw. The original <code>trop_relative(fit)</code> result is unchanged.</li>

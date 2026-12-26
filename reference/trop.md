@@ -416,7 +416,8 @@ calculate \\\phi\\. The function has two procedures:
   with an outcome. Then it uses \\Y^\* = Y - \tilde{X}\phi\\ for the
   tuning, the weights, and the estimate. In \\\tilde{X}\\, the function
   removes the unit effects and the period effects of the untreated cells
-  from \\X\\. The bootstrap calculates \\\phi\\ again for each draw.
+  from \\X\\. Each bootstrap draw recalculates both the fixed effects of
+  the covariates and \\\phi\\ before computing outcome distances.
 
 Section 6.2 of the paper tunes the estimator after it removes the
 covariates from the outcomes. The procedure `"residualize"` is one
