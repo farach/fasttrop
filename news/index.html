@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,6 +58,12 @@
       <small>Source: <a href="https://github.com/farach/fasttrop/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.2" id="fasttrop-072">fasttrop 0.7.2<a class="anchor" aria-label="anchor" href="#fasttrop-072"></a></h2>
+<ul><li>The introductory vignette follows one simulated store policy from the design check to a percentage change. It explains why individual estimates can vary even when every store gains the same amount, and why 1,000 bootstrap draws cannot make up for having only five treated stores.</li>
+<li>The plotting example shows how a rollout changes the sample from nine stores to six to three. The help pages clarify which cells contribute and which groups have simultaneous confidence limits.</li>
+<li>Corrected rounding in three validation entries and clarified the scope of the simulation results, solver comparisons and historical benchmarks. Estimation and inference code are unchanged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.1" id="fasttrop-071">fasttrop 0.7.1<a class="anchor" aria-label="anchor" href="#fasttrop-071"></a></h2>
 <ul><li>Fixed a numerical problem in simultaneous bands and stepdown tests. Standardizing bootstrap fluctuations near machine precision could widen other groups’ bands and change adjusted p-values. Recompute grouped inference if a previous result had an effectively constant group. Estimates and sample standard deviations remain available. Unresolved rows have missing intervals and tests.</li>

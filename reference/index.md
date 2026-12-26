@@ -20,19 +20,14 @@ Show a fit and get its parts.
   [`confint(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
   [`vcov(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
   [`as.data.frame(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/trop-methods.md)
-  :
-
-  Methods for `trop` objects
-
+  : Extract estimates and uncertainty from a fasttrop fit
 - [`trop_counterfactual()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)
   [`trop_relative()`](https://farach.github.io/fasttrop/reference/trop_counterfactual.md)
   : Outcomes without treatment and relative effects
-
 - [`plot(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/plot.fasttrop.md)
   [`plot(`*`<trop_effects>`*`)`](https://farach.github.io/fasttrop/reference/plot.fasttrop.md)
   [`plot(`*`<trop_sensitivity>`*`)`](https://farach.github.io/fasttrop/reference/plot.fasttrop.md)
   : Plot a TROP fit, a group table or a sensitivity comparison
-
 - [`tidy(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/tidy.fasttrop.md)
   [`tidy(`*`<trop_effects>`*`)`](https://farach.github.io/fasttrop/reference/tidy.fasttrop.md)
   [`glance(`*`<fasttrop>`*`)`](https://farach.github.io/fasttrop/reference/tidy.fasttrop.md)

@@ -19,7 +19,7 @@ the treated unit. Time weights decrease with the distance in periods."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -238,11 +238,11 @@ dimensions of <code>W</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An object of class <code>trop</code>. It is a list with these elements and with
-other elements:</p><ul><li><p><code>estimate</code>: the ATT.</p></li>
+    <p>A list with classes <code>fasttrop</code> and <code>trop</code>. Its elements include:</p><ul><li><p><code>estimate</code>: the ATT.</p></li>
 <li><p><code>std.error</code>, <code>conf.low</code>, and <code>conf.high</code>: the bootstrap standard error
 and the confidence interval.</p></li>
-<li><p><code>tau</code>: a matrix with the effect for each treated cell.</p></li>
+<li><p><code>tau</code>: a unit-by-period matrix. Only cells with finite estimated
+effects contribute to the ATT.</p></li>
 <li><p><code>observed</code>: the original outcomes for cells with finite effects, in
 matrix column order. Use <code><a href="trop_counterfactual.html">trop_counterfactual()</a></code> to see the outcomes
 alongside the effects, or <code><a href="trop_counterfactual.html">trop_relative()</a></code> to express the ATT as a
@@ -304,10 +304,11 @@ imputation. This method fits unit effects and period effects to the
 untreated cells only. Then it subtracts the fitted value from the outcome of
 each treated cell.</p>
 <p>A conventional TWFE regression is different. It uses all cells, and it has
-one coefficient for the treatment. In a block design with no <code>NA</code> outcomes,
-the two results are the same. In a staggered design, the results can be
-different if the effects are different between treated cells. The regression
-can give negative weights to some treated cells.</p>
+one coefficient for the treatment. It agrees with TWFE imputation on
+a complete block panel without covariates when all treated cells count
+equally. In a staggered design, the regression can give negative
+weights to some treated cells. The two estimates can then differ when
+treatment effects vary.</p>
     </div>
     <div class="section level2">
     <h2 id="inference">Inference<a class="anchor" aria-label="anchor" href="#inference"></a></h2>
@@ -330,16 +331,19 @@ also calculate the effects of groups of cells.</p>
 <p>The default interval is the normal interval with this standard error, as in
 the bootstrap variance of the paper. With <code>ci = "percentile"</code>, the interval
 comes from quantiles of the draws, as in the Python package from the
-authors. A percentile interval is less accurate with a small number of
-draws. The paper also says that the bootstrap is correct only with many
-treated units. Thus, the function gives a warning message for a bootstrap
-with fewer than 5 treated units.</p>
+authors. With few draws, estimated tail quantiles can vary across seeds.
+More draws reduce resampling noise. They cannot increase the number of
+independent treated units. The paper's bootstrap argument requires a
+growing number of treated units. The warning below five treated units
+is a screening rule. Five units do not guarantee reliable inference.</p>
     </div>
     <div class="section level2">
     <h2 id="target-cells">Target cells<a class="anchor" aria-label="anchor" href="#target-cells"></a></h2>
 
 
-<p>By default, the estimate is the mean of the effects of all treated cells.
+<p>By default, each treated cell with a finite estimated effect counts
+equally. Cells with missing outcomes or without an estimate do not
+contribute. Check <code><a href="trop_cells.html">trop_cells()</a></code> and <code><a href="trop_check.html">trop_diagnose()</a></code> for exclusions.
 With <code>target</code>, the estimate uses only some of the treated cells. For
 example, use <code>target</code> for the first 3 periods after the start of the
 treatment. The function does not use the outcome of a treated cell outside
@@ -494,7 +498,8 @@ Triply Robust Panel Estimators. <em>Journal of Applied Econometrics</em>.
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="trop_simulate.html">trop_simulate</a></span><span class="op">(</span>n_units <span class="op">=</span> <span class="fl">20</span>, n_periods <span class="op">=</span> <span class="fl">12</span>, n_treated <span class="op">=</span> <span class="fl">5</span>,</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Small bootstrap for demonstration only. Check stability in a study.</span></span></span>
+<span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="trop_simulate.html">trop_simulate</a></span><span class="op">(</span>n_units <span class="op">=</span> <span class="fl">20</span>, n_periods <span class="op">=</span> <span class="fl">12</span>, n_treated <span class="op">=</span> <span class="fl">5</span>,</span></span>
 <span class="r-in"><span>                     n_post <span class="op">=</span> <span class="fl">3</span>, effect <span class="op">=</span> <span class="fl">1</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">trop</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"y"</span>, <span class="st">"d"</span>, <span class="st">"unit"</span>, <span class="st">"time"</span>,</span></span>
 <span class="r-in"><span>            lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0.2</span>, unit <span class="op">=</span> <span class="fl">0.5</span>, nn <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>,</span></span>

@@ -114,6 +114,7 @@ the relative interval is missing. See
 ## Examples
 
 ``` r
+# Small bootstrap for demonstration only. Check stability in a study.
 panel <- trop_simulate(14, 10, 5, 3, seed = 1)
 panel$sales <- 100 + panel$y
 fit <- trop(panel, "sales", "d", "unit", "time",

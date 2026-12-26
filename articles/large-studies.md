@@ -284,12 +284,12 @@ res <- trop_effects(fit, by = list(att = "overall", event = "event_time",
                     boot_rows = rows, checkpoint = ck, progress = TRUE)
 #> Bootstrap: 100 draws with 4 thread(s). 0 draw(s) are done.
 #> Bootstrap draws: 16 of 100 done. Time: 0 s. Time left: about 2 s.
-#> Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 2 s.
+#> Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 1 s.
 #> Bootstrap draws: 48 of 100 done. Time: 1 s. Time left: about 1 s.
-#> Bootstrap draws: 64 of 100 done. Time: 2 s. Time left: about 1 s.
-#> Bootstrap draws: 80 of 100 done. Time: 2 s. Time left: about 1 s.
+#> Bootstrap draws: 64 of 100 done. Time: 1 s. Time left: about 1 s.
+#> Bootstrap draws: 80 of 100 done. Time: 2 s. Time left: about 0 s.
 #> Bootstrap draws: 96 of 100 done. Time: 2 s. Time left: about 0 s.
-#> Bootstrap draws: 100 of 100 done. Time: 3 s. Time left: about 0 s.
+#> Bootstrap draws: 100 of 100 done. Time: 2 s. Time left: about 0 s.
 res$event
 #> TROP effects by event time
 #>   The event times come from `event_time` of the fit.

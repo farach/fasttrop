@@ -35,9 +35,15 @@ observed `sales`, untreated `y0` and true `effect`.
 
 ``` r
 d <- trop_simulate_rollout(seed = 26)
-with(subset(d, treated == 1), tapply(effect, event_time, mean))
-#>           0           1           2           3           4           5 
-#> -0.03559763  0.46440237  0.96440237  1.46440237  1.96440237  2.46440237 
-#>           6           7           8           9          10          11 
-#>  3.73150501  3.73150501  3.73150501  4.65464568  4.65464568  4.65464568 
+# Stores stop gaining after period 5. The mix changes at 6 and 9.
+x <- subset(d, treated == 1 & event_time %in% c(5, 6, 9))
+with(x, tapply(effect, event_time, length))
+#>  5  6  9 
+#> 18 12  6 
+with(x, tapply(effect, event_time, mean))
+#>        5        6        9 
+#> 2.464402 3.731505 4.654646 
+with(subset(x, start == 13), tapply(effect, event_time, mean))
+#>        5        6        9 
+#> 4.654646 4.654646 4.654646 
 ```

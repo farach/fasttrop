@@ -296,7 +296,7 @@ grid](https://farach.github.io/fasttrop/articles/tuning-grid.md).
 
 fit$package
 #> $version
-#> [1] "0.7.1"
+#> [1] "0.7.2"
 #> 
 #> $sha
 #> [1] NA

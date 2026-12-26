@@ -1,5 +1,19 @@
 # Changelog
 
+## fasttrop 0.7.2
+
+- The introductory vignette follows one simulated store policy from the
+  design check to a percentage change. It explains why individual
+  estimates can vary even when every store gains the same amount, and
+  why 1,000 bootstrap draws cannot make up for having only five treated
+  stores.
+- The plotting example shows how a rollout changes the sample from nine
+  stores to six to three. The help pages clarify which cells contribute
+  and which groups have simultaneous confidence limits.
+- Corrected rounding in three validation entries and clarified the scope
+  of the simulation results, solver comparisons and historical
+  benchmarks. Estimation and inference code are unchanged.
+
 ## fasttrop 0.7.1
 
 - Fixed a numerical problem in simultaneous bands and stepdown tests.

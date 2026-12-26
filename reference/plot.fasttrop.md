@@ -2,11 +2,15 @@
 
 These methods return editable ggplot2 figures. Event studies show point
 estimates with a simultaneous band when available, or pointwise
-intervals when no band can be calculated. A coverage plot counts
-contributing units. A counterfactual plot averages over the same treated
-cells in each calendar period. Its composition can change. Adoption
-displays the treatment flag even when the outcome is missing. Check
-exclusions with
+intervals when no band can be calculated. A point without a bar has no
+interval of the displayed kind. Check the group's inference status and
+limits in
+[`trop_effects()`](https://farach.github.io/fasttrop/reference/trop_effects.md).
+A coverage plot counts contributing units. Equal counts can hide changes
+in which units contribute. A counterfactual plot averages over the same
+treated cells in each calendar period. Its composition can change.
+Adoption displays the treatment flag even when the outcome is missing.
+Check exclusions with
 [`trop_cells()`](https://farach.github.io/fasttrop/reference/trop_cells.md).
 
 ## Usage
@@ -77,9 +81,15 @@ range. Estimates without a contributing cell are shown as a dash.
 
 ``` r
 if (requireNamespace("ggplot2", quietly = TRUE)) {
-  d <- trop_simulate(15, 10, 5, 3, seed = 42)
-  fit <- trop(d, "y", "d", "unit", "time", lambda = c(.2, .5, 1), se = "none")
-  plot(fit, type = "coverage")
-  plot(fit, type = "rollout", window = c(0, 2))
+  # True effects flatten after period 5. The sample shrinks at 6 and 9.
+  d <- trop_simulate_rollout(size = 3, seed = 26)
+  # The staggered-design warning is expected. The block proof does
+  # not cover this example.
+  fit <- trop(d, "sales", "treated", "store", "month",
+              event_time = "event_time", lambda = c(.1, .5, 1),
+              se = "none", control = trop_control(threads = 1))
+  # Compare all available stores with the same three early adopters.
+  print(plot(fit, type = "rollout", window = c(4, 10)))
 }
+#> Warning: Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.
 ```

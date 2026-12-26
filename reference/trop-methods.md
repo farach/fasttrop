@@ -1,4 +1,4 @@
-# Methods for `trop` objects
+# Extract estimates and uncertainty from a fasttrop fit
 
 These methods show the results of a
 [`trop()`](https://farach.github.io/fasttrop/reference/trop.md) fit and
@@ -64,7 +64,10 @@ a matrix with 1 row and 2 columns.
 [`vcov()`](https://rdrr.io/r/stats/vcov.html) returns a matrix with 1
 row and 1 column.
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns a
-data frame with one row for each treated cell and its effect.
+data frame with one row for each treated cell with a finite effect
+estimate. See
+[`trop_cells()`](https://farach.github.io/fasttrop/reference/trop_cells.md)
+for counts of excluded and skipped cells.
 [`print()`](https://rdrr.io/r/base/print.html) returns `x` invisibly,
 and [`summary()`](https://rdrr.io/r/base/summary.html) returns a summary
 object.

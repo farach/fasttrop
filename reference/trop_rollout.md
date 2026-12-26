@@ -90,7 +90,9 @@ starts <- c(3, 5, NA, NA)
 panel$start <- starts[panel$unit]
 r <- trop_rollout(panel$unit, panel$month, panel$start, anticipation = 1,
                   window = c(0, 1))
-cbind(panel, r)[panel$unit == 1, ]
+panel <- cbind(panel, r)
+# Month 2 is exposed to anticipation. Only months 3 and 4 count.
+panel[panel$unit == 1, ]
 #>    unit month start treated target event_time
 #> 1     1     1     3       0  FALSE         -2
 #> 5     1     2     3       1  FALSE         -1
@@ -98,7 +100,5 @@ cbind(panel, r)[panel$unit == 1, ]
 #> 13    1     4     3       1   TRUE          1
 #> 17    1     5     3       1  FALSE          2
 #> 21    1     6     3       1  FALSE          3
-# Then, for example:
-# trop(data, "y", "treated", "unit", "month", target = "target",
-#      event_time = "event_time")
+stopifnot(identical(panel$month[panel$unit == 1 & panel$target], 3:4))
 ```

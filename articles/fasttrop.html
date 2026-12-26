@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fasttrop</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,297 +99,186 @@
 
     
     
-<p>This vignette shows a first analysis with fasttrop. You make a
-practice panel, you calculate the TROP estimate, and you read the
-result. The article “TROP in plain words” on the <a href="https://farach.github.io/fasttrop/">package website</a> explains
-the ideas of the method.</p>
+<p>Five stores adopt a policy for the last three weeks of a 12-week
+study. Fifteen other stores never adopt. <strong>How much did the policy
+change weekly sales in the stores that adopted it?</strong></p>
+<p>We can check the answer because we simulate the data. The policy adds
+exactly one dollar to sales in every treated store-week. We’ll see how
+close the estimated average comes to that dollar and why the estimates
+for individual weeks can be far off.</p>
 <div class="section level2">
-<h2 id="the-data">The data<a class="anchor" aria-label="anchor" href="#the-data"></a>
+<h2 id="check-which-observations-count">Check which observations count<a class="anchor" aria-label="anchor" href="#check-which-observations-count"></a>
 </h2>
-<p>fasttrop uses panel data in long format. Each row is one unit in one
-period. The data must have four columns:</p>
-<ul>
-<li>the outcome</li>
-<li>the treatment indicator, with the values 0 and 1</li>
-<li>the unit identifier</li>
-<li>the period identifier</li>
-</ul>
-<p>The function <code><a href="../reference/trop_simulate.html">trop_simulate()</a></code> makes a practice panel with
-a known effect. In this panel, 5 of 20 units get the treatment in the
-last 3 of 12 periods. The true effect is 1 for each treated cell.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://farach.github.io/fasttrop/">fasttrop</a></span><span class="op">)</span></span>
-<span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_simulate.html">trop_simulate</a></span><span class="op">(</span>n_units <span class="op">=</span> <span class="fl">20</span>, n_periods <span class="op">=</span> <span class="fl">12</span>, n_treated <span class="op">=</span> <span class="fl">5</span>, n_post <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>                       effect <span class="op">=</span> <span class="fl">1</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">panel</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   unit time          y d         y0</span></span>
-<span><span class="co">#&gt; 1    1    1 -0.5496887 0 -0.5496887</span></span>
-<span><span class="co">#&gt; 2    2    1 -0.5309372 0 -0.5309372</span></span>
-<span><span class="co">#&gt; 3    3    1 -1.1621093 0 -1.1621093</span></span>
-<span><span class="co">#&gt; 4    4    1  2.5570765 0  2.5570765</span></span>
-<span><span class="co">#&gt; 5    5    1 -0.1638954 0 -0.1638954</span></span>
-<span><span class="co">#&gt; 6    6    1 -1.1801013 0 -1.1801013</span></span></code></pre></div>
-<p>The column <code>y</code> is the outcome, and the column
-<code>d</code> is the treatment indicator. The column <code>y0</code> is
-the outcome without the treatment. Real data does not have this column.
-The practice panel has it, so you can compare the estimate with the
-truth.</p>
+<span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_simulate.html">trop_simulate</a></span><span class="op">(</span></span>
+<span>  n_units <span class="op">=</span> <span class="fl">20</span>, n_periods <span class="op">=</span> <span class="fl">12</span>,</span>
+<span>  n_treated <span class="op">=</span> <span class="fl">5</span>, n_post <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  effect <span class="op">=</span> <span class="fl">1</span>, seed <span class="op">=</span> <span class="fl">1</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">panel</span><span class="op">$</span><span class="va">sales</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">+</span> <span class="va">panel</span><span class="op">$</span><span class="va">y</span></span>
+<span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_check.html">trop_check</a></span><span class="op">(</span></span>
+<span>  <span class="va">panel</span>, <span class="st">"sales"</span>, <span class="st">"d"</span>, <span class="st">"unit"</span>, <span class="st">"time"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">flags</span> <span class="op">&lt;-</span> <span class="va">design</span><span class="op">[</span><span class="va">design</span><span class="op">$</span><span class="va">severity</span> <span class="op">!=</span> <span class="st">"info"</span>, <span class="op">]</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">flags</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">flags</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">design</span><span class="op">$</span><span class="va">severity</span> <span class="op">==</span> <span class="st">"error"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Each row is one store (<code>unit</code>) in one week
+(<code>time</code>). The flag <code>d</code> is 1 while the policy is in
+force and 0 otherwise. We defined <code>y</code> as sales relative to a
+100-dollar baseline. Adding the baseline back gives us sales in dollars,
+with zero meaning no sales. Use the actual sales amount in your own
+data.</p>
+<p>All five stores adopt in week 10 and stay treated. This is a block
+design. The model has 225 untreated observations to learn from and 15
+treated observations to predict. A design check can flag missing
+support. It cannot tell us whether other changes coincided with
+adoption.</p>
 </div>
 <div class="section level2">
-<h2 id="a-first-estimate">A first estimate<a class="anchor" aria-label="anchor" href="#a-first-estimate"></a>
+<h2 id="estimate-the-average-effect">Estimate the average effect<a class="anchor" aria-label="anchor" href="#estimate-the-average-effect"></a>
 </h2>
-<p>To calculate the estimate, give <code><a href="../reference/trop.html">trop()</a></code> the data and the
-names of the four columns. In this first fit, you set the tuning
-parameters. This makes the fit fast.</p>
+<p>For each treated store-week the local method predicts sales without
+the policy. Subtract that prediction from observed sales, then average
+the differences. This is the estimated average treatment effect on the
+treated (ATT).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span><span class="va">panel</span>, outcome <span class="op">=</span> <span class="st">"y"</span>, treatment <span class="op">=</span> <span class="st">"d"</span>, unit <span class="op">=</span> <span class="st">"unit"</span>, time <span class="op">=</span> <span class="st">"time"</span>,</span>
-<span>            lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0.2</span>, unit <span class="op">=</span> <span class="fl">0.5</span>, nn <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, n_boot <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">fit</span></span>
-<span><span class="co">#&gt; Triply Robust Panel (TROP) estimate</span></span>
-<span><span class="co">#&gt;   Method: local | Design: block | Units: 20 | Periods: 12 | Treated cells: 15</span></span>
-<span><span class="co">#&gt;   ATT: 1.119  (SE 0.2199, 95% CI 0.6879 to 1.55)</span></span>
-<span><span class="co">#&gt;   lambda: time = 0.2, unit = 0.5, nn = 0.5</span></span></code></pre></div>
-<p>After the title, the output has three lines:</p>
-<ol style="list-style-type: decimal">
-<li>The method, the design of the panel, the size of the panel, and the
-number of treated cells.</li>
-<li>The average treatment effect on the treated (ATT), with the
-bootstrap standard error (SE) and the 95% confidence interval.</li>
-<li>The tuning parameters.</li>
-</ol>
-<p>The true ATT of this panel is 1. The interval contains this
-value.</p>
-</div>
-<div class="section level2">
-<h2 id="parts-of-the-result">Parts of the result<a class="anchor" aria-label="anchor" href="#parts-of-the-result"></a>
-</h2>
-<p>Use these functions to get parts of the result:</p>
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span></span>
+<span>  <span class="va">panel</span>, <span class="st">"sales"</span>, <span class="st">"d"</span>, <span class="st">"unit"</span>, <span class="st">"time"</span>,</span>
+<span>  lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0.2</span>, unit <span class="op">=</span> <span class="fl">0.5</span>, nn <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>,</span>
+<span>  n_boot <span class="op">=</span> <span class="fl">1000</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="../reference/trop_control.html">trop_control</a></span><span class="op">(</span>threads <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  ATT </span></span>
+<span><span class="co">#&gt; 1.12</span></span></code></pre></div>
+<p>The estimate is <strong>1.12 dollars per treated store-week</strong>.
+We chose fixed tuning parameters to keep the example quick. We’ll look
+at how to select them below.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      ATT </span></span>
-<span><span class="co">#&gt; 1.118779</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt;         2.5 %   97.5 %</span></span>
-<span><span class="co">#&gt; ATT 0.6878718 1.549686</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   unit time        tau</span></span>
-<span><span class="co">#&gt; 1    7   10  2.0694817</span></span>
-<span><span class="co">#&gt; 2    7   11  3.3467710</span></span>
-<span><span class="co">#&gt; 3    7   12  0.1396825</span></span>
-<span><span class="co">#&gt; 4   11   10  0.7607983</span></span>
-<span><span class="co">#&gt; 5   11   11  1.9304028</span></span>
-<span><span class="co">#&gt; 6   11   12 -0.3167042</span></span></code></pre></div>
-<p>The function <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> gives the effect for each
-treated cell. The ATT is the mean of these effects.</p>
+<code class="sourceCode R"><span><span class="va">diagnostics</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_check.html">trop_diagnose</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="va">issues</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">diagnostics</span>, <span class="va">severity</span> <span class="op">!=</span> <span class="st">"info"</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">issues</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">issues</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">issues</span><span class="op">$</span><span class="va">severity</span> <span class="op">==</span> <span class="st">"error"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/trop_cells.html">trop_cells</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">counts</span><span class="op">$</span><span class="va">n_units</span></span>
+<span><span class="co">#&gt; [1] 5 5 5</span></span></code></pre></div>
+<p>Period 0 is the week of adoption. The <code>n_units</code> column in
+<code>counts</code> shows 5 stores in each week. Here we know they are
+the same stores because all five adopted at once and none left. Each
+contributes three treated weeks, so weighting stores equally gives the
+same answer as weighting store-weeks equally.</p>
+<p>In a rollout, early adopters can contribute more weeks. Check which
+stores remain before attributing a change to time since adoption.</p>
 </div>
 <div class="section level2">
-<h2 id="what-would-have-happened-without-treatment">What would have happened without treatment?<a class="anchor" aria-label="anchor" href="#what-would-have-happened-without-treatment"></a>
+<h2 id="check-the-predictions-against-the-simulation">Check the predictions against the simulation<a class="anchor" aria-label="anchor" href="#check-the-predictions-against-the-simulation"></a>
 </h2>
-<p><code><a href="../reference/trop_counterfactual.html">trop_counterfactual()</a></code> shows the outcomes with and
-without treatment for the cells that contributed to the ATT. With
-practice data we can compare the predictions with the known untreated
-outcomes in <code>y0</code>.</p>
+<p>In a real study we never observe what sales would have been without
+the policy for a treated store-week. Here we have that value in
+<code>100 + y0</code>. The fit never uses <code>y0</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cells</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_counterfactual.html">trop_counterfactual</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">cells</span>, <span class="va">panel</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unit"</span>, <span class="st">"time"</span>, <span class="st">"y0"</span><span class="op">)</span><span class="op">]</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unit"</span>, <span class="st">"time"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">check</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   unit time        tau  observed counterfactual         y0</span></span>
-<span><span class="co">#&gt; 1   11   10  0.7607983 2.1654225      1.4046242  1.1654225</span></span>
-<span><span class="co">#&gt; 2   11   11  1.9304028 4.4754332      2.5450304  3.4754332</span></span>
-<span><span class="co">#&gt; 3   11   12 -0.3167042 1.6341687      1.9508728  0.6341687</span></span>
-<span><span class="co">#&gt; 4   15   10  0.4966135 0.2157115     -0.2809020 -0.7842885</span></span>
-<span><span class="co">#&gt; 5   15   11  0.9909996 0.2186618     -0.7723377 -0.7813382</span></span>
-<span><span class="co">#&gt; 6   15   12  0.7678441 0.3736184     -0.3942257 -0.6263816</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">counterfactual</span> <span class="op">-</span> <span class="va">check</span><span class="op">$</span><span class="va">y0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] -0.1187789</span></span></code></pre></div>
-<p>For a percentage change, use an outcome with a meaningful zero.
-Suppose <code>y</code> records the difference between weekly sales and a
-baseline of 100 dollars. The next fit uses sales in dollars and the same
-tuning parameters.</p>
+<span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="va">panel</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unit"</span>, <span class="st">"time"</span>, <span class="st">"y0"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">cells</span>, <span class="va">truth</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unit"</span>, <span class="st">"time"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">error</span> <span class="op">&lt;-</span> <span class="va">check</span><span class="op">$</span><span class="va">counterfactual</span> <span class="op">-</span> <span class="op">(</span><span class="fl">100</span> <span class="op">+</span> <span class="va">check</span><span class="op">$</span><span class="va">y0</span><span class="op">)</span></span>
+<span><span class="va">rmse</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">error</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">metrics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean_error <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">error</span><span class="op">)</span>, RMSE <span class="op">=</span> <span class="va">rmse</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">metrics</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; mean_error       RMSE </span></span>
+<span><span class="co">#&gt;      -0.12       1.10</span></span></code></pre></div>
+<p>The model underpredicts untreated sales by 0.12 dollars on average.
+Subtracting a prediction that is too low makes the estimated effect too
+high by the same amount.</p>
+<p>Positive and negative errors can cancel. The root mean squared error
+(RMSE) is 1.10 dollars. Individual effect estimates range from -0.99 to
+3.35 dollars even though every true effect is one dollar. That spread
+comes from prediction error.</p>
+</div>
+<div class="section level2">
+<h2 id="read-uncertainty-with-the-sample-size-in-mind">Read uncertainty with the sample size in mind<a class="anchor" aria-label="anchor" href="#read-uncertainty-with-the-sample-size-in-mind"></a>
+</h2>
+<p>We have only <strong>five treated stores</strong>. The default
+bootstrap resamples whole stores separately within the treated and
+untreated groups. It keeps tuning parameters fixed. The package defaults
+to 200 draws. We used 1,000 to reduce the random variation from
+resampling.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">panel</span><span class="op">$</span><span class="va">sales</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">+</span> <span class="va">panel</span><span class="op">$</span><span class="va">y</span></span>
-<span><span class="va">sales_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span><span class="va">panel</span>, <span class="st">"sales"</span>, <span class="st">"d"</span>, <span class="st">"unit"</span>, <span class="st">"time"</span>, lambda <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">lambda</span>,</span>
-<span>                  n_boot <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_counterfactual.html">trop_relative</a></span><span class="op">(</span><span class="va">sales_fit</span>, ci <span class="op">=</span> <span class="st">"percentile"</span><span class="op">)</span></span>
-<span><span class="va">change</span><span class="op">$</span><span class="va">counterfactual_mean</span></span>
-<span><span class="co">#&gt; [1] 100.8069</span></span>
-<span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="va">change</span><span class="op">$</span><span class="va">estimate</span>, lower <span class="op">=</span> <span class="va">change</span><span class="op">$</span><span class="va">conf.low</span>, upper <span class="op">=</span> <span class="va">change</span><span class="op">$</span><span class="va">conf.high</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  estimate     lower     upper </span></span>
-<span><span class="co">#&gt; 1.1098234 0.7204772 1.5890114</span></span></code></pre></div>
-<p>The percentage is 100 times the ATT divided by mean predicted sales
-without treatment. Each draw uses its own mean. If that mean is close to
-zero or changes sign across draws, use the ATT in dollars. Both
-functions read the saved fit, so you can change <code>conf_level</code>
-in <code><a href="../reference/trop_counterfactual.html">trop_relative()</a></code> without running the bootstrap again.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     2.5 % 97.5 %</span></span>
+<span><span class="co">#&gt; ATT  0.66   1.58</span></span></code></pre></div>
+<p>The 95% normal interval for the average runs from 0.66 to 1.58
+dollars. It includes the simulated effect of one dollar. One example
+cannot establish 95% coverage. More draws cannot supply more independent
+stores. Treat this small-sample interval as an illustration.</p>
+<p>For separate estimates by week, use <code>trop_effects(fit)</code>. A
+pointwise interval addresses one week. For a claim across weeks, check
+which weeks have finite simultaneous limits in <code>band.low</code> and
+<code>band.high</code>. A missing interval leaves uncertainty
+unresolved.</p>
 </div>
 <div class="section level2">
-<h2 id="let-the-data-select-the-tuning-parameters">Let the data select the tuning parameters<a class="anchor" aria-label="anchor" href="#let-the-data-select-the-tuning-parameters"></a>
+<h2 id="express-the-change-as-a-percentage">Express the change as a percentage<a class="anchor" aria-label="anchor" href="#express-the-change-as-a-percentage"></a>
 </h2>
-<p>TROP has three tuning parameters:</p>
-<ul>
-<li>
-<code>time</code> sets how fast the time weights decrease with the
-distance from the treated period. With 0, all periods get the same
-weight.</li>
-<li>
-<code>unit</code> sets how fast the unit weights decrease when the
-outcome history of a unit is different from the treated unit. With 0,
-all units get the same weight.</li>
-<li>
-<code>nn</code> is the penalty on the low-rank term. A larger value
-gives a simpler low-rank term. With <code>Inf</code>, the model has no
-low-rank term.</li>
-</ul>
-<p>If you do not set <code>lambda</code>, cross-validation selects the
-tuning parameters from the grid of <code><a href="../reference/trop_grid.html">trop_grid()</a></code>. To make
-this example fast, the cross-validation uses a sample of 60 untreated
-cells.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span><span class="va">panel</span>, outcome <span class="op">=</span> <span class="st">"y"</span>, treatment <span class="op">=</span> <span class="st">"d"</span>, unit <span class="op">=</span> <span class="st">"unit"</span>, time <span class="op">=</span> <span class="st">"time"</span>,</span>
-<span>               cv_cells <span class="op">=</span> <span class="fl">60</span>, n_boot <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_cv</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Triply Robust Panel (TROP) estimate</span></span>
-<span><span class="co">#&gt;   Method: local | Design: block | Units: 20 | Periods: 12 | Treated cells: 15</span></span>
-<span><span class="co">#&gt;   ATT: 1.142  (SE 0.2267, 95% CI 0.6978 to 1.587)</span></span>
-<span><span class="co">#&gt;   lambda: time = 0.1, unit = 0.5, nn = 1</span></span>
-<span><span class="co">#&gt;   Tuning: loocv, score 18.79, 34 grid evaluations</span></span>
-<span><span class="co">#&gt;   Tuning score: uses 60 of 60 cells</span></span>
-<span><span class="co">#&gt;   Bootstrap: 100 draws (stratified), 0 without an estimate, normal interval</span></span>
-<span><span class="co">#&gt;   Bootstrap fits: all converged, and no fit failed</span></span>
-<span><span class="co">#&gt;   Treated units: 5 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0</span></span>
-<span><span class="co">#&gt;   Time: 1.077 s in total, 1.068 s in the C code (4 threads)</span></span>
-<span><span class="co">#&gt;   C time by step: tuning 0.685 s, estimate 0.005 s, bootstrap 0.378 s</span></span>
-<span><span class="co">#&gt;   fasttrop 0.7.1</span></span></code></pre></div>
-<p>The function <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> also gives the result of the
-tuning, the bootstrap, and the time of the calculation. With
-<code>cv_cells = NULL</code>, the default, the cross-validation uses all
-untreated cells, as in the paper. This takes more time, but it uses all
-the data.</p>
+<code class="sourceCode R"><span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_counterfactual.html">trop_relative</a></span><span class="op">(</span><span class="va">fit</span>, ci <span class="op">=</span> <span class="st">"percentile"</span><span class="op">)</span></span>
+<span><span class="va">pct</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="va">change</span><span class="op">$</span><span class="va">estimate</span>,</span>
+<span>               lower <span class="op">=</span> <span class="va">change</span><span class="op">$</span><span class="va">conf.low</span>, upper <span class="op">=</span> <span class="va">change</span><span class="op">$</span><span class="va">conf.high</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">pct</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; estimate    lower    upper </span></span>
+<span><span class="co">#&gt;     1.11     0.74     1.64</span></span></code></pre></div>
+<p>Divide the ATT by mean predicted sales without the policy (100.81
+dollars). The estimated change is <strong>1.11%</strong>. The 95%
+percentile interval uses each draw’s own denominator. The function
+reuses the saved draws. Report dollars when the denominator is close to
+zero or changes sign across draws.</p>
 </div>
 <div class="section level2">
-<h2 id="the-local-method-and-the-global-method">The local method and the global method<a class="anchor" aria-label="anchor" href="#the-local-method-and-the-global-method"></a>
+<h2 id="choose-tuning-parameters-for-your-study">Choose tuning parameters for your study<a class="anchor" aria-label="anchor" href="#choose-tuning-parameters-for-your-study"></a>
 </h2>
-<p>The default method is the local method of the paper. It calculates a
-separate fit for each treated cell. The global method is the method of
-the Python package from the authors. It calculates one fit for all
-treated cells. You can use the global method only for a block design. In
-a block design, all treated units start the treatment in the same period
-and stay treated.</p>
+<p>The <code>time</code> and <code>unit</code> penalties control how
+quickly weights fall with time and with differences in sales histories.
+The <code>nn</code> penalty controls the complexity of the low-rank
+term. Larger values simplify the model.</p>
+<p>Omit <code>lambda</code> to select penalties by cross-validation.
+Here we hold out 60 sampled untreated observations one at a time and
+skip the bootstrap to focus on tuning.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_global</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span><span class="va">panel</span>, outcome <span class="op">=</span> <span class="st">"y"</span>, treatment <span class="op">=</span> <span class="st">"d"</span>, unit <span class="op">=</span> <span class="st">"unit"</span>,</span>
-<span>                   time <span class="op">=</span> <span class="st">"time"</span>, method <span class="op">=</span> <span class="st">"global"</span>,</span>
-<span>                   lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0.2</span>, unit <span class="op">=</span> <span class="fl">0.5</span>, nn <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, n_boot <span class="op">=</span> <span class="fl">100</span>,</span>
-<span>                   seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_global</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      ATT </span></span>
-<span><span class="co">#&gt; 1.156408</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="standard-errors-and-intervals">Standard errors and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-and-intervals"></a>
-</h2>
-<p>A unit bootstrap gives the standard error. Each draw takes a sample
-of units with replacement and calculates the estimate again. fasttrop
-keeps the tuning parameters fixed in each draw. The argument
-<code>n_boot</code> sets the number of draws. The default is 200
-draws.</p>
-<p>The default interval is a normal interval. To get a percentile
-interval, set <code>ci = "percentile"</code>. The bootstrap is correct
-only with many treated units. For a panel with fewer than five treated
-units, fasttrop gives a warning message.</p>
-</div>
-<div class="section level2">
-<h2 id="threads-and-seeds">Threads and seeds<a class="anchor" aria-label="anchor" href="#threads-and-seeds"></a>
-</h2>
-<p>fasttrop runs its model fits in C, and it can use more than one
-thread. The function <code><a href="../reference/trop_threads.html">trop_threads()</a></code> gives the default
-number of threads. To set the number of threads, use
-<code><a href="../reference/trop_control.html">trop_control()</a></code>:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span><span class="va">panel</span>, outcome <span class="op">=</span> <span class="st">"y"</span>, treatment <span class="op">=</span> <span class="st">"d"</span>, unit <span class="op">=</span> <span class="st">"unit"</span>, time <span class="op">=</span> <span class="st">"time"</span>,</span>
-<span>            control <span class="op">=</span> <span class="fu"><a href="../reference/trop_control.html">trop_control</a></span><span class="op">(</span>threads <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The number of threads does not change the results. With the same
-<code>seed</code>, a fit gives the same result each time. The
-<code>seed</code> argument does not change the random number generator
-of your R session.</p>
-</div>
-<div class="section level2">
-<h2 id="check-who-contributes">Check who contributes<a class="anchor" aria-label="anchor" href="#check-who-contributes"></a>
-</h2>
-<p>Before fitting a study, check the treatment history and the
-availability of untreated outcomes. After fitting, compare the
-equal-cell estimate with the equal-unit estimate and inspect how many
-units contribute at each event time. Warnings need interpretation even
-when the fit finishes.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/trop_check.html">trop_check</a></span><span class="op">(</span><span class="va">panel</span>, <span class="st">"y"</span>, <span class="st">"d"</span>, <span class="st">"unit"</span>, <span class="st">"time"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;            code severity value</span></span>
-<span><span class="co">#&gt; 1        design     info     1</span></span>
-<span><span class="co">#&gt; 2  target_cells     info    15</span></span>
-<span><span class="co">#&gt; 3 treated_units     info     5</span></span>
-<span><span class="co">#&gt; 4  anticipation     info     0</span></span>
-<span><span class="co">#&gt;                                                                       evidence</span></span>
-<span><span class="co">#&gt; 1                                  block design. Value counts distinct starts.</span></span>
-<span><span class="co">#&gt; 2                                 Treated cells with an outcome in the target.</span></span>
-<span><span class="co">#&gt; 3                                          Units contributing target outcomes.</span></span>
-<span><span class="co">#&gt; 4 Marked treated cells before event time zero. Timing needs external evidence.</span></span>
-<span><span class="co">#&gt;                                                                                  action</span></span>
-<span><span class="co">#&gt; 1                 The triple robustness proof covers a block design with fixed weights.</span></span>
-<span><span class="co">#&gt; 2                                                      Confirm the intended population.</span></span>
-<span><span class="co">#&gt; 3                                    Unit bootstrap inference needs many treated units.</span></span>
-<span><span class="co">#&gt; 4 Use trop_rollout() to keep anticipated exposure out of controls and specify a target.</span></span>
-<span><span class="fu"><a href="../reference/trop_check.html">trop_diagnose</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt;              code severity      value</span></span>
-<span><span class="co">#&gt; 1          design     info   1.000000</span></span>
-<span><span class="co">#&gt; 2    target_cells     info  15.000000</span></span>
-<span><span class="co">#&gt; 3   treated_units     info   5.000000</span></span>
-<span><span class="co">#&gt; 4    anticipation     info   0.000000</span></span>
-<span><span class="co">#&gt; 5   unit_weighted     info   1.118779</span></span>
-<span><span class="co">#&gt; 6 estimated_cells     info  15.000000</span></span>
-<span><span class="co">#&gt; 7    usable_draws     info 100.000000</span></span>
-<span><span class="co">#&gt; 8       few_draws  warning 100.000000</span></span>
-<span><span class="co">#&gt;                                                                       evidence</span></span>
-<span><span class="co">#&gt; 1                                  block design. Value counts distinct starts.</span></span>
-<span><span class="co">#&gt; 2                                 Treated cells with an outcome in the target.</span></span>
-<span><span class="co">#&gt; 3                                          Units contributing target outcomes.</span></span>
-<span><span class="co">#&gt; 4 Marked treated cells before event time zero. Timing needs external evidence.</span></span>
-<span><span class="co">#&gt; 5                       Equal-unit estimate. Equal-cell estimate is 1.1187789.</span></span>
-<span><span class="co">#&gt; 6                                         Treated cells with finite estimates.</span></span>
-<span><span class="co">#&gt; 7                                                     Usable draws out of 100.</span></span>
-<span><span class="co">#&gt; 8                 Fewer than 200 usable draws. Tail estimates may be unstable.</span></span>
-<span><span class="co">#&gt;                                                                                  action</span></span>
-<span><span class="co">#&gt; 1                 The triple robustness proof covers a block design with fixed weights.</span></span>
-<span><span class="co">#&gt; 2                                                      Confirm the intended population.</span></span>
-<span><span class="co">#&gt; 3                                    Unit bootstrap inference needs many treated units.</span></span>
-<span><span class="co">#&gt; 4 Use trop_rollout() to keep anticipated exposure out of controls and specify a target.</span></span>
-<span><span class="co">#&gt; 5                         Choose the population and weights from the research question.</span></span>
-<span><span class="co">#&gt; 6                                                        Compare with the target count.</span></span>
-<span><span class="co">#&gt; 7                           Check the number and composition of draws before inference.</span></span>
-<span><span class="co">#&gt; 8                                     Increase n_boot and check stability across seeds.</span></span>
-<span><span class="fu"><a href="../reference/trop_cells.html">trop_cells</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt; TROP cells by event time</span></span>
-<span><span class="co">#&gt;   Weights: each cell has the same weight.</span></span>
-<span><span class="co">#&gt;  event_time n_units n_cells n_excluded n_skipped share</span></span>
-<span><span class="co">#&gt;           0       5       5          0         0 0.333</span></span>
-<span><span class="co">#&gt;           1       5       5          0         0 0.333</span></span>
-<span><span class="co">#&gt;           2       5       5          0         0 0.333</span></span>
-<span><span class="co">#&gt; Cells in the estimate: 15. The column share is the weight of each group in the overall estimate.</span></span>
-<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fit</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   term estimate std.error  conf.low conf.high</span></span>
-<span><span class="co">#&gt; 1  ATT 1.118779 0.2198546 0.6878718  1.549686</span></span></code></pre></div>
-<p>Use <code>trop_report(fit)</code> for a study summary with
-reproduction code. <code><a href="../reference/trop_report.html">trop_export()</a></code> writes Markdown, Quarto or
-JSON. The offline guide <code><a href="../reference/trop_agent_guide.html">trop_agent_guide()</a></code> explains the
-fields and provides a runnable example.</p>
+<code class="sourceCode R"><span><span class="va">tuned</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span></span>
+<span>  <span class="va">panel</span>, <span class="st">"sales"</span>, <span class="st">"d"</span>, <span class="st">"unit"</span>, <span class="st">"time"</span>,</span>
+<span>  cv_cells <span class="op">=</span> <span class="fl">60</span>, se <span class="op">=</span> <span class="st">"none"</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="../reference/trop_control.html">trop_control</a></span><span class="op">(</span>threads <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">tuned</span><span class="op">$</span><span class="va">lambda</span></span>
+<span><span class="co">#&gt; time unit   nn </span></span>
+<span><span class="co">#&gt;  0.1  0.5  1.0</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">tuned</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  ATT </span></span>
+<span><span class="co">#&gt; 1.14</span></span></code></pre></div>
+<p>The tuned estimate is 1.14 dollars. Cross-validation scores
+predictions on untreated observations. It cannot check the true
+treatment effects in a real study. By default the local search uses all
+eligible untreated observations. Check <code>summary(tuned)</code> for
+the tuning score and fit diagnostics. For uncertainty on a tuned fit,
+omit <code>se = "none"</code> and choose a bootstrap size for your
+study.</p>
 </div>
 <div class="section level2">
 <h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
 </h2>
 <ul>
-<li>The article “How to read your results” explains each part of the
-output and each warning message.</li>
-<li>The article “What TROP can and cannot do” gives the limits of the
-method.</li>
-<li>The help page <code><a href="../reference/trop.html">?trop</a></code> gives all arguments.</li>
+<li>Use <code>as.data.frame(fit)</code> for the store-weeks with
+estimated effects. Use <code>generics::tidy(fit, conf.int = TRUE)</code>
+for the overall result.</li>
+<li>See <code><a href="../reference/trop.html">?trop</a></code> for assumptions and the global method, which
+fits one model for a block design. See <code><a href="../reference/trop_control.html">?trop_control</a></code> for
+thread settings.</li>
+<li>Read <a href="https://farach.github.io/fasttrop/articles/study-workflow.html">Who
+counts in a rollout?</a> for a case where changing the sample reverses
+the sign.</li>
+<li>Use <code>trop_report(fit)</code> to summarize the fit. For a
+reproducible workflow and export fields, run
+<code>cat(trop_agent_guide())</code>.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

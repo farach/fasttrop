@@ -22,12 +22,12 @@ Estimators.” *Journal of Applied Econometrics*.
     }
 
 Farach A (2026). *fasttrop: Fast Triply Robust Panel Estimators*. R
-package version 0.7.1, <https://farach.github.io/fasttrop/>.
+package version 0.7.2, <https://farach.github.io/fasttrop/>.
 
     @Manual{,
       title = {fasttrop: Fast Triply Robust Panel Estimators},
       author = {Alex Farach},
       year = {2026},
-      note = {R package version 0.7.1},
+      note = {R package version 0.7.2},
       url = {https://farach.github.io/fasttrop/},
     }
