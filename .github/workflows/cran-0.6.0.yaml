@@ -18,7 +18,7 @@ concurrency:
 jobs:
   release:
     if: github.repository == 'farach/fasttrop' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       ARCHIVE: fasttrop_0.6.0.tar.gz
@@ -86,20 +86,25 @@ jobs:
           http-user-agent: release
           use-public-rspm: true
 
-      - name: Install PDF manual tools
+      - name: Install PDF and HTML manual tools
         if: steps.gate.outputs.mode
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texinfo qpdf
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra texinfo qpdf tidy
+          kpsewhich inconsolata.sty
 
       - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         if: steps.gate.outputs.mode
         with:
           working-directory: fasttrop
-          extra-packages: any::devtools, any::httr2, any::xml2
+          cache: always
+          extra-packages: any::devtools, any::httr2, any::xml2, any::V8
 
       - name: Run R-devel checks on the archive including the PDF manual
         if: steps.gate.outputs.mode
+        env:
+          NOT_CRAN: 'false'
         run: R CMD check --as-cran "$ARCHIVE"
 
       - name: Verify results, CRAN queues and submission client
