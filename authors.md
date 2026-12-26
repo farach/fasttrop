@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/farach/fasttrop/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/farach/fasttrop/blob/v0.7.1/inst/CITATION)
 
 Athey S, Imbens GW, Qu Z, Viviano D (2026). “Triply Robust Panel
 Estimators.” *Journal of Applied Econometrics*.
