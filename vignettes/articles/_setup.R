@@ -1,6 +1,5 @@
-# Shared settings for the charts in the website articles of fasttrop. Each
-# article runs this file in a hidden chunk. The website does not show the
-# chart code. The code is in the source files of the articles.
+# Shared settings for all website figures. Keep the comparison in the
+# heading, show units on the axes, and explain marks in a short caption.
 
 library(ggplot2)
 
@@ -17,7 +16,7 @@ chart_font <- tryCatch({
 ft_col <- c(
   ink = "#1E2A32", muted = "#55636A", grid = "#E3DCCF",
   teal = "#0B6E79", teal_light = "#8FCFD4", teal_dark = "#0B4F5C",
-  coral = "#E4572E", coral_light = "#F4A58A", sand = "#D8CDBB", grey = "#9AA6AB"
+  coral = "#B84323", coral_light = "#F4A58A", sand = "#D8CDBB", grey = "#75858B"
 )
 
 theme_ft <- function(base_size = 15) {
@@ -32,8 +31,8 @@ theme_ft <- function(base_size = 15) {
       legend.justification = "left",
       legend.title = element_blank(),
       strip.text = element_text(colour = ft_col[["ink"]], hjust = 0, size = rel(1)),
-      plot.margin = margin(8, 14, 8, 8),
-      plot.background = element_blank(),
+      plot.margin = margin(12, 16, 10, 10),
+      plot.background = element_rect(fill = "#FBF8F3", colour = NA),
       panel.background = element_blank()
     )
 }

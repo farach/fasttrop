@@ -58,7 +58,9 @@ effects <- as.data.frame(fit)
 head(effects)
 ```
 
-```{r cells-fig, echo = FALSE, fig.asp = 0.55, fig.cap = "The effect for each treated cell of the practice panel (grey dots), the mean for each period (teal line), and the ATT (coral line). The dashed line is the true effect of 1. The effects for single cells have much noise. The mean over many cells is more stable.", fig.alt = "A dot chart with the 5 treated periods on the horizontal axis. Each period has 8 grey dots, one for each treated unit, from approximately -0.5 to 4. A teal line connects the means for each period, which go from 0.3 to 2.3. A horizontal coral line shows the ATT of 1.22, and a dashed grey line shows the true effect of 1."}
+### Estimates vary even though every treated cell gains one unit
+
+```{r cells-fig, echo = FALSE, fig.asp = 0.55, fig.cap = "Each period has eight cell estimates (grey dots). The connected dots are period means. The horizontal lines mark the overall ATT and the true effect of one. Small offsets separate overlapping dots.", fig.alt = "A dot chart with the 5 treated periods on the horizontal axis. Each period has 8 grey dots, one for each treated unit, from approximately -0.5 to 4. A teal line connects the means for each period, which go from 0.3 to 2.3. A horizontal coral line shows the ATT of 1.22, and a dashed grey line shows the true effect of 1."}
 by_period <- aggregate(tau ~ time, data = effects, FUN = mean)
 set.seed(1)
 ggplot(effects, aes(time, tau)) +
@@ -78,8 +80,8 @@ ggplot(effects, aes(time, tau)) +
   labs(x = "Period", y = "Effect for the cell")
 ```
 
-The effect for one cell is not a reliable estimate. Use the ATT, or the mean
-over a group of cells, for example all treated cells in one period.
+A change in the period mean can reflect prediction error. Here the
+true effect stays at one. The ATT averages all 40 estimates.
 
 ## Outcomes without treatment
 
@@ -110,8 +112,12 @@ For each sample, fasttrop calculates the estimate again with the same tuning
 parameters. The paper does not say whether to select them again in each draw.
 The standard deviation of these estimates is the standard error.
 
-```{r boot-fig, echo = FALSE, fig.asp = 0.5, fig.cap = "The 200 bootstrap estimates of the practice panel. The coral line is the estimate. The teal lines are the limits of the 95% normal interval.", fig.alt = "A histogram of 200 bootstrap estimates. The peak is near the estimate. The right tail is long, and one draw is above 2. A coral vertical line marks the estimate. Two dashed teal vertical lines mark the lower and upper limits of the 95 percent interval."}
+### The bootstrap draws have a longer right tail
+
+```{r boot-fig, echo = FALSE, fig.asp = 0.5, fig.cap = "Distribution of 200 bootstrap estimates. The solid line marks the ATT and the dashed lines mark the 95% normal interval.", fig.alt = "A histogram of 200 bootstrap estimates. The peak is near the estimate. The right tail is long, and one draw is above 2. A coral vertical line marks the estimate. Two dashed teal vertical lines mark the lower and upper limits of the 95 percent interval."}
 draws <- data.frame(draw = fit$boot$draws)
+stopifnot(nrow(draws) == 200, all(is.finite(draws$draw)),
+          nrow(effects) == 40, abs(mean(effects$tau) - fit$estimate) < 1e-8)
 ggplot(draws, aes(draw)) +
   geom_histogram(bins = 24, fill = ft_col[["teal_light"]], colour = "white") +
   geom_vline(xintercept = c(fit$conf.low, fit$conf.high), colour = ft_col[["teal"]],
@@ -120,7 +126,9 @@ ggplot(draws, aes(draw)) +
   labs(x = "Bootstrap estimate of the ATT", y = "Number of draws")
 ```
 
-fasttrop has two types of interval:
+The dashed limits sit the same distance from the estimate because
+the default interval is symmetric. Percentile limits depend on the
+shape of the bootstrap distribution.
 
 - The normal interval is the default. It is the estimate plus and minus 1.96
   standard errors, for a 95% interval.
@@ -128,9 +136,12 @@ fasttrop has two types of interval:
   get it, set `ci = "percentile"`. This is the interval of the Python package
   from the authors.
 
-In our simulations, the normal interval had a coverage nearer to 95%. With a
-small number of draws, the percentile interval is less accurate. The article
-[How we checked fasttrop](validation.html) gives the results.
+Neither interval was closer to 95% in every simulation. In simulation A,
+the local normal interval covered the truth in 94% of panels and the
+percentile interval in 89%. In A2 those rates were 97% and 96%.
+See [How we checked fasttrop](validation.html) for the designs and
+simulation counts. If the bootstrap draws have no measurable variation,
+fasttrop withholds the interval. A missing limit does not imply certainty.
 
 ::: {.limit-box}
 Limits of the interval

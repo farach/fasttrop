@@ -21,10 +21,9 @@ Key points
 - On four small test panels with fixed tuning parameters, the ATTs of
   fasttrop and of the Python package `diff-diff` differ by at most 4e-8.
 - The difference from the Python package of the authors is larger, but it is
-  still less than 3e-5. It comes from the less accurate solver of that package.
-- With each change to the code, 1,080 test expectations run on six platforms.
+  still less than 3e-5.
 - With a block design and random selection of the treated units, TROP had an
-  error 44% to 62% smaller than TWFE imputation.
+  root mean square error 44% to 62% smaller than TWFE imputation.
 - In a block-design simulation that selected treated units with large trends,
   TROP reduced the bias, but some bias stayed.
 - In a staggered design with effects that differ between cohorts, a
@@ -56,48 +55,26 @@ parameters. The sets include TWFE imputation, weighted TWFE imputation, matrix
 completion, and two sets for the full TROP estimator. One panel has a
 staggered design, so it has no global estimate.
 
-```{r agreement-fig, fig.asp = 0.42, fig.cap = "The absolute difference between the ATT of fasttrop and the ATT of each reference implementation. Each dot is one test panel with one set of tuning parameters. The axis has a log scale.", fig.alt = "A dot chart with a log scale from 1e-14 to 1e-4. For the local and global methods compared with diff-diff, all dots are below 1e-7. For the global method compared with the package of the authors, the dots go up to 2.5e-5."}
+```{r agreement-check, include = FALSE}
 att <- val("oracle-att-comparison.csv")
-att$comparison <- ifelse(att$reference == "trop", "Global method and the authors' package",
-                         ifelse(att$method == "local", "Local method and diff-diff",
-                                "Global method and diff-diff"))
-att$comparison <- factor(att$comparison, levels = c("Global method and the authors' package",
-                                                    "Global method and diff-diff",
-                                                    "Local method and diff-diff"))
-att$abs_diff <- pmax(abs(att$diff), 1e-16)
-largest <- aggregate(abs_diff ~ comparison, data = att, FUN = max)
-
-ggplot(att, aes(abs_diff, comparison)) +
-  geom_point(aes(colour = comparison == "Global method and the authors' package"),
-             size = 2.8, alpha = 0.85, position = position_jitter(height = 0.12, seed = 1)) +
-  geom_text(data = largest, aes(label = sprintf("largest %.1e", abs_diff)),
-            hjust = 0.5, vjust = -1.6, size = 3.8, colour = ft_col[["ink"]]) +
-  scale_x_log10(limits = c(1e-14, 1e-3), breaks = 10^seq(-14, -4, by = 2),
-                labels = function(x) sprintf("1e%d", as.integer(round(log10(x)))),
-                oob = scales::squish) +
-  scale_y_discrete(expand = expansion(add = c(0.5, 0.9))) +
-  scale_colour_manual(values = c(`TRUE` = ft_col[["coral"]], `FALSE` = ft_col[["teal"]]),
-                      guide = "none") +
-  labs(x = "Absolute difference of the ATT (log scale)", y = NULL) +
-  theme(panel.grid.major.y = element_blank())
+worst <- function(method, reference) {
+  max(att$diff[att$method == method & att$reference == reference])
+}
+obj <- val("oracle-objective-comparison.csv")
+sci <- function(x) formatC(x, format = "e", digits = 2)
 ```
 
 | Comparison | Largest difference |
 |---|---|
-| Local ATT, fasttrop and `diff-diff` | 4.0e-8 |
+| Local ATT, fasttrop and `diff-diff` | `r sci(worst("local", "diff-diff"))` |
 | Local effect for each cell, fasttrop and `diff-diff` | 1.1e-7 |
-| Global ATT, fasttrop and `diff-diff` | 2.1e-8 |
-| Global ATT, fasttrop and the authors' package | 2.5e-5 |
-| Objective value with the same weights, relative to `diff-diff` | 7e-15 |
+| Global ATT, fasttrop and `diff-diff` | `r sci(worst("global", "diff-diff"))` |
+| Global ATT, fasttrop and the authors' package | `r sci(worst("global", "trop"))` |
+| Objective value with the same weights, relative to `diff-diff` | `r sci(max(abs(obj$rel_diff)))` |
 
-A difference of 4e-8 means that the two numbers agree in the first 7 decimal
-places. The difference from the authors' package is equal to the difference
-between the two reference implementations. The cause is the lower accuracy of
-the conic solver in that package. Without the low-rank term, the difference is
-3e-12 or less.
-
-The last row of the table uses the same weights in both programs. Then both
-programs find the same best fit, to the limit of the computer arithmetic.
+The largest absolute gap in the local ATT is about 0.00000004. The
+last row compares the objective functions at fixed weights. That check
+alone cannot establish that every fitted cell agrees.
 
 ## Tests of the tuning and the bootstrap
 
@@ -123,9 +100,11 @@ not examine:
 - The number of threads does not change the results. With a seed, the results
   are the same in each run.
 
-The test suite has 1,080 expectations. GitHub Actions runs it with
-`R CMD check --as-cran` on six platforms: Linux with four versions of R, macOS,
-and Windows.
+[The checks for 0.7.1](https://github.com/farach/fasttrop/actions/runs/51948367165)
+passed 1,825 expectations on each of six configurations. GitHub Actions
+ran four versions of R on Linux and the release version on macOS and
+Windows. The [public-data examples](empirical.html) check the results
+against published estimates and independent calculations.
 
 ## Simulations with a known effect in a block design
 
@@ -161,25 +140,21 @@ sims <- rbind(val("known-truth-summary-A.csv"), val("known-truth-summary-A2.csv"
               val("known-truth-summary-B.csv"))
 sims$method <- factor(sims$method, levels = c("twfe", "local", "global"),
                       labels = c("TWFE imputation", "TROP local", "TROP global"))
-sims$simulation <- factor(sims$design, levels = c("A", "A2", "B"),
-                          labels = c("A: 10 of 40 units,\nrandom selection,\n200 panels",
-                                     "A2: 30 of 80 units,\nrandom selection,\n100 panels",
-                                     "B: 10 of 40 units,\nselection on the trend,\n200 panels"))
-method_cols <- c("TWFE imputation" = ft_col[["coral"]], "TROP local" = ft_col[["teal_light"]],
-                 "TROP global" = ft_col[["teal"]])
 ```
 
-```{r rmse-fig, fig.asp = 0.5, fig.cap = "The root mean square error (RMSE) of each estimator in each simulation. A smaller RMSE is better.", fig.alt = "A bar chart in three panels. In simulation A, the RMSE is 0.75 for TWFE imputation, 0.30 for TROP local, and 0.29 for TROP global. In simulation A2, it is 0.31, 0.17, and 0.16. In simulation B, it is 1.37, 0.72, and 0.46."}
-ggplot(sims, aes(method, rmse, fill = method)) +
-  geom_col(width = 0.7) +
-  geom_text(aes(label = sprintf("%.2f", rmse)), vjust = -0.5, size = 3.8) +
-  facet_wrap(~simulation, nrow = 1) +
-  scale_fill_manual(values = method_cols, guide = "none") +
-  scale_x_discrete(labels = c("TWFE\nimputation", "TROP\nlocal", "TROP\nglobal")) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
-  labs(x = NULL, y = "RMSE") +
-  theme(panel.grid.major.x = element_blank(), panel.spacing = unit(1.2, "lines"),
-        strip.text = element_text(size = 11, lineheight = 1.1))
+### Selecting units by trend changes both error and coverage
+
+The table compares root mean square error (RMSE) and the percentage
+of simulated panels in which the interval contained the true effect.
+Lower RMSE is better. For coverage, the target is 95%.
+
+```{r block-results}
+knitr::kable(data.frame(
+  Design = sims$design, Estimator = sims$method,
+  RMSE = sprintf("%.3f", sims$rmse),
+  Normal = sprintf("%.1f%%", 100 * sims$coverage_normal),
+  Percentile = sprintf("%.1f%%", 100 * sims$coverage_percentile)
+), align = "llrrr")
 ```
 
 With a random selection of the treated units (simulations A and A2), all three
@@ -193,42 +168,20 @@ imputation has a large bias. TROP removes approximately half of this bias with
 the local method and two thirds with the global method, but some bias stays.
 The article [What TROP can and cannot do](limits.html) explains why.
 
-```{r coverage-fig, fig.asp = 0.5, fig.cap = "The coverage of the 95% intervals: the share of panels in which the interval contains the true effect. The dashed line is the target of 95%. The bars show two Monte Carlo standard errors.", fig.alt = "A dot chart in three panels with the normal interval and the percentile interval for each estimator. In simulations A and A2, the coverage of TROP is between 0.89 and 0.99. In simulation B, the coverage is between 0.39 and 0.70 for all estimators."}
-cov <- rbind(
-  data.frame(sims[, c("simulation", "method")], interval = "Normal interval",
-             coverage = sims$coverage_normal, se = sims$mc_se_normal),
-  data.frame(sims[, c("simulation", "method")], interval = "Percentile interval",
-             coverage = sims$coverage_percentile, se = sims$mc_se_percentile)
-)
-ggplot(cov, aes(coverage, method, colour = interval, shape = interval)) +
-  geom_vline(xintercept = 0.95, linetype = "22", colour = ft_col[["muted"]]) +
-  geom_errorbarh(aes(xmin = coverage - 2 * se, xmax = pmin(coverage + 2 * se, 1)),
-                 height = 0.2, position = position_dodge(width = 0.55)) +
-  geom_point(size = 3, position = position_dodge(width = 0.55)) +
-  facet_wrap(~simulation, nrow = 1) +
-  scale_colour_manual(values = c("Normal interval" = ft_col[["teal"]],
-                                 "Percentile interval" = ft_col[["coral"]])) +
-  scale_shape_manual(values = c("Normal interval" = 16, "Percentile interval" = 17)) +
-  scale_x_continuous(limits = c(0.3, 1), breaks = c(0.4, 0.6, 0.8, 1)) +
-  labs(x = "Coverage (the dashed line is 0.95)", y = NULL) +
-  theme(panel.grid.major.y = element_blank(), panel.spacing = unit(1.5, "lines"),
-        strip.text = element_text(size = 11, lineheight = 1.1))
-```
-
-For TROP, the coverage of the normal interval is near 95% in simulations A and
-A2. With 100 draws, the percentile interval of the local method has a coverage
-of only 89% in simulation A. For this reason, the normal interval is the
-default. In simulation A2, the global interval has a coverage of 99%, so it is
-wider than necessary. In simulation B, the bias makes the coverage of all
-intervals too low.
+In A, the normal interval for local TROP covered the truth in 94% of
+panels, compared with 89% for the percentile interval. In A2 the global
+normal interval covered the truth in 99 of 100 panels. This is one run
+of 100 panels, so the observed rate is an imprecise estimate of coverage.
+In B, even the global method's normal interval missed the truth in
+30% of panels.
 
 ## Simulations with a staggered design
 
 In a staggered design, the treated units start the treatment in different
 periods. In this design, a conventional TWFE regression can give negative
 weights to the effects in some treated cells.
-[Hull (2026)](https://arxiv.org/abs/2610.39995) compares this regression with
-two modern estimators in 1,346 specifications from 108 papers in ten economics
+[Hull (2026)](https://arxiv.org/pdf/2610.39995v2) compares this regression with
+two modern estimators in 1,430 specifications from 116 papers in ten economics
 journals. One of the modern estimators is imputation. The study does not
 examine TROP.
 
@@ -250,27 +203,11 @@ stag$simulation <- factor(stag$design, levels = c("C", "D", "E"),
                           labels = c("C: one effect,\nparallel trends",
                                      "D: effects differ,\nparallel trends",
                                      "E: effects differ,\ntrends differ"))
-stag_cols <- c("TWFE regression" = ft_col[["ink"]], "TWFE imputation" = ft_col[["coral"]],
-               "TROP local" = ft_col[["teal"]])
 sv <- function(design, method, col) stag[[col]][stag$design == design & stag$method == method]
 sg <- function(design, method, col, digits = 2) {
   sprintf(paste0("%.", digits, "f"), sv(design, method, col))
 }
 pct <- function(x) sprintf("%.1f%%", 100 * x)
-stag_alt <- function(what, fmt) {
-  parts <- vapply(c("C", "D", "E"), function(d) {
-    values <- vapply(levels(stag$method), function(m) fmt(sv(d, m, what)), "")
-    sprintf("In simulation %s, it is %s for TWFE regression, %s for TWFE imputation, and %s for TROP local.",
-            d, values[1], values[2], values[3])
-  }, "")
-  paste(parts, collapse = " ")
-}
-alt_bias <- paste("A dot chart in three panels, one for each simulation. It shows the bias of each estimator.",
-                  stag_alt("bias", function(x) sprintf("%.2f", x)))
-alt_coverage <- paste("A dot chart in three panels, one for each simulation. It shows the coverage of the",
-                      "95% normal interval of each estimator. The target is 95%.",
-                      stag_alt("coverage_normal", pct))
-
 w <- val("staggered-twfe-weights.csv")
 delta <- c("5" = 0.8, "8" = 0.6, "11" = 0.4, "14" = 0.2)
 w$effect <- delta[as.character(w$cohort_start)] + 0.1 * w$periods_since_start
@@ -332,12 +269,14 @@ The global method is only for a block design, so we did not use it. The
 bootstrap had 200 draws for TWFE imputation and 100 draws for the local method.
 It kept the tuning parameters fixed. The regression has a normal interval only.
 
-### The weights of the regression
+### The earliest cohort gets negative weights in the last three periods
 
 With parallel trends, the regression estimates a weighted mean of the effects in
-the treated cells. The weights depend only on the start periods of the cohorts.
+the treated cells. In this balanced panel, the weights depend on adoption timing and
+how many units belong to each cohort. The chart scales the weights so
+that giving every treated cell equal weight would give each a value of 1.
 
-```{r stag-weights, fig.asp = 0.6, fig.cap = "The weight of the regression on the treated cells. Each bar is one cohort in one period. The dashed line is the weight 1 of TWFE imputation. The mean weight is 1.", fig.alt = alt_weights}
+```{r stag-weights, fig.asp = 0.6, fig.cap = "Each bar is a cohort in one period. The dashed line marks equal weighting. The three bars below zero subtract from the regression estimate.", fig.alt = alt_weights}
 w$cohort <- factor(w$cohort_start, levels = c(5, 8, 11, 14),
                    labels = paste("Cohort that starts in period", c(5, 8, 11, 14)))
 w$sign <- factor(ifelse(w$weight < 0, "Negative weight", "Positive weight"),
@@ -349,8 +288,9 @@ ggplot(w, aes(period, weight, fill = sign)) +
   facet_wrap(~cohort, nrow = 2) +
   scale_fill_manual(values = c("Positive weight" = ft_col[["teal"]],
                                "Negative weight" = ft_col[["coral"]])) +
-  scale_x_continuous(breaks = c(5, 8, 11, 14)) +
-  labs(x = "Period", y = "Weight of the regression") +
+  scale_x_continuous(breaks = c(5, 8, 11, 14, 16)) +
+  scale_y_continuous(breaks = -1:2, limits = c(-1, 2.1)) +
+  labs(x = "Period", y = "Weight relative to equal weighting") +
   theme(panel.grid.major.x = element_blank(), panel.spacing = unit(1.2, "lines"))
 ```
 
@@ -362,10 +302,10 @@ effects is `r sprintf("%.2f", weighted_mean)`, and the true mean is 1.
 
 ### The results
 
-The table has the results. The bias has its Monte Carlo standard error in
-parentheses. The column "SD" is the standard deviation of the estimates over the
-panels, and "Mean SE" is the mean of the standard errors. The last two columns
-are the coverage of the 95% intervals.
+Bias is the mean estimate minus the true effect. Parentheses give the
+Monte Carlo standard error of the bias. SD measures variation across
+panels. Mean SE is the average uncertainty reported by the estimator.
+The last two columns show coverage of the nominal 95% intervals.
 
 ```{r stag-table}
 tab <- data.frame(
@@ -375,32 +315,12 @@ tab <- data.frame(
   SD = sprintf("%.3f", stag$sd),
   `Mean SE` = sprintf("%.3f", stag$mean_se),
   RMSE = sprintf("%.3f", stag$rmse),
-  `Normal interval` = pct(stag$coverage_normal),
-  `Percentile interval` = ifelse(is.na(stag$coverage_percentile), "None",
+  Normal = pct(stag$coverage_normal),
+  Percentile = ifelse(is.na(stag$coverage_percentile), "None",
                                  pct(stag$coverage_percentile)),
   check.names = FALSE
 )
-tab$Simulation[duplicated(tab$Simulation)] <- ""
 knitr::kable(tab, align = c("l", "l", "r", "r", "r", "r", "r", "r"))
-```
-
-```{r stag-bias-fig, fig.asp = 0.5, fig.cap = "The bias of each estimator. The number at the right of each row is the bias. The true effect is the mean of the effects in the treated cells. The bars show two Monte Carlo standard errors.", fig.alt = alt_bias}
-lo <- min(stag$bias - 2 * stag$mc_se_bias)
-hi <- max(stag$bias + 2 * stag$mc_se_bias)
-span <- hi - lo
-ggplot(stag, aes(bias, method, colour = method)) +
-  geom_vline(xintercept = 0, colour = ft_col[["muted"]], linewidth = 0.5) +
-  geom_errorbarh(aes(xmin = bias - 2 * mc_se_bias, xmax = bias + 2 * mc_se_bias),
-                 height = 0.25, linewidth = 0.7) +
-  geom_point(size = 3.4) +
-  geom_text(aes(x = hi + 0.07 * span, label = sprintf("%.2f", bias)),
-            hjust = 0, size = 3.8, show.legend = FALSE) +
-  facet_wrap(~simulation, nrow = 1) +
-  scale_colour_manual(values = stag_cols, guide = "none") +
-  scale_x_continuous(limits = c(lo - 0.04 * span, hi + 0.46 * span), breaks = c(0, 0.5, 1)) +
-  labs(x = "Bias", y = NULL) +
-  theme(panel.grid.major.y = element_blank(), panel.spacing = unit(2.2, "lines"),
-        strip.text = element_text(size = 11, lineheight = 1.1))
 ```
 
 In simulation C, the three estimators have small biases. Each bias is less than
@@ -430,32 +350,8 @@ the regression. Its bias has two parts. The weights give
 approximately `r sprintf("%.2f", trend_part)`. The two parts have opposite signs,
 so they partly cancel, but in another design they can have the same sign.
 
-```{r stag-coverage-fig, fig.asp = 0.5, fig.cap = "The coverage of the 95% intervals: the share of panels in which the interval contains the true effect. The dashed line is the target of 95%. The bars show two Monte Carlo standard errors.", fig.alt = alt_coverage}
-cov <- rbind(
-  data.frame(stag[, c("simulation", "method")], interval = "Normal interval",
-             coverage = stag$coverage_normal, se = stag$mc_se_normal),
-  data.frame(stag[, c("simulation", "method")], interval = "Percentile interval",
-             coverage = stag$coverage_percentile, se = stag$mc_se_percentile)
-)
-cov <- cov[!is.na(cov$coverage), ]
-ggplot(cov, aes(coverage, method, colour = interval, shape = interval)) +
-  geom_vline(xintercept = 0.95, linetype = "22", colour = ft_col[["muted"]]) +
-  geom_errorbarh(aes(xmin = pmax(coverage - 2 * se, 0), xmax = pmin(coverage + 2 * se, 1)),
-                 height = 0.2, position = position_dodge(width = 0.55)) +
-  geom_point(size = 3, position = position_dodge(width = 0.55)) +
-  facet_wrap(~simulation, nrow = 1) +
-  scale_colour_manual(values = c("Normal interval" = ft_col[["teal"]],
-                                 "Percentile interval" = ft_col[["coral"]])) +
-  scale_shape_manual(values = c("Normal interval" = 16, "Percentile interval" = 17)) +
-  scale_x_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1), labels = c("0", "0.5", "1"),
-                     expand = expansion(add = 0.04)) +
-  labs(x = "Coverage (the dashed line is 0.95)", y = NULL) +
-  theme(panel.grid.major.y = element_blank(), panel.spacing = unit(2.2, "lines"),
-        strip.text = element_text(size = 11, lineheight = 1.1))
-```
-
-In simulation D, the intervals of TWFE imputation and of the local method are
-wider than necessary. The mean standard error of TWFE imputation is
+In simulation D, the normal intervals for TWFE imputation and local TROP
+cover the truth more often than their nominal rate of 95%. The mean standard error of TWFE imputation is
 `r sg("D", "TWFE imputation", "mean_se", 3)`, but the standard deviation of its
 estimates is `r sg("D", "TWFE imputation", "sd", 3)`. The coverage of its normal
 interval is `r pct(sv("D", "TWFE imputation", "coverage_normal"))`, and the
@@ -501,8 +397,9 @@ covariates. In summary:
 
 ## The scripts and the data
 
-The package contains the scripts and the results, so you can run the checks
-again. We ran the simulation scripts and the comparison scripts only on
+Run `Rscript tools/check-articles.R` in a [repository checkout](https://github.com/farach/fasttrop)
+to recompute the summaries from saved estimates. The per-panel results are
+in the repository. The installed package contains the aggregate summaries. We ran the simulation scripts and the comparison scripts only on
 Windows. GitHub Actions runs the test suite on Linux, macOS, and Windows.
 
 - The folder `inst/validation` of the source package has the simulation

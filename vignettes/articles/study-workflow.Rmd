@@ -8,7 +8,7 @@ description: >
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
 library(fasttrop)
-library(ggplot2)
+source("_setup.R")
 ```
 
 A chain introduces a policy in twelve stores. Six use it for eight months
@@ -42,7 +42,7 @@ penalties and small bootstrap below are for demonstration. For a real
 study, examine timing, covariates and support, choose a tuning strategy
 and plan inference before looking at effects.
 
-```{r store-fit}
+```{r store-fit, warning = FALSE}
 fit <- fasttrop::trop(
   panel, "orders", "treated", "store", "month",
   target = "target", event_time = "event_time",
@@ -54,56 +54,65 @@ diagnostics <- trop_diagnose(fit)
 diagnostics[diagnostics$severity != "info", c("code", "evidence")]
 ```
 
-```{r adoption, fig.alt = "Six stores adopt in month nine and six in month fifteen. Twelve remain untreated."}
-plot(fit, type = "adoption")
-```
-
 ## The average changes sign
 
-Each early store contributes four times as many months as a late store.
-The first estimate gives the early adopters 48 of the 60 store-months.
-The second gives the early adopters six of twelve stores.
+Early adopters supply 48 of 60 store-months. Counting months gives
+(48 × 4 − 12 × 6) / 60 = +2 orders. Counting stores gives both cohorts
+equal weight, so the average is (4 − 6) / 2 = −1 order.
 
 ```{r weighted}
 cells <- trop_effects(fit, "overall", n_boot = 0)
 stores <- trop_effects(fit, "overall", n_boot = 0, weights = "unit")
 per_month <- trop_relative(fit)
 per_store <- trop_relative(fit, weights = "unit")
-data.frame(
-  question = c("Average store-month", "Average store"),
-  orders = c(cells$estimate, stores$estimate),
-  percent = 100 * c(per_month$estimate, per_store$estimate)
-)
 ```
 
-Weighting by store-month gives two additional orders. Weighting by store
-gives one fewer order. The same weights go into each percentage's
-denominator. Orders have a meaningful zero. A percentage would be hard
-to interpret for a centered score or an untreated mean near zero.
+| Average over | Orders | Untreated mean | Change |
+|:--|--:|--:|--:|
+| Store-months | +2 | 117.8 | +1.70% |
+| Stores | −1 | 120.5 | −0.83% |
+
+```{r check-weights, include = FALSE}
+on <- subset(panel, treated == 1)
+base <- with(on, 100 + store + month)
+stopifnot(abs(mean(base) - 117.8) < 1e-8,
+          abs(mean(tapply(base, on$store, mean)) - 120.5) < 1e-8,
+          abs(per_month$estimate - 2 / 117.8) < 1e-8,
+          abs(per_store$estimate + 1 / 120.5) < 1e-8)
+```
+
+The percentage divides the change in orders by the estimated untreated
+mean, using the same weights for both. Orders have a meaningful zero.
+A percentage would be hard to interpret for a centered score or an
+untreated mean near zero.
 
 ## The average rises because six stores leave the sample
 
 Period 0 is the month of adoption. In periods 0 and 1, averaging six
 effects of +4 with six of -6 gives -1. Starting in period 2, the data
 end for the late adopters. The remaining stores still gain four orders
-each. **No store improves with time in this example.** A dash means
-we have no follow-up for that cohort.
+each. **No store improves with time in this example.**
 
-```{r store-event, fig.height = 3.8, fig.alt = "At periods zero and one, twelve stores average a loss of one order. Six remain from period two. Those six gain four orders in every observed month."}
-plot(fit, type = "rollout", window = c(0, 7))
-```
+| Periods | Stores | All available | Same six |
+|:--|--:|--:|--:|
+| 0–1 | 12 | −1 | +4 |
+| 2–7 | 6 | +4 | +4 |
 
-Only early stores contribute after the second month. Compare the same
-stores through all eight months by requesting event times 0 through 7.
-The balanced sample describes early adopters alone. A shorter window of
-0 through 1 retains both groups.
+The last column follows the same six early stores over all eight months.
+All effects are orders per month. A window of 0 through 1 retains both
+cohorts. For a longer rollout, `plot(fit, type = "rollout")` shows the
+cohorts and changing counts period by period.
 
 ```{r balanced-store}
-trop_cells(fit, window = c(0, 7), balance = TRUE)
+event <- trop_effects(fit, n_boot = 0)
 balanced <- trop_effects(fit, window = c(0, 7), balance = TRUE, n_boot = 0)
-balanced
+```
+
+```{r check-balancing, include = FALSE}
 stopifnot(abs(cells$estimate - 2) < 1e-5, abs(stores$estimate + 1) < 1e-5,
-          all(abs(balanced$estimate - 4) < 1e-5))
+          all(event$n_units == c(12, 12, rep(6, 6))),
+          all(abs(event$estimate - c(-1, -1, rep(4, 6))) < 1e-5),
+          all(balanced$n_units == 6), all(abs(balanced$estimate - 4) < 1e-5))
 ```
 
 The data have no random noise. Changing the mix of stores in a bootstrap
@@ -116,11 +125,11 @@ read as evidence of perfect precision.
 
 ```{r store-diagnostics}
 review <- trop_audit(fit)
-review$event_inference[, c("event_time", "n_units", "estimate", "inference")]
-review$diagnostics[review$diagnostics$severity == "warning", c("code", "evidence")]
+subset(review$event_inference, inference != "ok")$event_time
 ```
 
-The 40 draws here illustrate diagnostics. For a study, use enough draws
+Periods 2 through 7 have no usable interval. The 40 draws here illustrate
+diagnostics. For a study, use enough draws
 to check stability and justify the resampling scheme. A larger bootstrap
 cannot supply the missing months of late follow-up.
 
@@ -133,7 +142,7 @@ Eighteen stores never adopt. Three cohorts of six adopt in months 13,
 effect rises by 0.5 sales units per month through period 5, then stays
 flat. The pooled average can still move when the next cohort drops out.
 
-```{r seasonal, fig.height = 4.2, fig.alt = "The pooled and fixed-sample paths differ. The number of stores falls from eighteen to twelve to six."}
+```{r seasonal, warning = FALSE}
 sales <- trop_simulate_rollout(seed = 26)
 seasonal <- fasttrop::trop(
   sales, "sales", "treated", "store", "month",
@@ -141,7 +150,6 @@ seasonal <- fasttrop::trop(
   lambda = c(.1, .1, 1), se = "none",
   control = trop_control(threads = 1, max_iter = 2000)
 )
-plot(seasonal, type = "rollout")
 ```
 
 Because we simulated the outcomes, we can check the estimates against
@@ -152,10 +160,30 @@ estimates will fluctuate even after the true effect stops growing.
 fixed <- trop_effects(seasonal, window = c(0, 11), balance = TRUE)
 early <- subset(sales, treated == 1 & start == 13)
 truth <- with(early, tapply(effect, event_time, mean))
-stopifnot(all(fixed$n_units == 6), all(abs(diff(truth)[6:11]) < 1e-8))
-data.frame(period = fixed$event_time, true_effect = round(as.numeric(truth), 2),
-           estimate = round(fixed$estimate, 2))
 ```
+
+### Estimates fluctuate after the true effect levels off
+
+```{r known-path, echo = FALSE, fig.asp = 0.53, fig.cap = "Monthly sales effects for the same six early adopters. The line shows the effect built into the simulation. Dots show estimates without intervals.", fig.alt = "The true average effect rises by half a unit per month through period 5, then stays at 4.65. The estimates continue to fluctuate from about 4 to 7."}
+path <- data.frame(period = fixed$event_time, estimate = fixed$estimate,
+                   known = as.numeric(truth[as.character(fixed$event_time)]))
+stopifnot(nrow(path) == 12, all(fixed$n_units == 6),
+          all(abs(diff(path$known) - c(rep(.5, 5), rep(0, 6))) < 1e-8),
+          !seasonal$n_nonconverged, !seasonal$n_failed)
+ggplot(path, aes(period, known)) +
+  geom_line(colour = ft_col[["muted"]], linewidth = 1) +
+  geom_point(aes(y = estimate), colour = ft_col[["teal_dark"]], size = 3.1) +
+  annotate("text", x = 8, y = 3.2, label = "Known effect", colour = ft_col[["muted"]]) +
+  annotate("text", x = 7.5, y = 7.55, label = "Estimates", colour = ft_col[["teal_dark"]]) +
+  scale_x_continuous(breaks = 0:11) +
+  scale_y_continuous(limits = c(0, 8), breaks = seq(0, 8, 2)) +
+  labs(x = "Periods since adoption", y = "Sales units per month") +
+  theme(panel.grid.major.x = element_blank())
+```
+
+At period 8 the estimate reaches `r round(path$estimate[9], 2)` sales
+units. The true effect is still `r round(path$known[9], 2)`. Keeping the
+same stores removes changes in composition. It leaves sampling noise.
 
 For examples using observations from actual studies, see the
 [public-data comparisons](empirical.html).
@@ -167,17 +195,24 @@ an untreated comparison. The cohort omission refits without early
 adopters. Neither changes the original fit. A staggered-design warning
 in a refit remains in its detail column.
 
-```{r compare-stores, fig.alt = "Balanced estimates reflect early adopters. Removing early adopters leaves a loss of six orders."}
+```{r compare-stores}
 scenarios <- trop_sensitivity(fit, cohorts = 9, anticipation = 1)
 scenarios[, c("scenario", "estimate", "n_units", "status")]
-plot(scenarios)
+```
+
+Changing to TWFE imputation or allowing one month of anticipation
+leaves the estimate at +2. Dropping the early cohort leaves only the
+six late stores and gives −6. Both warning rows flag the limits of the
+theory for staggered adoption.
+
+```{r scenario-check, include = FALSE}
+stopifnot(all(abs(scenarios$estimate - c(2, -1, 4, 2, -6, 2)) < 1e-5),
+          all(scenarios$n_units == c(12, 12, 6, 12, 6, 12)),
+          all(grepl("staggered", scenarios$detail[scenarios$status == "warning"])))
 ```
 
 ```{r report-stores}
-generics::tidy(fit, conf.int = TRUE)
-generics::glance(fit)
 report <- trop_report(fit, diagnostics, scenarios)
-report$limitations
 trop_export(report, tempfile(fileext = ".qmd"))
 if (requireNamespace("jsonlite", quietly = TRUE)) {
   trop_export(report, tempfile(fileext = ".json"))
@@ -196,10 +231,9 @@ The first two rows below use the same 60 store-months. The final row
 changes only the weights. fasttrop applies the new rule in each bootstrap
 draw so that the interval describes the same question as the point estimate.
 
-```{r chosen-target, fig.alt = "The estimate stays at two orders when the sample is unchanged, then drops to minus one with equal weight per store."}
+```{r chosen-target}
 study <- trop_explain(fit, weights = "unit")
 study$steps
-plot(study)
 stopifnot(abs(trop_report(study)$estimate$estimate + 1) < 1e-5)
 ```
 
@@ -218,9 +252,14 @@ data. A real study may have missing outcomes and uneven prediction errors.
 
 ```{r pre-adoption}
 folds <- trop_backtest(fit, horizon = 2)
-folds[, c("start", "first", "last", "n_donors", "scored", "placebo", "rmse", "status")]
-stopifnot(all(abs(folds$placebo) < 1e-5))
+stopifnot(nrow(folds) == 2, all(folds$status == "ok"),
+          all(abs(folds$placebo) < 1e-8), all(folds$rmse < 1e-8),
+          all(folds$scored == 12), all(folds$n_donors == c(18, 12)))
 ```
+
+Both checks score 12 store-months. The first uses 18 comparison stores
+and the second uses 12. Both placebo effects and prediction errors are
+smaller than 0.00000001 in absolute value.
 
 This example fixes penalties in advance. With cross-validation the model
 retunes on the data available to each fold. The first marked treatment
@@ -238,7 +277,10 @@ identify a donor by name. If a cell loses support the change is unavailable.
 models <- list(store_month = fit)
 audit <- trop_audit(study, horizon = 2, donors = TRUE, models = models)
 audit$review
-head(audit$influence)
+stopifnot(nrow(audit$influence) == 12,
+          all(audit$influence$supported == 60), all(audit$influence$status == "warning"),
+          all(grepl("staggered", audit$influence$detail)),
+          max(abs(audit$influence$change)) < 1e-8)
 audit$comparison[, c("model", "estimate", "target", "reason", "difference")]
 stopifnot(audit$comparison$target[2] == "different")
 if (requireNamespace("jsonlite", quietly = TRUE)) {
@@ -246,6 +288,10 @@ if (requireNamespace("jsonlite", quietly = TRUE)) {
   basename(files)
 }
 ```
+
+All 12 omissions retain 60 store-months. The largest absolute change is
+below 0.00000001 orders. The refits still carry the staggered-design
+warning. Inspect `audit$influence$detail` for its text.
 
 The comparison with the original fit gives two estimates on the same
 observations, with different weights. The table withholds a difference

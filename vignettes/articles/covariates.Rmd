@@ -7,7 +7,6 @@ description: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
-source("_setup.R")
 val <- function(file) {
   utils::read.csv(system.file("validation", file, package = "fasttrop"))
 }
@@ -151,7 +150,7 @@ differences from reference A are larger because CLARABEL is less accurate.
 The tests in `tests/testthat/test-oracle-covariates.R` make sure of these
 results with each change to the code.
 
-### A simulation with a known effect
+### Adjustment removes most of the bias in this simulation
 
 The simulation has 200 panels with 40 units and 16 periods. Ten units get the
 treatment in the last 4 periods. The true effect is 1.
@@ -162,27 +161,6 @@ treatment, except for noise. In the last 4 periods, it increases with the
 exposure of each unit. The treated units have a larger exposure. The script
 `inst/validation/covariates.R` has the details.
 
-```{r sim-fig, echo = FALSE, fig.asp = 0.5, fig.cap = "The bias and the RMSE of each method without covariates and with covariates. The true effect is 1. Each estimate uses the same 200 panels.", fig.alt = "A dot chart with two panels. Without covariates, the bias of TWFE imputation, TROP local, and TROP global is approximately 1.45 to 1.48, and the RMSE is approximately 1.6. With covariates, all biases are near 0. The RMSE is 0.45 for TWFE imputation and from 0.23 to 0.28 for TROP."}
-d <- sim
-d$estimator <- sub("_.*", "", d$method)
-d$estimator <- factor(c(twfe = "TWFE imputation", local = "TROP local",
-                        global = "TROP global")[d$estimator],
-                      levels = c("TROP global", "TROP local", "TWFE imputation"))
-d$covariates <- ifelse(grepl("_joint", d$method), "With covariates, joint",
-                       ifelse(grepl("_resid", d$method), "With covariates, residualize",
-                              "Without covariates"))
-long <- rbind(data.frame(d[c("estimator", "covariates")], measure = "Bias", value = d$bias),
-              data.frame(d[c("estimator", "covariates")], measure = "RMSE", value = d$rmse))
-ggplot(long, aes(value, estimator, colour = covariates, shape = covariates)) +
-  geom_vline(xintercept = 0, colour = ft_col[["grey"]]) +
-  geom_point(size = 3) +
-  facet_wrap(~measure) +
-  scale_colour_manual(values = c(`Without covariates` = ft_col[["coral"]],
-                                 `With covariates, joint` = ft_col[["teal"]],
-                                 `With covariates, residualize` = ft_col[["teal_light"]])) +
-  labs(x = NULL, y = NULL)
-```
-
 ```{r sim-table, echo = FALSE}
 nm <- c(twfe = "TWFE imputation", twfe_joint = "TWFE imputation, covariates",
         local = "TROP local", local_joint = "TROP local, joint",
@@ -192,12 +170,13 @@ knitr::kable(data.frame(
   Method = nm[sim$method],
   `Bias (Monte Carlo SE)` = sprintf("%s (%s)", f3(sim$bias), f3(sim$mc_se_bias)),
   RMSE = f3(sim$rmse),
-  `Coverage, normal interval` = f3(sim$coverage_normal),
+  `Normal coverage` = sprintf("%.1f%%", 100 * sim$coverage_normal),
   `Mean of phi` = ifelse(is.na(sim$mean_phi), "", f3(sim$mean_phi)),
-  check.names = FALSE), align = "lrrrr")
+  check.names = FALSE), align = "lrrrr", row.names = FALSE)
 ```
 
-Without covariates, all three methods have a large bias. The pre-periods do
+The local estimate has a bias of `r f3(s("local", "bias"))` without the
+covariate and `r f3(s("local_joint", "bias"))` with joint adjustment. The pre-periods do
 not show the shock, so the weights cannot remove it. With covariates, the bias
 of each method is less than two Monte Carlo standard errors. The mean of
 \(\phi\) is near the true value of 1.

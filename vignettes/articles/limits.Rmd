@@ -67,7 +67,7 @@ fasttrop also keeps the tuning parameters fixed in the bootstrap. Thus, the
 interval does not include the variation that comes from the selection of the
 tuning parameters.
 
-### Different trends can leave some bias
+### TROP reduces bias when selection favors steep trends in this simulation
 
 TROP calculates the outcomes without the treatment from the untreated cells.
 In our simulation B, the selection favored units with larger trends. TROP
@@ -79,7 +79,7 @@ In simulation A, a random draw selects the treated units. In simulation B, the
 selection favors the units with the largest trends. The true effect is 1 in
 both simulations.
 
-```{r bias-fig, fig.asp = 0.5, fig.cap = "Bias of three estimators, with 200 simulated panels in each simulation. In simulation A, a random draw selects the treated units. In simulation B, the selection favors the units with the largest trends. The bars show two Monte Carlo standard errors.", fig.alt = "A dot chart in two panels. In simulation A, the bias is -0.10 for TWFE imputation, -0.04 for TROP local, and -0.03 for TROP global. In simulation B, the bias is 1.20 for TWFE imputation, 0.64 for TROP local, and 0.37 for TROP global."}
+```{r bias-fig, fig.asp = 0.54, fig.cap = "Bias of three estimators, with 200 simulated panels in each simulation. In simulation A, a random draw selects the treated units. In simulation B, the selection favors the units with the largest trends. The bars extend two Monte Carlo standard errors on either side of the mean bias.", fig.alt = "A dot chart in two panels. In simulation A, the bias is -0.10 for TWFE imputation, -0.04 for TROP local, and -0.03 for TROP global. In simulation B, the bias is 1.20 for TWFE imputation, 0.64 for TROP local, and 0.37 for TROP global."}
 read_summary <- function(design) {
   utils::read.csv(system.file("validation", sprintf("known-truth-summary-%s.csv", design),
                               package = "fasttrop"))
@@ -93,15 +93,15 @@ sims$is_trop <- sims$method != "TWFE imputation"
 
 ggplot(sims, aes(bias, method, colour = is_trop)) +
   geom_vline(xintercept = 0, colour = ft_col[["muted"]], linewidth = 0.5) +
-  geom_errorbarh(aes(xmin = bias - 2 * mc_se_bias, xmax = bias + 2 * mc_se_bias),
-                 height = 0.25, linewidth = 0.7) +
+  geom_errorbar(aes(xmin = bias - 2 * mc_se_bias, xmax = bias + 2 * mc_se_bias),
+                orientation = "y", width = 0.25, linewidth = 0.7) +
   geom_point(size = 3.6) +
   geom_text(aes(x = bias + 2 * mc_se_bias + 0.05, label = sprintf("%.2f", bias)),
-            hjust = 0, size = 3.8, show.legend = FALSE) +
+            hjust = 0, size = 4, colour = ft_col[["ink"]], show.legend = FALSE) +
   facet_wrap(~simulation, nrow = 1) +
   scale_colour_manual(values = c(`TRUE` = ft_col[["teal"]], `FALSE` = ft_col[["coral"]]),
                       guide = "none") +
-  scale_x_continuous(breaks = c(0, 0.5, 1), expand = expansion(add = c(0.05, 0.3))) +
+  scale_x_continuous(breaks = c(0, 0.5, 1), expand = expansion(add = c(0.05, 0.46))) +
   labs(x = "Bias (the true effect is 1)", y = NULL) +
   theme(panel.grid.major.y = element_blank(), panel.spacing = unit(2, "lines"))
 ```
@@ -144,7 +144,7 @@ e_cover <- max(sv("E", "twfe_imputation", "coverage_normal"),
                sv("E", "local", "coverage_normal"), sv("E", "local", "coverage_percentile"))
 ```
 
-[Hull (2026)](https://arxiv.org/abs/2610.39995) compares a conventional TWFE
+[Hull (2026)](https://arxiv.org/pdf/2610.39995v2) compares a conventional TWFE
 regression with two modern estimators in real studies. In a staggered design,
 the regression can give negative weights to some effects. TWFE imputation, the
 special case of TROP in fasttrop, gives the weight 1 to each treated cell. The
@@ -232,7 +232,7 @@ These limits apply to fasttrop 0.3.0:
 2. Compare TROP with TWFE imputation. The article
    [How to read your results](read-your-results.html) shows how.
 3. In a staggered design, also compare TROP with a modern estimator from
-   another package. [Hull (2026)](https://arxiv.org/abs/2610.39995) recommends
+   another package. [Hull (2026)](https://arxiv.org/pdf/2610.39995v2) recommends
    this comparison for each application. fasttrop does not have an estimator
    that averages the DiD estimates of each cohort and period.
 4. Make sure that the design that fasttrop reports is the design that you

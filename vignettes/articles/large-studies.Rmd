@@ -200,7 +200,9 @@ draws.
 
 The column `n_draws` gives the number of draws with a value for each group. A
 group has no value in a draw if the draw has no treated cell of the group.
-The band uses only the draws with a value for all groups. The last lines of
+The band uses only draws with a value for all groups. Check the
+`inference` column. Periods with negligible variation have no interval
+and do not contribute to the simultaneous maximum. The last lines of
 the print show this number.
 
 Many draws can have no value for a group, for example for a small cohort.

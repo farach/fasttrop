@@ -297,6 +297,18 @@ main figcaption {
 
 main table {
   font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keep numeric columns and their headers together on narrow screens. */
+.template-article main table.table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.template-article main table.table td[align="right"] {
+  white-space: nowrap;
 }
 
 @media (max-width: 576px) {
@@ -307,6 +319,12 @@ main table {
 
 main .table > :not(caption) > * > * {
   padding: 0.45rem 0.6rem;
+}
+
+@media (max-width: 576px) {
+  .template-article main .table > :not(caption) > * > * {
+    padding: 0.4rem 0.35rem;
+  }
 }
 
 .glossary dt {

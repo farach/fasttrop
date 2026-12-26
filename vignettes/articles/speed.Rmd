@@ -7,7 +7,6 @@ description: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
-source("_setup.R")
 bench <- function(file) {
   utils::read.csv(system.file("bench", file, package = "fasttrop"))
 }
@@ -50,7 +49,11 @@ estimate <- function(svd) {
 abs(estimate("auto") - estimate("full"))
 ```
 
-## R implementations
+## Four threads cut the local fit time by about 70% on the larger panel
+
+These are historical measurements of fasttrop 0.4.0 and 0.5.0 on Windows.
+They do not measure the current release. Compare implementations within
+a row, holding the task and panel size fixed.
 
 Takuma Iwasaki [reported the new C++ solver in cfcompare](https://github.com/farach/fasttrop/issues/11).
 We reran the comparison on the two original panels with both versions of
@@ -72,16 +75,6 @@ labels <- c("fasttrop 0.4.0 (C, 1 thread)" = "fasttrop 0.4.0",
 r <- subset(ref, implementation %in% names(labels) & method != "Leave-one-out score")
 r$build <- factor(labels[r$implementation], levels = rev(unname(labels)))
 r$method <- factor(r$method, levels = c("Local ATT", "Global ATT"))
-```
-
-```{r speed-fig, fig.asp = 0.66, fig.cap = "Median time per ATT in milliseconds on Windows. Each panel has its own horizontal scale. All runs used one thread unless labeled otherwise.", fig.alt = "Dot plots show shorter times for fasttrop 0.5.0 than for 0.4.0 and both cfcompare builds. Four threads reduce local fit times further. The table below gives each measurement."}
-ggplot(r, aes(1000 * seconds, build, colour = size, shape = size)) +
-  geom_point(size = 3.3) +
-  facet_wrap(~method, scales = "free_x") +
-  scale_x_continuous(limits = c(0, NA)) +
-  scale_colour_manual(values = c(ft_col[["teal_dark"]], ft_col[["coral"]])) +
-  labs(x = "Milliseconds", y = NULL, colour = "Panel", shape = "Panel") +
-  theme(axis.text.y = element_text(size = 11))
 ```
 
 ```{r r-times}
@@ -106,7 +99,7 @@ The local comparison uses `convention = "paper"` in cfcompare. For the
 global block fit, `convention = "python"` gives both packages the same
 time center. The largest absolute difference in ATT between fasttrop
 0.5.0 and either cfcompare build was
-`r format(max(r$abs_difference), digits = 3)`. The two versions of
+`r format(max(r$abs_difference[startsWith(r$implementation, "cfcompare")]), digits = 3)`. The two versions of
 fasttrop agreed within `1e-12` on these panels.
 
 ## Python implementations

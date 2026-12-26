@@ -16,8 +16,8 @@ Key points
 - `trop_effects()` gives the mean effect of a group of treated cells. A group
   can be all cells with the same event time. The event time is the number of
   periods since the treatment started.
-- The band of `trop_effects()` covers all groups together. An interval covers
-  one group only.
+- A pointwise interval addresses one group. A simultaneous band addresses
+  the groups with usable band limits together.
 - The argument `target` keeps some treated cells out of the estimate. Use it
   when the treatment is not complete in those cells.
 - Use `trop_boot_rows()` to draw the same units for all tests.
@@ -46,13 +46,14 @@ Thus, `trop()` gives a warning message for a staggered design. This article
 hides that message. Read the article [What TROP can and cannot
 do](limits.html) before you use a staggered design.
 
-To keep the build fast, the fit uses fixed tuning parameters. The bootstrap
-has 100 draws. A real analysis must use more draws.
+To keep the build fast, the fit uses fixed tuning parameters. The event study uses
+1,000 unit bootstrap draws. Check the number of complete draws and repeat
+with another seed before drawing conclusions.
 
 ```{r fit, warning = FALSE}
 lambda <- c(time = 0.2, unit = 0.5, nn = 0.5)
 fit <- trop(panel, outcome = "y", treatment = "d", unit = "unit", time = "time",
-            lambda = lambda, n_boot = 100, seed = 1)
+            lambda = lambda, n_boot = 1000, seed = 1)
 fit
 ```
 
@@ -73,28 +74,45 @@ The column `n_draws` gives the number of draws with a value for the group. The
 function uses the bootstrap draws of the fit. Thus, the draws of all groups come from the same resamples of units.
 This is necessary for the band.
 
-Compare `n_cells` across the rows. Units that
-start treatment late can contribute to the first event time but not the last.
+### Only four units remain by period 4
 
-```{r effects-fig, echo = FALSE, fig.asp = 0.55, fig.cap = "The effect for each event time of the practice panel. The points are the estimates, the thick bars are the 95% intervals for one event time, and the light band covers all event times together. The dashed line is the true effect of 1.", fig.alt = "A chart with the event time on the horizontal axis and the estimated effect on the vertical axis. Teal points show the estimate for each event time. Thick teal bars show the interval for each point. A wider light teal band shows the simultaneous band. A dashed grey line marks the true effect of 1."}
+The true effect is one in every period. The last estimate is especially
+uncertain because only four of the original twelve units contribute.
+The numbers below each period count the units that still contribute.
+
+```{r effects-fig, echo = FALSE, fig.asp = 0.61, fig.cap = "Each dot estimates the effect in one period. Thick strokes give pointwise 95% intervals. Thin capped strokes show the simultaneous 95% limits. The dashed line marks the true effect of one.", fig.alt = "The sample falls from 12 units to 4. In period 4 the pointwise interval excludes zero while the simultaneous interval crosses zero. All five simultaneous intervals include the true effect of one."}
 df <- as.data.frame(ev)
+stopifnot(all(df$n_units == c(12, 8, 7, 6, 4)), all(df$inference == "ok"),
+          all(df$band.low <= 1 & df$band.high >= 1),
+          df$conf.low[5] > 0, df$band.low[5] < 0)
 ggplot(df, aes(event_time, estimate)) +
-  geom_hline(yintercept = 1, colour = ft_col[["muted"]], linewidth = 0.6, linetype = "22") +
-  geom_ribbon(aes(ymin = band.low, ymax = band.high), fill = ft_col[["teal_light"]], alpha = 0.45) +
-  geom_linerange(aes(ymin = conf.low, ymax = conf.high), colour = ft_col[["teal"]], linewidth = 1.3) +
-  geom_point(colour = ft_col[["teal_dark"]], size = 3) +
-  scale_x_continuous(breaks = df$event_time) +
-  labs(x = "Event time (periods since the start of the treatment)", y = "Effect")
+  geom_hline(yintercept = 0, colour = ft_col[["muted"]]) +
+  geom_hline(yintercept = 1, colour = ft_col[["muted"]], linetype = "22") +
+  geom_errorbar(aes(ymin = band.low, ymax = band.high), width = .22,
+                linewidth = .8, colour = ft_col[["teal_dark"]]) +
+  geom_linerange(aes(ymin = conf.low, ymax = conf.high),
+                 colour = ft_col[["teal"]], linewidth = 3.5) +
+  geom_point(shape = 21, fill = "white", colour = ft_col[["teal_dark"]], size = 3) +
+  scale_x_continuous(breaks = df$event_time,
+                     labels = paste0(df$event_time, "\nn = ", df$n_units)) +
+  labs(x = "Periods since adoption", y = "Estimated effect") +
+  theme(panel.grid.major.x = element_blank())
 ```
 
-Use the band to read the pattern of effects over time. If the band excludes 0
-at every event time, then you have evidence for an effect at every event
-time. An interval for one event time gives no such evidence. If you compare
-many intervals, one of them can exclude 0 by chance.
+For period 4 alone, the 95% interval runs from
+`r sprintf("%.2f", df$conf.low[5])` to `r sprintf("%.2f", df$conf.high[5])`.
+For a claim across all five periods, use the simultaneous limits. They run
+from `r sprintf("%.2f", df$band.low[5])` to `r sprintf("%.2f", df$band.high[5])`
+in period 4 and include zero. The data leave room for a positive effect
+there, but the joint comparison cannot rule out zero.
 
-The band is a sup-t band. Its critical value is a quantile of the largest
-absolute standardized draw over the groups. With few draws, this quantile can
-change substantially with the seed. With one group, the band columns are `NA`.
+The sup-t band uses the largest absolute standardized deviation across
+eligible periods in each complete draw. Here `r attr(ev, "n_complete")`
+of 1,000 draws have estimates for all five periods. The pointwise
+intervals use each period's available draws. A missing band limit means
+that simultaneous inference is unavailable for that row. This can happen
+with too few complete draws, a single group, or negligible variation.
+The [rollout example](study-workflow.html) shows why that matters.
 
 ## Keep cells out of the estimate
 
@@ -123,6 +141,9 @@ Choose the target before you examine the outcomes. Record which treated
 cells it includes and why they answer your question.
 
 ## Adjust the p-values of many tests
+
+The remaining examples use 100 draws to illustrate the mechanics. The
+resulting p-values have limited precision.
 
 A test for one event time is not enough when you test many event times or
 many outcomes. With many tests, one of them can be significant by chance.
