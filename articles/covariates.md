@@ -140,7 +140,7 @@ The differences from reference A are larger because CLARABEL is less
 accurate. The tests in `tests/testthat/test-oracle-covariates.R` make
 sure of these results with each change to the code.
 
-### A simulation with a known effect
+### Adjustment removes most of the bias in this simulation
 
 The simulation has 200 panels with 40 units and 16 periods. Ten units
 get the treatment in the last 4 periods. The true effect is 1.
@@ -152,31 +152,22 @@ increases with the exposure of each unit. The treated units have a
 larger exposure. The script `inst/validation/covariates.R` has the
 details.
 
-![A dot chart with two panels. Without covariates, the bias of TWFE
-imputation, TROP local, and TROP global is approximately 1.45 to 1.48,
-and the RMSE is approximately 1.6. With covariates, all biases are near
-0. The RMSE is 0.45 for TWFE imputation and from 0.23 to 0.28 for
-TROP.](covariates_files/figure-html/sim-fig-1.png)
+| Method | Bias (Monte Carlo SE) | RMSE | Normal coverage | Mean of phi |
+|:---|---:|---:|---:|---:|
+| TWFE imputation | 1.475 (0.053) | 1.657 | 40.0% |  |
+| TWFE imputation, covariates | 0.037 (0.032) | 0.451 | 91.0% | 0.997 |
+| TROP local | 1.448 (0.047) | 1.592 | 36.5% |  |
+| TROP local, joint | 0.010 (0.016) | 0.230 | 96.0% | 0.996 |
+| TROP local, residualize | 0.007 (0.018) | 0.261 | 96.5% | 0.997 |
+| TROP global | 1.449 (0.047) | 1.594 | 36.5% |  |
+| TROP global, joint | 0.005 (0.019) | 0.267 | 91.0% | 0.995 |
+| TROP global, residualize | -0.004 (0.020) | 0.279 | 93.0% | 0.997 |
 
-The bias and the RMSE of each method without covariates and with
-covariates. The true effect is 1. Each estimate uses the same 200
-panels.
-
-|  | Method | Bias (Monte Carlo SE) | RMSE | Coverage, normal interval | Mean of phi |
-|:---|:---|---:|---:|---:|---:|
-| twfe | TWFE imputation | 1.475 (0.053) | 1.657 | 0.400 |  |
-| twfe_joint | TWFE imputation, covariates | 0.037 (0.032) | 0.451 | 0.910 | 0.997 |
-| local | TROP local | 1.448 (0.047) | 1.592 | 0.365 |  |
-| local_joint | TROP local, joint | 0.010 (0.016) | 0.230 | 0.960 | 0.996 |
-| local_resid | TROP local, residualize | 0.007 (0.018) | 0.261 | 0.965 | 0.997 |
-| global | TROP global | 1.449 (0.047) | 1.594 | 0.365 |  |
-| global_joint | TROP global, joint | 0.005 (0.019) | 0.267 | 0.910 | 0.995 |
-| global_resid | TROP global, residualize | -0.004 (0.020) | 0.279 | 0.930 | 0.997 |
-
-Without covariates, all three methods have a large bias. The pre-periods
-do not show the shock, so the weights cannot remove it. With covariates,
-the bias of each method is less than two Monte Carlo standard errors.
-The mean of $`\phi`$ is near the true value of 1.
+The local estimate has a bias of 1.448 without the covariate and 0.010
+with joint adjustment. The pre-periods do not show the shock, so the
+weights cannot remove it. With covariates, the bias of each method is
+less than two Monte Carlo standard errors. The mean of $`\phi`$ is near
+the true value of 1.
 
 With covariates, TROP local with `"joint"` had an RMSE of 0.230. TWFE
 imputation with covariates had an RMSE of 0.451. TROP also uses its

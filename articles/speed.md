@@ -37,9 +37,13 @@ estimate <- function(svd) {
 abs(estimate("auto") - estimate("full"))
 ```
 
-    ## [1] 1.121325e-14
+    ## [1] 1.088019e-14
 
-## R implementations
+## Four threads cut the local fit time by about 70% on the larger panel
+
+These are historical measurements of fasttrop 0.4.0 and 0.5.0 on
+Windows. They do not measure the current release. Compare
+implementations within a row, holding the task and panel size fixed.
 
 Takuma Iwasaki [reported the new C++ solver in
 cfcompare](https://github.com/farach/fasttrop/issues/11). We reran the
@@ -49,14 +53,6 @@ We timed the complete
 each R package, including data preparation. Each number is a median of
 five runs after one warm-up. We used time decay 0.3, unit decay 0.8 and
 a nuclear-norm penalty of 0.5, with no cross-validation or bootstrap.
-
-![Dot plots show shorter times for fasttrop 0.5.0 than for 0.4.0 and
-both cfcompare builds. Four threads reduce local fit times further. The
-table below gives each
-measurement.](speed_files/figure-html/speed-fig-1.png)
-
-Median time per ATT in milliseconds on Windows. Each panel has its own
-horizontal scale. All runs used one thread unless labeled otherwise.
 
 | Task | Panel | fasttrop 0.4.0 | fasttrop 0.5.0 | fasttrop 0.5.0, 4 threads | cfcompare 0.2.2 | cfcompare 0.2.2.9000 |
 |:---|:---|:---|:---|:---|:---|:---|

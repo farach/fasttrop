@@ -284,12 +284,12 @@ res <- trop_effects(fit, by = list(att = "overall", event = "event_time",
                     boot_rows = rows, checkpoint = ck, progress = TRUE)
 #> Bootstrap: 100 draws with 4 thread(s). 0 draw(s) are done.
 #> Bootstrap draws: 16 of 100 done. Time: 0 s. Time left: about 2 s.
-#> Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 1 s.
+#> Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 2 s.
 #> Bootstrap draws: 48 of 100 done. Time: 1 s. Time left: about 1 s.
-#> Bootstrap draws: 64 of 100 done. Time: 1 s. Time left: about 1 s.
-#> Bootstrap draws: 80 of 100 done. Time: 2 s. Time left: about 0 s.
+#> Bootstrap draws: 64 of 100 done. Time: 2 s. Time left: about 1 s.
+#> Bootstrap draws: 80 of 100 done. Time: 2 s. Time left: about 1 s.
 #> Bootstrap draws: 96 of 100 done. Time: 2 s. Time left: about 0 s.
-#> Bootstrap draws: 100 of 100 done. Time: 2 s. Time left: about 0 s.
+#> Bootstrap draws: 100 of 100 done. Time: 3 s. Time left: about 0 s.
 res$event
 #> TROP effects by event time
 #>   The event times come from `event_time` of the fit.
@@ -318,8 +318,10 @@ error. It does not use the old draws.
 
 The column `n_draws` gives the number of draws with a value for each
 group. A group has no value in a draw if the draw has no treated cell of
-the group. The band uses only the draws with a value for all groups. The
-last lines of the print show this number.
+the group. The band uses only draws with a value for all groups. Check
+the `inference` column. Periods with negligible variation have no
+interval and do not contribute to the simultaneous maximum. The last
+lines of the print show this number.
 
 Many draws can have no value for a group, for example for a small
 cohort. Then you can make the draws with the cohort of each unit as

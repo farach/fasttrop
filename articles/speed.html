@@ -138,11 +138,15 @@ your data, keep the tuning parameters and seed fixed.</p>
 <span>  <span class="va">fit</span><span class="op">$</span><span class="va">estimate</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">estimate</span><span class="op">(</span><span class="st">"auto"</span><span class="op">)</span> <span class="op">-</span> <span class="fu">estimate</span><span class="op">(</span><span class="st">"full"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 1.121325e-14</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 1.088019e-14</span></span></code></pre>
 </div>
 <div class="section level2">
-<h2 id="r-implementations">R implementations<a class="anchor" aria-label="anchor" href="#r-implementations"></a>
+<h2 id="four-threads-cut-the-local-fit-time-by-about-70-on-the-larger-panel">Four threads cut the local fit time by about 70% on the larger
+panel<a class="anchor" aria-label="anchor" href="#four-threads-cut-the-local-fit-time-by-about-70-on-the-larger-panel"></a>
 </h2>
+<p>These are historical measurements of fasttrop 0.4.0 and 0.5.0 on
+Windows. They do not measure the current release. Compare
+implementations within a row, holding the task and panel size fixed.</p>
 <p>Takuma Iwasaki <a href="https://github.com/farach/fasttrop/issues/11" class="external-link">reported the new C++
 solver in cfcompare</a>. We reran the comparison on the two original
 panels with both versions of that solver. We timed the complete
@@ -150,12 +154,6 @@ panels with both versions of that solver. We timed the complete
 Each number is a median of five runs after one warm-up. We used time
 decay 0.3, unit decay 0.8 and a nuclear-norm penalty of 0.5, with no
 cross-validation or bootstrap.</p>
-<div class="figure">
-<img src="speed_files/figure-html/speed-fig-1.png" class="r-plt" alt="Dot plots show shorter times for fasttrop 0.5.0 than for 0.4.0 and both cfcompare builds. Four threads reduce local fit times further. The table below gives each measurement." width="720"><p class="caption">
-Median time per ATT in milliseconds on Windows. Each panel has its own
-horizontal scale. All runs used one thread unless labeled otherwise.
-</p>
-</div>
 <table class="table">
 <caption>Median milliseconds per call</caption>
 <colgroup>

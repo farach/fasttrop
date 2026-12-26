@@ -312,7 +312,7 @@ is less accurate. The tests in
 results with each change to the code.</p>
 </div>
 <div class="section level3">
-<h3 id="a-simulation-with-a-known-effect">A simulation with a known effect<a class="anchor" aria-label="anchor" href="#a-simulation-with-a-known-effect"></a>
+<h3 id="adjustment-removes-most-of-the-bias-in-this-simulation">Adjustment removes most of the bias in this simulation<a class="anchor" aria-label="anchor" href="#adjustment-removes-most-of-the-bias-in-this-simulation"></a>
 </h3>
 <p>The simulation has 200 panels with 40 units and 16 periods. Ten units
 get the treatment in the last 4 periods. The true effect is 1.</p>
@@ -325,101 +325,84 @@ The covariate is 0 before the treatment, except for noise. In the last 4
 periods, it increases with the exposure of each unit. The treated units
 have a larger exposure. The script
 <code>inst/validation/covariates.R</code> has the details.</p>
-<div class="figure">
-<img src="covariates_files/figure-html/sim-fig-1.png" class="r-plt" alt="A dot chart with two panels. Without covariates, the bias of TWFE imputation, TROP local, and TROP global is approximately 1.45 to 1.48, and the RMSE is approximately 1.6. With covariates, all biases are near 0. The RMSE is 0.45 for TWFE imputation and from 0.23 to 0.28 for TROP." width="720"><p class="caption">
-The bias and the RMSE of each method without covariates and with
-covariates. The true effect is 1. Each estimate uses the same 200
-panels.
-</p>
-</div>
 <table class="table">
 <colgroup>
-<col width="12%">
+<col width="33%">
 <col width="26%">
-<col width="20%">
-<col width="5%">
-<col width="24%">
-<col width="11%">
+<col width="7%">
+<col width="19%">
+<col width="14%">
 </colgroup>
 <thead><tr class="header">
-<th align="left"></th>
 <th align="left">Method</th>
 <th align="right">Bias (Monte Carlo SE)</th>
 <th align="right">RMSE</th>
-<th align="right">Coverage, normal interval</th>
+<th align="right">Normal coverage</th>
 <th align="right">Mean of phi</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">twfe</td>
 <td align="left">TWFE imputation</td>
 <td align="right">1.475 (0.053)</td>
 <td align="right">1.657</td>
-<td align="right">0.400</td>
+<td align="right">40.0%</td>
 <td align="right"></td>
 </tr>
 <tr class="even">
-<td align="left">twfe_joint</td>
 <td align="left">TWFE imputation, covariates</td>
 <td align="right">0.037 (0.032)</td>
 <td align="right">0.451</td>
-<td align="right">0.910</td>
+<td align="right">91.0%</td>
 <td align="right">0.997</td>
 </tr>
 <tr class="odd">
-<td align="left">local</td>
 <td align="left">TROP local</td>
 <td align="right">1.448 (0.047)</td>
 <td align="right">1.592</td>
-<td align="right">0.365</td>
+<td align="right">36.5%</td>
 <td align="right"></td>
 </tr>
 <tr class="even">
-<td align="left">local_joint</td>
 <td align="left">TROP local, joint</td>
 <td align="right">0.010 (0.016)</td>
 <td align="right">0.230</td>
-<td align="right">0.960</td>
+<td align="right">96.0%</td>
 <td align="right">0.996</td>
 </tr>
 <tr class="odd">
-<td align="left">local_resid</td>
 <td align="left">TROP local, residualize</td>
 <td align="right">0.007 (0.018)</td>
 <td align="right">0.261</td>
-<td align="right">0.965</td>
+<td align="right">96.5%</td>
 <td align="right">0.997</td>
 </tr>
 <tr class="even">
-<td align="left">global</td>
 <td align="left">TROP global</td>
 <td align="right">1.449 (0.047)</td>
 <td align="right">1.594</td>
-<td align="right">0.365</td>
+<td align="right">36.5%</td>
 <td align="right"></td>
 </tr>
 <tr class="odd">
-<td align="left">global_joint</td>
 <td align="left">TROP global, joint</td>
 <td align="right">0.005 (0.019)</td>
 <td align="right">0.267</td>
-<td align="right">0.910</td>
+<td align="right">91.0%</td>
 <td align="right">0.995</td>
 </tr>
 <tr class="even">
-<td align="left">global_resid</td>
 <td align="left">TROP global, residualize</td>
 <td align="right">-0.004 (0.020)</td>
 <td align="right">0.279</td>
-<td align="right">0.930</td>
+<td align="right">93.0%</td>
 <td align="right">0.997</td>
 </tr>
 </tbody>
 </table>
-<p>Without covariates, all three methods have a large bias. The
-pre-periods do not show the shock, so the weights cannot remove it. With
-covariates, the bias of each method is less than two Monte Carlo
-standard errors. The mean of
+<p>The local estimate has a bias of 1.448 without the covariate and
+0.010 with joint adjustment. The pre-periods do not show the shock, so
+the weights cannot remove it. With covariates, the bias of each method
+is less than two Monte Carlo standard errors. The mean of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>
 is near the true value of 1.</p>
 <p>With covariates, TROP local with <code>"joint"</code> had an RMSE of

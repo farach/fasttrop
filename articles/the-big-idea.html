@@ -130,6 +130,9 @@ treatment changed an outcome, for example wages or jobs.</p>
 an outcome for many units in many periods. The figure shows panel data
 as a grid. Each row is a unit, and each column is a period. A cell is
 one unit in one period.</p>
+<div class="section level3">
+<h3 id="when-units-start-and-stop-determines-the-design">When units start and stop determines the design<a class="anchor" aria-label="anchor" href="#when-units-start-and-stop-determines-the-design"></a>
+</h3>
 <div class="figure">
 <img src="the-big-idea_files/figure-html/designs-1.png" class="r-plt" alt="Three grids of 8 units by 12 periods. In the block design, the last 3 units are treated in the last 4 periods. In the staggered design, 3 units start the treatment in different periods and stay treated. In the general design, the treatment also stops for some units." width="720"><p class="caption">
 Three treatment designs. The coral cells are treated cells, and the teal
@@ -145,6 +148,7 @@ and they stay treated.</li>
 <li>In a general design, the treatment can also stop.</li>
 </ul>
 </div>
+</div>
 <div class="section level2">
 <h2 id="the-outcome-we-cannot-see">The outcome we cannot see<a class="anchor" aria-label="anchor" href="#the-outcome-we-cannot-see"></a>
 </h2>
@@ -158,15 +162,16 @@ outcome without the treatment from the untreated cells. The effect for a
 treated cell is the difference between the observed outcome and the
 calculated outcome. The mean of these effects over all treated cells is
 the average treatment effect on the treated (ATT).</p>
+<div class="section level3">
+<h3 id="the-gap-after-period-15-estimates-the-treatment-effect">The gap after period 15 estimates the treatment effect<a class="anchor" aria-label="anchor" href="#the-gap-after-period-15-estimates-the-treatment-effect"></a>
+</h3>
 <div class="figure">
 <img src="the-big-idea_files/figure-html/missing-outcome-1.png" class="r-plt" alt="A line chart of the mean outcome of the 6 treated units over 20 periods. Until period 15, the observed outcome and the outcome without the treatment are the same line. From period 16, the observed outcome is approximately 1 higher than the dashed line. The TROP estimates of the outcome without the treatment are dots near the dashed line." width="720"><p class="caption">
-One simulated practice panel with a true effect of 1. A random draw
-selected the treated units. Practice data has the outcome without the
-treatment (dashed line). TROP calculates this outcome from the untreated
-cells (dots). The gap between the solid line and the dots is the
-estimated effect. The chart shows the idea. It is not evidence about
-other data.
+Means for six simulated units. The solid line is observed, the dashed
+line is the true untreated mean, and the dots are untreated predictions.
+The gap between the solid line and the dots estimates the effect.
 </p>
+</div>
 </div>
 </div>
 <div class="section level2">
@@ -217,15 +222,15 @@ period, and hidden patterns. A penalty controls the number of hidden
 patterns in the fit. This model adds a factor model to the model of
 TWFE.</li>
 </ol>
+<div class="section level3">
+<h3 id="nearby-periods-and-similar-units-count-more-in-this-fit">Nearby periods and similar units count more in this fit<a class="anchor" aria-label="anchor" href="#nearby-periods-and-similar-units-count-more-in-this-fit"></a>
+</h3>
 <div class="figure">
 <img src="the-big-idea_files/figure-html/weights-1.png" class="r-plt" alt="A grid of 30 units by 20 periods. The top row is the treated unit of the target cell, and its cell in period 16 is coral. The other rows are in order of similarity to this unit. The color is darkest in the top rows and near period 16. It becomes lighter for less similar units and for periods farther from period 16. The other treated cells are pale coral and have no weight." width="720"><p class="caption">
-The weights for one treated cell (coral) of the practice panel. Darker
-cells get more weight. The top row is the treated unit of this cell. The
-other rows are in order of similarity to it, with the most similar units
-at the top. Periods near the treated period also get more weight, before
-and after it. Treated cells get no weight. For this figure, the tuning
-parameters are time = 0.3 and unit = 1. In a real analysis,
-cross-validation selects them.
+For the outlined cell in period 16, darker shading means more weight.
+Rows run from most to least similar. Coral cells are treated and carry
+no weight. This illustration fixes time decay at 0.3 and unit decay at
+1.
 </p>
 </div>
 <p>Each part has a tuning parameter. Cross-validation selects the three
@@ -240,6 +245,7 @@ This method fits an effect for each unit and an effect for each period
 to the untreated cells. In a staggered design, it can give a different
 result from the treatment coefficient of a conventional TWFE
 regression.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="what-triply-robust-means">What “triply robust” means<a class="anchor" aria-label="anchor" href="#what-triply-robust-means"></a>
@@ -285,13 +291,13 @@ details.</li>
 <div class="section level2">
 <h2 id="what-the-authors-found">What the authors found<a class="anchor" aria-label="anchor" href="#what-the-authors-found"></a>
 </h2>
-<p>The authors compared TROP with five other methods: difference in
+<p><a href="https://arxiv.org/pdf/2508.21536v3#page=5" class="external-link">Table 1 of the
+paper</a> compares TROP with five other methods, difference in
 differences, synthetic control, synthetic difference in differences,
 matrix completion, and synthetic control with an intercept. The
-comparison used simulations that copy six data sets that researchers
-often use. The outcomes in these data sets are wages, unemployment,
-hours of work, GDP, and cigarette sales. In total, there were 21
-settings.</p>
+simulations use six underlying datasets. The outcomes in these data sets
+are wages, unemployment, hours of work, GDP, and cigarette sales. In
+total, there were 21 settings.</p>
 <p>The simulated outcomes followed a model with four hidden patterns.
 The main comparison had ten treated units and ten treated periods. It
 measured the root mean square error (RMSE) of the calculated outcomes

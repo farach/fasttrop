@@ -37,8 +37,8 @@ summary(fit)
 #>   Bootstrap: 200 draws (stratified), 0 without an estimate, normal interval
 #>   Bootstrap fits: all converged, and no fit failed
 #>   Treated units: 8 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0
-#>   Time: 12.475 s in total, 12.444 s in the C code (4 threads)
-#>   C time by step: tuning 7.101 s, estimate 0.027 s, bootstrap 5.317 s
+#>   Time: 16.433 s in total, 16.402 s in the C code (4 threads)
+#>   C time by step: tuning 9.437 s, estimate 0.035 s, bootstrap 6.930 s
 #>   fasttrop 0.7.1
 ```
 
@@ -69,6 +69,8 @@ head(effects)
 #> 6    8   16  1.000536355
 ```
 
+### Estimates vary even though every treated cell gains one unit
+
 ![A dot chart with the 5 treated periods on the horizontal axis. Each
 period has 8 grey dots, one for each treated unit, from approximately
 -0.5 to 4. A teal line connects the means for each period, which go from
@@ -76,13 +78,12 @@ period has 8 grey dots, one for each treated unit, from approximately
 grey line shows the true effect of
 1.](read-your-results_files/figure-html/cells-fig-1.png)
 
-The effect for each treated cell of the practice panel (grey dots), the
-mean for each period (teal line), and the ATT (coral line). The dashed
-line is the true effect of 1. The effects for single cells have much
-noise. The mean over many cells is more stable.
+Each period has eight cell estimates (grey dots). The connected dots are
+period means. The horizontal lines mark the overall ATT and the true
+effect of one. Small offsets separate overlapping dots.
 
-The effect for one cell is not a reliable estimate. Use the ATT, or the
-mean over a group of cells, for example all treated cells in one period.
+A change in the period mean can reflect prediction error. Here the true
+effect stays at one. The ATT averages all 40 estimates.
 
 ## Outcomes without treatment
 
@@ -125,16 +126,20 @@ tuning parameters. The paper does not say whether to select them again
 in each draw. The standard deviation of these estimates is the standard
 error.
 
+### The bootstrap draws have a longer right tail
+
 ![A histogram of 200 bootstrap estimates. The peak is near the estimate.
 The right tail is long, and one draw is above 2. A coral vertical line
 marks the estimate. Two dashed teal vertical lines mark the lower and
 upper limits of the 95 percent
 interval.](read-your-results_files/figure-html/boot-fig-1.png)
 
-The 200 bootstrap estimates of the practice panel. The coral line is the
-estimate. The teal lines are the limits of the 95% normal interval.
+Distribution of 200 bootstrap estimates. The solid line marks the ATT
+and the dashed lines mark the 95% normal interval.
 
-fasttrop has two types of interval:
+The dashed limits sit the same distance from the estimate because the
+default interval is symmetric. Percentile limits depend on the shape of
+the bootstrap distribution.
 
 - The normal interval is the default. It is the estimate plus and minus
   1.96 standard errors, for a 95% interval.
@@ -142,11 +147,14 @@ fasttrop has two types of interval:
   draws. To get it, set `ci = "percentile"`. This is the interval of the
   Python package from the authors.
 
-In our simulations, the normal interval had a coverage nearer to 95%.
-With a small number of draws, the percentile interval is less accurate.
-The article [How we checked
-fasttrop](https://farach.github.io/fasttrop/articles/validation.md)
-gives the results.
+Neither interval was closer to 95% in every simulation. In simulation A,
+the local normal interval covered the truth in 94% of panels and the
+percentile interval in 89%. In A2 those rates were 97% and 96%. See [How
+we checked
+fasttrop](https://farach.github.io/fasttrop/articles/validation.md) for
+the designs and simulation counts. If the bootstrap draws have no
+measurable variation, fasttrop withholds the interval. A missing limit
+does not imply certainty.
 
 Limits of the interval
 

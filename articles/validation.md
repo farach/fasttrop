@@ -5,12 +5,9 @@ Key points
 - On four small test panels with fixed tuning parameters, the ATTs of
   fasttrop and of the Python package `diff-diff` differ by at most 4e-8.
 - The difference from the Python package of the authors is larger, but
-  it is still less than 3e-5. It comes from the less accurate solver of
-  that package.
-- With each change to the code, 1,080 test expectations run on six
-  platforms.
+  it is still less than 3e-5.
 - With a block design and random selection of the treated units, TROP
-  had an error 44% to 62% smaller than TWFE imputation.
+  had an root mean square error 44% to 62% smaller than TWFE imputation.
 - In a block-design simulation that selected treated units with large
   trends, TROP reduced the bias, but some bias stayed.
 - In a staggered design with effects that differ between cohorts, a
@@ -43,32 +40,17 @@ parameters. The sets include TWFE imputation, weighted TWFE imputation,
 matrix completion, and two sets for the full TROP estimator. One panel
 has a staggered design, so it has no global estimate.
 
-![A dot chart with a log scale from 1e-14 to 1e-4. For the local and
-global methods compared with diff-diff, all dots are below 1e-7. For the
-global method compared with the package of the authors, the dots go up
-to 2.5e-5.](validation_files/figure-html/agreement-fig-1.png)
-
-The absolute difference between the ATT of fasttrop and the ATT of each
-reference implementation. Each dot is one test panel with one set of
-tuning parameters. The axis has a log scale.
-
 | Comparison | Largest difference |
 |----|----|
-| Local ATT, fasttrop and `diff-diff` | 4.0e-8 |
+| Local ATT, fasttrop and `diff-diff` | 3.98e-08 |
 | Local effect for each cell, fasttrop and `diff-diff` | 1.1e-7 |
-| Global ATT, fasttrop and `diff-diff` | 2.1e-8 |
-| Global ATT, fasttrop and the authors’ package | 2.5e-5 |
-| Objective value with the same weights, relative to `diff-diff` | 7e-15 |
+| Global ATT, fasttrop and `diff-diff` | 2.13e-08 |
+| Global ATT, fasttrop and the authors’ package | 2.53e-05 |
+| Objective value with the same weights, relative to `diff-diff` | 6.60e-15 |
 
-A difference of 4e-8 means that the two numbers agree in the first 7
-decimal places. The difference from the authors’ package is equal to the
-difference between the two reference implementations. The cause is the
-lower accuracy of the conic solver in that package. Without the low-rank
-term, the difference is 3e-12 or less.
-
-The last row of the table uses the same weights in both programs. Then
-both programs find the same best fit, to the limit of the computer
-arithmetic.
+The largest absolute gap in the local ATT is about 0.00000004. The last
+row compares the objective functions at fixed weights. That check alone
+cannot establish that every fitted cell agrees.
 
 ## Tests of the tuning and the bootstrap
 
@@ -94,9 +76,13 @@ does not examine:
 - The number of threads does not change the results. With a seed, the
   results are the same in each run.
 
-The test suite has 1,080 expectations. GitHub Actions runs it with
-`R CMD check --as-cran` on six platforms: Linux with four versions of R,
-macOS, and Windows.
+[The checks for
+0.7.1](https://github.com/farach/fasttrop/actions/runs/51948367165)
+passed 1,825 expectations on each of six configurations. GitHub Actions
+ran four versions of R on Linux and the release version on macOS and
+Windows. The [public-data
+examples](https://farach.github.io/fasttrop/articles/empirical.md) check
+the results against published estimates and independent calculations.
 
 ## Simulations with a known effect in a block design
 
@@ -128,13 +114,23 @@ The tuning grid had four values for each parameter. All three estimators
 used the same panels. The bootstrap used 200 draws for TWFE imputation
 and for the global method, and 100 draws for the local method.
 
-![A bar chart in three panels. In simulation A, the RMSE is 0.75 for
-TWFE imputation, 0.30 for TROP local, and 0.29 for TROP global. In
-simulation A2, it is 0.31, 0.17, and 0.16. In simulation B, it is 1.37,
-0.72, and 0.46.](validation_files/figure-html/rmse-fig-1.png)
+### Selecting units by trend changes both error and coverage
 
-The root mean square error (RMSE) of each estimator in each simulation.
-A smaller RMSE is better.
+The table compares root mean square error (RMSE) and the percentage of
+simulated panels in which the interval contained the true effect. Lower
+RMSE is better. For coverage, the target is 95%.
+
+| Design | Estimator       |  RMSE | Normal | Percentile |
+|:-------|:----------------|------:|-------:|-----------:|
+| A      | TWFE imputation | 0.752 |  89.0% |      87.0% |
+| A      | TROP local      | 0.297 |  94.0% |      89.0% |
+| A      | TROP global     | 0.287 |  92.5% |      93.0% |
+| A2     | TWFE imputation | 0.308 |  92.0% |      93.0% |
+| A2     | TROP local      | 0.172 |  97.0% |      96.0% |
+| A2     | TROP global     | 0.162 |  99.0% |      98.0% |
+| B      | TWFE imputation | 1.368 |  50.0% |      50.0% |
+| B      | TROP local      | 0.718 |  47.5% |      39.0% |
+| B      | TROP global     | 0.465 |  70.0% |      64.5% |
 
 With a random selection of the treated units (simulations A and A2), all
 three estimators have small biases. The RMSE of TROP is 44% to 62% less
@@ -148,31 +144,21 @@ this bias with the local method and two thirds with the global method,
 but some bias stays. The article [What TROP can and cannot
 do](https://farach.github.io/fasttrop/articles/limits.md) explains why.
 
-![A dot chart in three panels with the normal interval and the
-percentile interval for each estimator. In simulations A and A2, the
-coverage of TROP is between 0.89 and 0.99. In simulation B, the coverage
-is between 0.39 and 0.70 for all
-estimators.](validation_files/figure-html/coverage-fig-1.png)
-
-The coverage of the 95% intervals: the share of panels in which the
-interval contains the true effect. The dashed line is the target of 95%.
-The bars show two Monte Carlo standard errors.
-
-For TROP, the coverage of the normal interval is near 95% in simulations
-A and A2. With 100 draws, the percentile interval of the local method
-has a coverage of only 89% in simulation A. For this reason, the normal
-interval is the default. In simulation A2, the global interval has a
-coverage of 99%, so it is wider than necessary. In simulation B, the
-bias makes the coverage of all intervals too low.
+In A, the normal interval for local TROP covered the truth in 94% of
+panels, compared with 89% for the percentile interval. In A2 the global
+normal interval covered the truth in 99 of 100 panels. This is one run
+of 100 panels, so the observed rate is an imprecise estimate of
+coverage. In B, even the global method’s normal interval missed the
+truth in 30% of panels.
 
 ## Simulations with a staggered design
 
 In a staggered design, the treated units start the treatment in
 different periods. In this design, a conventional TWFE regression can
 give negative weights to the effects in some treated cells. [Hull
-(2026)](https://arxiv.org/abs/2610.39995) compares this regression with
-two modern estimators in 1,346 specifications from 108 papers in ten
-economics journals. One of the modern estimators is imputation. The
+(2026)](https://arxiv.org/pdf/2610.39995v2) compares this regression
+with two modern estimators in 1,430 specifications from 116 papers in
+ten economics journals. One of the modern estimators is imputation. The
 study does not examine TROP.
 
 We made three simulations with a staggered design and a known effect.
@@ -227,11 +213,13 @@ bootstrap had 200 draws for TWFE imputation and 100 draws for the local
 method. It kept the tuning parameters fixed. The regression has a normal
 interval only.
 
-### The weights of the regression
+### The earliest cohort gets negative weights in the last three periods
 
 With parallel trends, the regression estimates a weighted mean of the
-effects in the treated cells. The weights depend only on the start
-periods of the cohorts.
+effects in the treated cells. In this balanced panel, the weights depend
+on adoption timing and how many units belong to each cohort. The chart
+scales the weights so that giving every treated cell equal weight would
+give each a value of 1.
 
 ![A bar chart in four panels, one for each cohort. For the cohort that
 starts in period 5, the weight is 2.0 in the first three periods and
@@ -239,9 +227,9 @@ starts in period 5, the weight is 2.0 in the first three periods and
 between 0.06 and 1.94. The dashed line is the weight 1 of TWFE
 imputation.](validation_files/figure-html/stag-weights-1.png)
 
-The weight of the regression on the treated cells. Each bar is one
-cohort in one period. The dashed line is the weight 1 of TWFE
-imputation. The mean weight is 1.
+Each bar is a cohort in one period. The dashed line marks equal
+weighting. The three bars below zero subtract from the regression
+estimate.
 
 In 3 of the 30 groups, the weight is negative. These are the periods 14
 to 16 of the cohort that starts in period 5. In simulations D and E,
@@ -250,34 +238,22 @@ the weighted mean of the effects is 0.64, and the true mean is 1.
 
 ### The results
 
-The table has the results. The bias has its Monte Carlo standard error
-in parentheses. The column “SD” is the standard deviation of the
-estimates over the panels, and “Mean SE” is the mean of the standard
-errors. The last two columns are the coverage of the 95% intervals.
+Bias is the mean estimate minus the true effect. Parentheses give the
+Monte Carlo standard error of the bias. SD measures variation across
+panels. Mean SE is the average uncertainty reported by the estimator.
+The last two columns show coverage of the nominal 95% intervals.
 
-| Simulation | Estimator | Bias (MC SE) | SD | Mean SE | RMSE | Normal interval | Percentile interval |
-|:---|:---|---:|---:|---:|---:|---:|---:|
-| C | TWFE regression | -0.005 (0.004) | 0.055 | 0.056 | 0.055 | 95.5% | None |
-|  | TWFE imputation | -0.005 (0.004) | 0.063 | 0.063 | 0.063 | 97.5% | 95.0% |
-|  | TROP local | -0.006 (0.005) | 0.066 | 0.065 | 0.066 | 97.0% | 95.5% |
-| D | TWFE regression | -0.361 (0.004) | 0.055 | 0.067 | 0.366 | 0.0% | None |
-|  | TWFE imputation | -0.005 (0.004) | 0.063 | 0.080 | 0.063 | 98.5% | 98.5% |
-|  | TROP local | -0.006 (0.005) | 0.066 | 0.082 | 0.066 | 98.0% | 96.0% |
-| E | TWFE regression | 0.225 (0.011) | 0.162 | 0.209 | 0.277 | 91.5% | None |
-|  | TWFE imputation | 1.257 (0.017) | 0.238 | 0.250 | 1.280 | 0.0% | 0.5% |
-|  | TROP local | 1.006 (0.015) | 0.215 | 0.214 | 1.029 | 0.5% | 0.5% |
-
-![A dot chart in three panels, one for each simulation. It shows the
-bias of each estimator. In simulation C, it is -0.01 for TWFE
-regression, -0.01 for TWFE imputation, and -0.01 for TROP local. In
-simulation D, it is -0.36 for TWFE regression, -0.01 for TWFE
-imputation, and -0.01 for TROP local. In simulation E, it is 0.22 for
-TWFE regression, 1.26 for TWFE imputation, and 1.01 for TROP
-local.](validation_files/figure-html/stag-bias-fig-1.png)
-
-The bias of each estimator. The number at the right of each row is the
-bias. The true effect is the mean of the effects in the treated cells.
-The bars show two Monte Carlo standard errors.
+| Simulation | Estimator       |   Bias (MC SE) |    SD | Mean SE |  RMSE | Normal | Percentile |
+|:-----------|:----------------|---------------:|------:|--------:|------:|-------:|-----------:|
+| C          | TWFE regression | -0.005 (0.004) | 0.055 |   0.056 | 0.055 |  95.5% |       None |
+| C          | TWFE imputation | -0.005 (0.004) | 0.063 |   0.063 | 0.063 |  97.5% |      95.0% |
+| C          | TROP local      | -0.006 (0.005) | 0.066 |   0.065 | 0.066 |  97.0% |      95.5% |
+| D          | TWFE regression | -0.361 (0.004) | 0.055 |   0.067 | 0.366 |   0.0% |       None |
+| D          | TWFE imputation | -0.005 (0.004) | 0.063 |   0.080 | 0.063 |  98.5% |      98.5% |
+| D          | TROP local      | -0.006 (0.005) | 0.066 |   0.082 | 0.066 |  98.0% |      96.0% |
+| E          | TWFE regression |  0.225 (0.011) | 0.162 |   0.209 | 0.277 |  91.5% |       None |
+| E          | TWFE imputation |  1.257 (0.017) | 0.238 |   0.250 | 1.280 |   0.0% |       0.5% |
+| E          | TROP local      |  1.006 (0.015) | 0.215 |   0.214 | 1.029 |   0.5% |       0.5% |
 
 In simulation C, the three estimators have small biases. Each bias is
 less than two Monte Carlo standard errors from zero. The regression has
@@ -302,24 +278,12 @@ The weights give -0.36, as in simulation D. The different trends add
 approximately 0.58. The two parts have opposite signs, so they partly
 cancel, but in another design they can have the same sign.
 
-![A dot chart in three panels, one for each simulation. It shows the
-coverage of the 95% normal interval of each estimator. The target is
-95%. In simulation C, it is 95.5% for TWFE regression, 97.5% for TWFE
-imputation, and 97.0% for TROP local. In simulation D, it is 0.0% for
-TWFE regression, 98.5% for TWFE imputation, and 98.0% for TROP local. In
-simulation E, it is 91.5% for TWFE regression, 0.0% for TWFE imputation,
-and 0.5% for TROP
-local.](validation_files/figure-html/stag-coverage-fig-1.png)
-
-The coverage of the 95% intervals: the share of panels in which the
-interval contains the true effect. The dashed line is the target of 95%.
-The bars show two Monte Carlo standard errors.
-
-In simulation D, the intervals of TWFE imputation and of the local
-method are wider than necessary. The mean standard error of TWFE
-imputation is 0.080, but the standard deviation of its estimates is
-0.063. The coverage of its normal interval is 98.5%, and the coverage of
-its percentile interval is 98.5%. The local method has the same pattern.
+In simulation D, the normal intervals for TWFE imputation and local TROP
+cover the truth more often than their nominal rate of 95%. The mean
+standard error of TWFE imputation is 0.080, but the standard deviation
+of its estimates is 0.063. The coverage of its normal interval is 98.5%,
+and the coverage of its percentile interval is 98.5%. The local method
+has the same pattern.
 
 We think that the bootstrap causes this result. It resamples the treated
 units, so the number of units in each cohort changes in each draw. The
@@ -356,10 +320,12 @@ gives the checks of the covariates. In summary:
 
 ## The scripts and the data
 
-The package contains the scripts and the results, so you can run the
-checks again. We ran the simulation scripts and the comparison scripts
-only on Windows. GitHub Actions runs the test suite on Linux, macOS, and
-Windows.
+Run `Rscript tools/check-articles.R` in a [repository
+checkout](https://github.com/farach/fasttrop) to recompute the summaries
+from saved estimates. The per-panel results are in the repository. The
+installed package contains the aggregate summaries. We ran the
+simulation scripts and the comparison scripts only on Windows. GitHub
+Actions runs the test suite on Linux, macOS, and Windows.
 
 - The folder `inst/validation` of the source package has the simulation
   scripts and the comparison report. In an installed package, use

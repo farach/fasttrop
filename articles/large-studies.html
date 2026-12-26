@@ -344,12 +344,12 @@ real study must use more draws.</p>
 <span>                    boot_rows <span class="op">=</span> <span class="va">rows</span>, checkpoint <span class="op">=</span> <span class="va">ck</span>, progress <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Bootstrap: 100 draws with 4 thread(s). 0 draw(s) are done.</span></span>
 <span><span class="co">#&gt; Bootstrap draws: 16 of 100 done. Time: 0 s. Time left: about 2 s.</span></span>
-<span><span class="co">#&gt; Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 1 s.</span></span>
+<span><span class="co">#&gt; Bootstrap draws: 32 of 100 done. Time: 1 s. Time left: about 2 s.</span></span>
 <span><span class="co">#&gt; Bootstrap draws: 48 of 100 done. Time: 1 s. Time left: about 1 s.</span></span>
-<span><span class="co">#&gt; Bootstrap draws: 64 of 100 done. Time: 1 s. Time left: about 1 s.</span></span>
-<span><span class="co">#&gt; Bootstrap draws: 80 of 100 done. Time: 2 s. Time left: about 0 s.</span></span>
+<span><span class="co">#&gt; Bootstrap draws: 64 of 100 done. Time: 2 s. Time left: about 1 s.</span></span>
+<span><span class="co">#&gt; Bootstrap draws: 80 of 100 done. Time: 2 s. Time left: about 1 s.</span></span>
 <span><span class="co">#&gt; Bootstrap draws: 96 of 100 done. Time: 2 s. Time left: about 0 s.</span></span>
-<span><span class="co">#&gt; Bootstrap draws: 100 of 100 done. Time: 2 s. Time left: about 0 s.</span></span>
+<span><span class="co">#&gt; Bootstrap draws: 100 of 100 done. Time: 3 s. Time left: about 0 s.</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">event</span></span>
 <span><span class="co">#&gt; TROP effects by event time</span></span>
 <span><span class="co">#&gt;   The event times come from `event_time` of the fit.</span></span>
@@ -377,8 +377,10 @@ an error. It does not use the old draws.</p>
 </h2>
 <p>The column <code>n_draws</code> gives the number of draws with a
 value for each group. A group has no value in a draw if the draw has no
-treated cell of the group. The band uses only the draws with a value for
-all groups. The last lines of the print show this number.</p>
+treated cell of the group. The band uses only draws with a value for all
+groups. Check the <code>inference</code> column. Periods with negligible
+variation have no interval and do not contribute to the simultaneous
+maximum. The last lines of the print show this number.</p>
 <p>Many draws can have no value for a group, for example for a small
 cohort. Then you can make the draws with the cohort of each unit as
 <code>strata</code> in <code><a href="../reference/trop_boot_rows.html">trop_boot_rows()</a></code>. The units that are

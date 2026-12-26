@@ -144,8 +144,6 @@ and plan inference before looking at effects.</p>
 <span>  control <span class="op">=</span> <span class="fu"><a href="../reference/trop_control.html">trop_control</a></span><span class="op">(</span>threads <span class="op">=</span> <span class="fl">1</span>, tol <span class="op">=</span> <span class="fl">1e-10</span>, max_iter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span>,</span>
 <span>  n_boot <span class="op">=</span> <span class="fl">40</span>, seed <span class="op">=</span> <span class="fl">26</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: Theorem 5.1 of the paper (triple robustness) has a proof only for a</span></span>
-<span><span class="co">#&gt; block design. This design is staggered.</span></span>
 <span><span class="va">diagnostics</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_check.html">trop_diagnose</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="va">diagnostics</span><span class="op">[</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">severity</span> <span class="op">!=</span> <span class="st">"info"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"code"</span>, <span class="st">"evidence"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;            code                                                     evidence</span></span>
@@ -153,34 +151,44 @@ and plan inference before looking at effects.</p>
 <span><span class="co">#&gt; 5   composition              Units missing at least one observed event time.</span></span>
 <span><span class="co">#&gt; 6 unit_weighted               Equal-unit estimate. Equal-cell estimate is 2.</span></span>
 <span><span class="co">#&gt; 9     few_draws Fewer than 200 usable draws. Tail estimates may be unstable.</span></span></code></pre></div>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"adoption"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="study-workflow_files/figure-html/adoption-1.png" class="r-plt" alt="Six stores adopt in month nine and six in month fifteen. Twelve remain untreated." width="720"></p>
 </div>
 <div class="section level2">
 <h2 id="the-average-changes-sign">The average changes sign<a class="anchor" aria-label="anchor" href="#the-average-changes-sign"></a>
 </h2>
-<p>Each early store contributes four times as many months as a late
-store. The first estimate gives the early adopters 48 of the 60
-store-months. The second gives the early adopters six of twelve
-stores.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p>Early adopters supply 48 of 60 store-months. Counting months gives
+(48 × 4 − 12 × 6) / 60 = +2 orders. Counting stores gives both cohorts
+equal weight, so the average is (4 − 6) / 2 = −1 order.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cells</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_effects.html">trop_effects</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"overall"</span>, n_boot <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">stores</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_effects.html">trop_effects</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"overall"</span>, n_boot <span class="op">=</span> <span class="fl">0</span>, weights <span class="op">=</span> <span class="st">"unit"</span><span class="op">)</span></span>
 <span><span class="va">per_month</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_counterfactual.html">trop_relative</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="va">per_store</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_counterfactual.html">trop_relative</a></span><span class="op">(</span><span class="va">fit</span>, weights <span class="op">=</span> <span class="st">"unit"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  question <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Average store-month"</span>, <span class="st">"Average store"</span><span class="op">)</span>,</span>
-<span>  orders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">estimate</span>, <span class="va">stores</span><span class="op">$</span><span class="va">estimate</span><span class="op">)</span>,</span>
-<span>  percent <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">per_month</span><span class="op">$</span><span class="va">estimate</span>, <span class="va">per_store</span><span class="op">$</span><span class="va">estimate</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt;              question orders    percent</span></span>
-<span><span class="co">#&gt; 1 Average store-month      2  1.6977929</span></span>
-<span><span class="co">#&gt; 2       Average store     -1 -0.8298755</span></span></code></pre></div>
-<p>Weighting by store-month gives two additional orders. Weighting by
-store gives one fewer order. The same weights go into each percentage’s
-denominator. Orders have a meaningful zero. A percentage would be hard
-to interpret for a centered score or an untreated mean near zero.</p>
+<span><span class="va">per_store</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_counterfactual.html">trop_relative</a></span><span class="op">(</span><span class="va">fit</span>, weights <span class="op">=</span> <span class="st">"unit"</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">Average over</th>
+<th align="right">Orders</th>
+<th align="right">Untreated mean</th>
+<th align="right">Change</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Store-months</td>
+<td align="right">+2</td>
+<td align="right">117.8</td>
+<td align="right">+1.70%</td>
+</tr>
+<tr class="even">
+<td align="left">Stores</td>
+<td align="right">−1</td>
+<td align="right">120.5</td>
+<td align="right">−0.83%</td>
+</tr>
+</tbody>
+</table>
+<p>The percentage divides the change in orders by the estimated
+untreated mean, using the same weights for both. Orders have a
+meaningful zero. A percentage would be hard to interpret for a centered
+score or an untreated mean near zero.</p>
 </div>
 <div class="section level2">
 <h2 id="the-average-rises-because-six-stores-leave-the-sample">The average rises because six stores leave the sample<a class="anchor" aria-label="anchor" href="#the-average-rises-because-six-stores-leave-the-sample"></a>
@@ -188,51 +196,37 @@ to interpret for a centered score or an untreated mean near zero.</p>
 <p>Period 0 is the month of adoption. In periods 0 and 1, averaging six
 effects of +4 with six of -6 gives -1. Starting in period 2, the data
 end for the late adopters. The remaining stores still gain four orders
-each. <strong>No store improves with time in this example.</strong> A
-dash means we have no follow-up for that cohort.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"rollout"</span>, window <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="study-workflow_files/figure-html/store-event-1.png" class="r-plt" alt="At periods zero and one, twelve stores average a loss of one order. Six remain from period two. Those six gain four orders in every observed month." width="720"></p>
-<p>Only early stores contribute after the second month. Compare the same
-stores through all eight months by requesting event times 0 through 7.
-The balanced sample describes early adopters alone. A shorter window of
-0 through 1 retains both groups.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/trop_cells.html">trop_cells</a></span><span class="op">(</span><span class="va">fit</span>, window <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span><span class="op">)</span>, balance <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; TROP cells by event time</span></span>
-<span><span class="co">#&gt;   Only units with the full event window.</span></span>
-<span><span class="co">#&gt;   Window: event times 0 to 7.</span></span>
-<span><span class="co">#&gt;   The event times come from `event_time` of the fit.</span></span>
-<span><span class="co">#&gt;   Weights: each cell has the same weight.</span></span>
-<span><span class="co">#&gt;  event_time n_units n_cells n_excluded n_skipped share</span></span>
-<span><span class="co">#&gt;           0       6       6          0         0 0.125</span></span>
-<span><span class="co">#&gt;           1       6       6          0         0 0.125</span></span>
-<span><span class="co">#&gt;           2       6       6          0         0 0.125</span></span>
-<span><span class="co">#&gt;           3       6       6          0         0 0.125</span></span>
-<span><span class="co">#&gt;           4       6       6          0         0 0.125</span></span>
-<span><span class="co">#&gt;           5       6       6          0         0 0.125</span></span>
-<span><span class="co">#&gt;           6       6       6          0         0 0.125</span></span>
-<span><span class="co">#&gt;           7       6       6          0         0 0.125</span></span>
-<span><span class="co">#&gt; Cells in the estimate: 48. The column share is the weight of each group in the overall estimate.</span></span>
-<span><span class="co">#&gt; Treated cells that are not in the estimate: 12 outside the balanced sample.</span></span>
-<span><span class="va">balanced</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_effects.html">trop_effects</a></span><span class="op">(</span><span class="va">fit</span>, window <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span><span class="op">)</span>, balance <span class="op">=</span> <span class="cn">TRUE</span>, n_boot <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="va">balanced</span></span>
-<span><span class="co">#&gt; TROP effects by event time</span></span>
-<span><span class="co">#&gt;   Only units with the full event window.</span></span>
-<span><span class="co">#&gt;   Window: event times 0 to 7.</span></span>
-<span><span class="co">#&gt;   The event times come from `event_time` of the fit.</span></span>
-<span><span class="co">#&gt;   Weights: each cell has the same weight.</span></span>
-<span><span class="co">#&gt;  event_time estimate n_cells n_units</span></span>
-<span><span class="co">#&gt;           0        4       6       6</span></span>
-<span><span class="co">#&gt;           1        4       6       6</span></span>
-<span><span class="co">#&gt;           2        4       6       6</span></span>
-<span><span class="co">#&gt;           3        4       6       6</span></span>
-<span><span class="co">#&gt;           4        4       6       6</span></span>
-<span><span class="co">#&gt;           5        4       6       6</span></span>
-<span><span class="co">#&gt;           6        4       6       6</span></span>
-<span><span class="co">#&gt;           7        4       6       6</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">estimate</span> <span class="op">-</span> <span class="fl">2</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">stores</span><span class="op">$</span><span class="va">estimate</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span>,</span>
-<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">balanced</span><span class="op">$</span><span class="va">estimate</span> <span class="op">-</span> <span class="fl">4</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+each. <strong>No store improves with time in this example.</strong></p>
+<table class="table">
+<thead><tr class="header">
+<th align="left">Periods</th>
+<th align="right">Stores</th>
+<th align="right">All available</th>
+<th align="right">Same six</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">0–1</td>
+<td align="right">12</td>
+<td align="right">−1</td>
+<td align="right">+4</td>
+</tr>
+<tr class="even">
+<td align="left">2–7</td>
+<td align="right">6</td>
+<td align="right">+4</td>
+<td align="right">+4</td>
+</tr>
+</tbody>
+</table>
+<p>The last column follows the same six early stores over all eight
+months. All effects are orders per month. A window of 0 through 1
+retains both cohorts. For a longer rollout,
+<code>plot(fit, type = "rollout")</code> shows the cohorts and changing
+counts period by period.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">event</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_effects.html">trop_effects</a></span><span class="op">(</span><span class="va">fit</span>, n_boot <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">balanced</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_effects.html">trop_effects</a></span><span class="op">(</span><span class="va">fit</span>, window <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span><span class="op">)</span>, balance <span class="op">=</span> <span class="cn">TRUE</span>, n_boot <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 <p>The data have no random noise. Changing the mix of stores in a
 bootstrap draw changes the first two averages. In later months the
 remaining stores all have the same effect. Dividing by a standard error
@@ -240,36 +234,14 @@ close to machine precision can magnify rounding noise and distort the
 band for other months. Since version 0.7.1, these rows keep their point
 estimates and drop out of the simultaneous maximum. Missing limits
 should never be read as evidence of perfect precision.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">review</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_audit.html">trop_audit</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="va">review</span><span class="op">$</span><span class="va">event_inference</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"event_time"</span>, <span class="st">"n_units"</span>, <span class="st">"estimate"</span>, <span class="st">"inference"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   event_time n_units estimate  inference</span></span>
-<span><span class="co">#&gt; 1          0      12       -1         ok</span></span>
-<span><span class="co">#&gt; 2          1      12       -1         ok</span></span>
-<span><span class="co">#&gt; 3          2       6        4 degenerate</span></span>
-<span><span class="co">#&gt; 4          3       6        4 degenerate</span></span>
-<span><span class="co">#&gt; 5          4       6        4 degenerate</span></span>
-<span><span class="co">#&gt; 6          5       6        4 degenerate</span></span>
-<span><span class="co">#&gt; 7          6       6        4 degenerate</span></span>
-<span><span class="co">#&gt; 8          7       6        4 degenerate</span></span>
-<span><span class="va">review</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">[</span><span class="va">review</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">severity</span> <span class="op">==</span> <span class="st">"warning"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"code"</span>, <span class="st">"evidence"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                code</span></span>
-<span><span class="co">#&gt; 1            design</span></span>
-<span><span class="co">#&gt; 5       composition</span></span>
-<span><span class="co">#&gt; 6     unit_weighted</span></span>
-<span><span class="co">#&gt; 9         few_draws</span></span>
-<span><span class="co">#&gt; 10 event_degenerate</span></span>
-<span><span class="co">#&gt; 11       event_band</span></span>
-<span><span class="co">#&gt;                                                        evidence</span></span>
-<span><span class="co">#&gt; 1               staggered design. Value counts distinct starts.</span></span>
-<span><span class="co">#&gt; 5               Units missing at least one observed event time.</span></span>
-<span><span class="co">#&gt; 6                Equal-unit estimate. Equal-cell estimate is 2.</span></span>
-<span><span class="co">#&gt; 9  Fewer than 200 usable draws. Tail estimates may be unstable.</span></span>
-<span><span class="co">#&gt; 10              Periods with no resolvable bootstrap variation.</span></span>
-<span><span class="co">#&gt; 11          Complete draws. Bands available for 2 of 8 periods.</span></span></code></pre></div>
-<p>The 40 draws here illustrate diagnostics. For a study, use enough
-draws to check stability and justify the resampling scheme. A larger
-bootstrap cannot supply the missing months of late follow-up.</p>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">review</span><span class="op">$</span><span class="va">event_inference</span>, <span class="va">inference</span> <span class="op">!=</span> <span class="st">"ok"</span><span class="op">)</span><span class="op">$</span><span class="va">event_time</span></span>
+<span><span class="co">#&gt; [1] 2 3 4 5 6 7</span></span></code></pre></div>
+<p>Periods 2 through 7 have no usable interval. The 40 draws here
+illustrate diagnostics. For a study, use enough draws to check stability
+and justify the resampling scheme. A larger bootstrap cannot supply the
+missing months of late follow-up.</p>
 </div>
 <div class="section level2">
 <h2 id="when-the-effect-really-does-grow">When the effect really does grow<a class="anchor" aria-label="anchor" href="#when-the-effect-really-does-grow"></a>
@@ -280,42 +252,36 @@ Eighteen stores never adopt. Three cohorts of six adopt in months 13, 16
 and 19. Each participating store starts with its own effect. That effect
 rises by 0.5 sales units per month through period 5, then stays flat.
 The pooled average can still move when the next cohort drops out.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sales</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_simulate_rollout.html">trop_simulate_rollout</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">26</span><span class="op">)</span></span>
 <span><span class="va">seasonal</span> <span class="op">&lt;-</span> <span class="fu">fasttrop</span><span class="fu">::</span><span class="fu"><a href="../reference/trop.html">trop</a></span><span class="op">(</span></span>
 <span>  <span class="va">sales</span>, <span class="st">"sales"</span>, <span class="st">"treated"</span>, <span class="st">"store"</span>, <span class="st">"month"</span>,</span>
 <span>  target <span class="op">=</span> <span class="st">"target"</span>, event_time <span class="op">=</span> <span class="st">"event_time"</span>,</span>
 <span>  lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.1</span>, <span class="fl">.1</span>, <span class="fl">1</span><span class="op">)</span>, se <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="../reference/trop_control.html">trop_control</a></span><span class="op">(</span>threads <span class="op">=</span> <span class="fl">1</span>, max_iter <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: Theorem 5.1 of the paper (triple robustness) has a proof only for a</span></span>
-<span><span class="co">#&gt; block design. This design is staggered.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">seasonal</span>, type <span class="op">=</span> <span class="st">"rollout"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="study-workflow_files/figure-html/seasonal-1.png" class="r-plt" alt="The pooled and fixed-sample paths differ. The number of stores falls from eighteen to twelve to six." width="720"></p>
+<span><span class="op">)</span></span></code></pre></div>
 <p>Because we simulated the outcomes, we can check the estimates against
 the true effects on the same six early adopters. The noise means the
 estimates will fluctuate even after the true effect stops growing.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_effects.html">trop_effects</a></span><span class="op">(</span><span class="va">seasonal</span>, window <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">11</span><span class="op">)</span>, balance <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">early</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">sales</span>, <span class="va">treated</span> <span class="op">==</span> <span class="fl">1</span> <span class="op">&amp;</span> <span class="va">start</span> <span class="op">==</span> <span class="fl">13</span><span class="op">)</span></span>
-<span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">early</span>, <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">effect</span>, <span class="va">event_time</span>, <span class="va">mean</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">fixed</span><span class="op">$</span><span class="va">n_units</span> <span class="op">==</span> <span class="fl">6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">truth</span><span class="op">)</span><span class="op">[</span><span class="fl">6</span><span class="op">:</span><span class="fl">11</span><span class="op">]</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>period <span class="op">=</span> <span class="va">fixed</span><span class="op">$</span><span class="va">event_time</span>, true_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">truth</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>           estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fixed</span><span class="op">$</span><span class="va">estimate</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    period true_effect estimate</span></span>
-<span><span class="co">#&gt; 1       0        2.15     2.37</span></span>
-<span><span class="co">#&gt; 2       1        2.65     3.07</span></span>
-<span><span class="co">#&gt; 3       2        3.15     4.42</span></span>
-<span><span class="co">#&gt; 4       3        3.65     5.41</span></span>
-<span><span class="co">#&gt; 5       4        4.15     5.31</span></span>
-<span><span class="co">#&gt; 6       5        4.65     5.23</span></span>
-<span><span class="co">#&gt; 7       6        4.65     5.39</span></span>
-<span><span class="co">#&gt; 8       7        4.65     4.16</span></span>
-<span><span class="co">#&gt; 9       8        4.65     6.94</span></span>
-<span><span class="co">#&gt; 10      9        4.65     6.42</span></span>
-<span><span class="co">#&gt; 11     10        4.65     3.97</span></span>
-<span><span class="co">#&gt; 12     11        4.65     4.95</span></span></code></pre></div>
+<span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">early</span>, <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">effect</span>, <span class="va">event_time</span>, <span class="va">mean</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="estimates-fluctuate-after-the-true-effect-levels-off">Estimates fluctuate after the true effect levels off<a class="anchor" aria-label="anchor" href="#estimates-fluctuate-after-the-true-effect-levels-off"></a>
+</h3>
+<div class="figure">
+<img src="study-workflow_files/figure-html/known-path-1.png" class="r-plt" alt="The true average effect rises by half a unit per month through period 5, then stays at 4.65. The estimates continue to fluctuate from about 4 to 7." width="720"><p class="caption">
+Monthly sales effects for the same six early adopters. The line shows
+the effect built into the simulation. Dots show estimates without
+intervals.
+</p>
+</div>
+<p>At period 8 the estimate reaches 6.94 sales units. The true effect is
+still 4.65. Keeping the same stores removes changes in composition. It
+leaves sampling noise.</p>
 <p>For examples using observations from actual studies, see the <a href="empirical.html">public-data comparisons</a>.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="compare-assumptions-and-report">Compare assumptions and report<a class="anchor" aria-label="anchor" href="#compare-assumptions-and-report"></a>
@@ -324,7 +290,7 @@ estimates will fluctuate even after the true effect stops growing.</p>
 an untreated comparison. The cohort omission refits without early
 adopters. Neither changes the original fit. A staggered-design warning
 in a refit remains in its detail column.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_sensitivity.html">trop_sensitivity</a></span><span class="op">(</span><span class="va">fit</span>, cohorts <span class="op">=</span> <span class="fl">9</span>, anticipation <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">scenarios</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scenario"</span>, <span class="st">"estimate"</span>, <span class="st">"n_units"</span>, <span class="st">"status"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;               scenario estimate n_units  status</span></span>
@@ -333,25 +299,13 @@ in a refit remains in its detail column.</p>
 <span><span class="co">#&gt; 3      Balanced window        4       6      ok</span></span>
 <span><span class="co">#&gt; 4      TWFE imputation        2      12 warning</span></span>
 <span><span class="co">#&gt; 5        Omit cohort 9       -6       6      ok</span></span>
-<span><span class="co">#&gt; 6 Extra lead periods 1        2      12 warning</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">)</span></span></code></pre></div>
-<p><img src="study-workflow_files/figure-html/compare-stores-1.png" class="r-plt" alt="Balanced estimates reflect early adopters. Removing early adopters leaves a loss of six orders." width="720"></p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fit</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   term estimate std.error   conf.low conf.high</span></span>
-<span><span class="co">#&gt; 1  ATT        2 0.9997546 0.04051693  3.959483</span></span>
-<span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   method    design n_units n_periods n_treated_units n_cells n_draws n_failed</span></span>
-<span><span class="co">#&gt; 1  local staggered      24        16              12      60      40        0</span></span>
-<span><span class="co">#&gt;   n_nonconverged</span></span>
-<span><span class="co">#&gt; 1              0</span></span>
-<span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_report.html">trop_report</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">diagnostics</span>, <span class="va">scenarios</span><span class="op">)</span></span>
-<span><span class="va">report</span><span class="op">$</span><span class="va">limitations</span></span>
-<span><span class="co">#&gt; [1] "The ATT gives equal weight to each treated cell with an estimate."                      </span></span>
-<span><span class="co">#&gt; [2] "Checks cannot establish causal identification. Review timing and untreated comparisons."</span></span>
-<span><span class="co">#&gt; [3] "The block-design guarantee does not cover this design."                                 </span></span>
-<span><span class="co">#&gt; [4] "The bootstrap holds selected penalties fixed and needs many treated units."             </span></span>
-<span><span class="co">#&gt; [5] "Scenario differences are descriptive. Changing weights or samples changes the question."</span></span>
+<span><span class="co">#&gt; 6 Extra lead periods 1        2      12 warning</span></span></code></pre></div>
+<p>Changing to TWFE imputation or allowing one month of anticipation
+leaves the estimate at +2. Dropping the early cohort leaves only the six
+late stores and gives −6. Both warning rows flag the limits of the
+theory for staggered adoption.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_report.html">trop_report</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">diagnostics</span>, <span class="va">scenarios</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/trop_report.html">trop_export</a></span><span class="op">(</span><span class="va">report</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".qmd"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"jsonlite"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/trop_report.html">trop_export</a></span><span class="op">(</span><span class="va">report</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".json"</span><span class="op">)</span><span class="op">)</span></span>
@@ -370,17 +324,14 @@ once. The first two rows below use the same 60 store-months. The final
 row changes only the weights. fasttrop applies the new rule in each
 bootstrap draw so that the interval describes the same question as the
 point estimate.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_explain.html">trop_explain</a></span><span class="op">(</span><span class="va">fit</span>, weights <span class="op">=</span> <span class="st">"unit"</span><span class="op">)</span></span>
 <span><span class="va">study</span><span class="op">$</span><span class="va">steps</span></span>
 <span><span class="co">#&gt;             step n_units n_cells estimate change</span></span>
 <span><span class="co">#&gt; 1 Original cells      12      60        2     NA</span></span>
 <span><span class="co">#&gt; 2 Selected cells      12      60        2      0</span></span>
 <span><span class="co">#&gt; 3    Equal units      12      60       -1     -3</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">study</span><span class="op">)</span></span></code></pre></div>
-<p><img src="study-workflow_files/figure-html/chosen-target-1.png" class="r-plt" alt="The estimate stays at two orders when the sample is unchanged, then drops to minus one with equal weight per store." width="720"></p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="../reference/trop_report.html">trop_report</a></span><span class="op">(</span><span class="va">study</span><span class="op">)</span><span class="op">$</span><span class="va">estimate</span><span class="op">$</span><span class="va">estimate</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="../reference/trop_report.html">trop_report</a></span><span class="op">(</span><span class="va">study</span><span class="op">)</span><span class="op">$</span><span class="va">estimate</span><span class="op">$</span><span class="va">estimate</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span><span class="op">)</span></span></code></pre></div>
 <p>If the question concerns the first two months, use
 <code>trop_explain(fit, "unit", window = c(0, 1), balance = TRUE)</code>.
 All 12 adopters remain. Requiring eight months leaves only the six early
@@ -396,13 +347,14 @@ data through month fourteen and drop the six stores already treated.
 Both cohorts should have placebo effects near zero in these noiseless
 data. A real study may have missing outcomes and uneven prediction
 errors.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">folds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_backtest.html">trop_backtest</a></span><span class="op">(</span><span class="va">fit</span>, horizon <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">folds</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"start"</span>, <span class="st">"first"</span>, <span class="st">"last"</span>, <span class="st">"n_donors"</span>, <span class="st">"scored"</span>, <span class="st">"placebo"</span>, <span class="st">"rmse"</span>, <span class="st">"status"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   start first last n_donors scored      placebo         rmse status</span></span>
-<span><span class="co">#&gt; 1     9     7    8       18     12 4.699944e-14 9.132631e-14     ok</span></span>
-<span><span class="co">#&gt; 2    15    13   14       12     12 6.742755e-14 9.505619e-14     ok</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">folds</span><span class="op">$</span><span class="va">placebo</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">folds</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">folds</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"ok"</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">folds</span><span class="op">$</span><span class="va">placebo</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">folds</span><span class="op">$</span><span class="va">rmse</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">folds</span><span class="op">$</span><span class="va">scored</span> <span class="op">==</span> <span class="fl">12</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">folds</span><span class="op">$</span><span class="va">n_donors</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">18</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Both checks score 12 store-months. The first uses 18 comparison
+stores and the second uses 12. Both placebo effects and prediction
+errors are smaller than 0.00000001 in absolute value.</p>
 <p>This example fixes penalties in advance. With cross-validation the
 model retunes on the data available to each fold. The first marked
 treatment defines the boundary, so mark anticipated exposure in advance.
@@ -417,26 +369,15 @@ the original penalties and the weights on the same treated observations.
 The audit omits the store labels. Use <code>trop_influence(study)</code>
 locally to identify a donor by name. If a cell loses support the change
 is unavailable.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>store_month <span class="op">=</span> <span class="va">fit</span><span class="op">)</span></span>
 <span><span class="va">audit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trop_audit.html">trop_audit</a></span><span class="op">(</span><span class="va">study</span>, horizon <span class="op">=</span> <span class="fl">2</span>, donors <span class="op">=</span> <span class="cn">TRUE</span>, models <span class="op">=</span> <span class="va">models</span><span class="op">)</span></span>
 <span><span class="va">audit</span><span class="op">$</span><span class="va">review</span></span>
 <span><span class="co">#&gt; [1] "review"</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">audit</span><span class="op">$</span><span class="va">influence</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   row reference estimate       change selected supported  status</span></span>
-<span><span class="co">#&gt; 1  15        -1       -1 2.353673e-14       60        60 warning</span></span>
-<span><span class="co">#&gt; 2  13        -1       -1 1.909584e-14       60        60 warning</span></span>
-<span><span class="co">#&gt; 3  16        -1       -1 1.865175e-14       60        60 warning</span></span>
-<span><span class="co">#&gt; 4  18        -1       -1 1.865175e-14       60        60 warning</span></span>
-<span><span class="co">#&gt; 5  14        -1       -1 1.809664e-14       60        60 warning</span></span>
-<span><span class="co">#&gt; 6  17        -1       -1 1.776357e-14       60        60 warning</span></span>
-<span><span class="co">#&gt;                                                                                                        detail</span></span>
-<span><span class="co">#&gt; 1 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.</span></span>
-<span><span class="co">#&gt; 2 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.</span></span>
-<span><span class="co">#&gt; 3 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.</span></span>
-<span><span class="co">#&gt; 4 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.</span></span>
-<span><span class="co">#&gt; 5 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.</span></span>
-<span><span class="co">#&gt; 6 Theorem 5.1 of the paper (triple robustness) has a proof only for a block design. This design is staggered.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">audit</span><span class="op">$</span><span class="va">influence</span><span class="op">)</span> <span class="op">==</span> <span class="fl">12</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">audit</span><span class="op">$</span><span class="va">influence</span><span class="op">$</span><span class="va">supported</span> <span class="op">==</span> <span class="fl">60</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">audit</span><span class="op">$</span><span class="va">influence</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"warning"</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"staggered"</span>, <span class="va">audit</span><span class="op">$</span><span class="va">influence</span><span class="op">$</span><span class="va">detail</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">audit</span><span class="op">$</span><span class="va">influence</span><span class="op">$</span><span class="va">change</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
 <span><span class="va">audit</span><span class="op">$</span><span class="va">comparison</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"estimate"</span>, <span class="st">"target"</span>, <span class="st">"reason"</span>, <span class="st">"difference"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;         model estimate    target                               reason</span></span>
 <span><span class="co">#&gt; 1   Reference       -1 reference Original target for this comparison.</span></span>
@@ -450,6 +391,9 @@ is unavailable.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">files</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="co">#&gt; [1] "report.json" "report.md"   "report.qmd"  "reproduce.R" "session.txt"</span></span></code></pre></div>
+<p>All 12 omissions retain 60 store-months. The largest absolute change
+is below 0.00000001 orders. The refits still carry the staggered-design
+warning. Inspect <code>audit$influence$detail</code> for its text.</p>
 <p>The comparison with the original fit gives two estimates on the same
 observations, with different weights. The table withholds a difference
 between targets. The earlier steps quantify the effect of changing the

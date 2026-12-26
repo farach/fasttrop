@@ -141,8 +141,8 @@ follow a hidden pattern more strongly than the untreated units.</p>
 <span><span class="co">#&gt;   Bootstrap: 200 draws (stratified), 0 without an estimate, normal interval</span></span>
 <span><span class="co">#&gt;   Bootstrap fits: all converged, and no fit failed</span></span>
 <span><span class="co">#&gt;   Treated units: 8 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0</span></span>
-<span><span class="co">#&gt;   Time: 12.475 s in total, 12.444 s in the C code (4 threads)</span></span>
-<span><span class="co">#&gt;   C time by step: tuning 7.101 s, estimate 0.027 s, bootstrap 5.317 s</span></span>
+<span><span class="co">#&gt;   Time: 16.433 s in total, 16.402 s in the C code (4 threads)</span></span>
+<span><span class="co">#&gt;   C time by step: tuning 9.437 s, estimate 0.035 s, bootstrap 6.930 s</span></span>
 <span><span class="co">#&gt;   fasttrop 0.7.1</span></span></code></pre></div>
 <p>The first lines of the output give the method, the design, and the
 size of the panel. fasttrop finds the design from the treatment column.
@@ -168,17 +168,19 @@ ATT.</p>
 <span><span class="co">#&gt; 4    1   19 -0.543833005</span></span>
 <span><span class="co">#&gt; 5    1   20  3.189546495</span></span>
 <span><span class="co">#&gt; 6    8   16  1.000536355</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="estimates-vary-even-though-every-treated-cell-gains-one-unit">Estimates vary even though every treated cell gains one unit<a class="anchor" aria-label="anchor" href="#estimates-vary-even-though-every-treated-cell-gains-one-unit"></a>
+</h3>
 <div class="figure">
 <img src="read-your-results_files/figure-html/cells-fig-1.png" class="r-plt" alt="A dot chart with the 5 treated periods on the horizontal axis. Each period has 8 grey dots, one for each treated unit, from approximately -0.5 to 4. A teal line connects the means for each period, which go from 0.3 to 2.3. A horizontal coral line shows the ATT of 1.22, and a dashed grey line shows the true effect of 1." width="720"><p class="caption">
-The effect for each treated cell of the practice panel (grey dots), the
-mean for each period (teal line), and the ATT (coral line). The dashed
-line is the true effect of 1. The effects for single cells have much
-noise. The mean over many cells is more stable.
+Each period has eight cell estimates (grey dots). The connected dots are
+period means. The horizontal lines mark the overall ATT and the true
+effect of one. Small offsets separate overlapping dots.
 </p>
 </div>
-<p>The effect for one cell is not a reliable estimate. Use the ATT, or
-the mean over a group of cells, for example all treated cells in one
-period.</p>
+<p>A change in the period mean can reflect prediction error. Here the
+true effect stays at one. The ATT averages all 40 estimates.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="outcomes-without-treatment">Outcomes without treatment<a class="anchor" aria-label="anchor" href="#outcomes-without-treatment"></a>
@@ -215,13 +217,18 @@ untreated units separately.</p>
 tuning parameters. The paper does not say whether to select them again
 in each draw. The standard deviation of these estimates is the standard
 error.</p>
+<div class="section level3">
+<h3 id="the-bootstrap-draws-have-a-longer-right-tail">The bootstrap draws have a longer right tail<a class="anchor" aria-label="anchor" href="#the-bootstrap-draws-have-a-longer-right-tail"></a>
+</h3>
 <div class="figure">
 <img src="read-your-results_files/figure-html/boot-fig-1.png" class="r-plt" alt="A histogram of 200 bootstrap estimates. The peak is near the estimate. The right tail is long, and one draw is above 2. A coral vertical line marks the estimate. Two dashed teal vertical lines mark the lower and upper limits of the 95 percent interval." width="720"><p class="caption">
-The 200 bootstrap estimates of the practice panel. The coral line is the
-estimate. The teal lines are the limits of the 95% normal interval.
+Distribution of 200 bootstrap estimates. The solid line marks the ATT
+and the dashed lines mark the 95% normal interval.
 </p>
 </div>
-<p>fasttrop has two types of interval:</p>
+<p>The dashed limits sit the same distance from the estimate because the
+default interval is symmetric. Percentile limits depend on the shape of
+the bootstrap distribution.</p>
 <ul>
 <li>The normal interval is the default. It is the estimate plus and
 minus 1.96 standard errors, for a 95% interval.</li>
@@ -229,10 +236,12 @@ minus 1.96 standard errors, for a 95% interval.</li>
 draws. To get it, set <code>ci = "percentile"</code>. This is the
 interval of the Python package from the authors.</li>
 </ul>
-<p>In our simulations, the normal interval had a coverage nearer to 95%.
-With a small number of draws, the percentile interval is less accurate.
-The article <a href="validation.html">How we checked fasttrop</a> gives
-the results.</p>
+<p>Neither interval was closer to 95% in every simulation. In simulation
+A, the local normal interval covered the truth in 94% of panels and the
+percentile interval in 89%. In A2 those rates were 97% and 96%. See <a href="validation.html">How we checked fasttrop</a> for the designs and
+simulation counts. If the bootstrap draws have no measurable variation,
+fasttrop withholds the interval. A missing limit does not imply
+certainty.</p>
 <div class="limit-box">
 <p>Limits of the interval</p>
 <ul>
@@ -244,6 +253,7 @@ reliable.</li>
 the interval does not include the variation that comes from the
 selection of the tuning parameters.</li>
 </ul>
+</div>
 </div>
 </div>
 <div class="section level2">

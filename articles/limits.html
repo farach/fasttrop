@@ -168,7 +168,8 @@ Thus, the interval does not include the variation that comes from the
 selection of the tuning parameters.</p>
 </div>
 <div class="section level3">
-<h3 id="different-trends-can-leave-some-bias">Different trends can leave some bias<a class="anchor" aria-label="anchor" href="#different-trends-can-leave-some-bias"></a>
+<h3 id="trop-reduces-bias-when-selection-favors-steep-trends-in-this-simulation">TROP reduces bias when selection favors steep trends in this
+simulation<a class="anchor" aria-label="anchor" href="#trop-reduces-bias-when-selection-favors-steep-trends-in-this-simulation"></a>
 </h3>
 <p>TROP calculates the outcomes without the treatment from the untreated
 cells. In our simulation B, the selection favored units with larger
@@ -182,8 +183,8 @@ The true effect is 1 in both simulations.</p>
 <img src="limits_files/figure-html/bias-fig-1.png" class="r-plt" alt="A dot chart in two panels. In simulation A, the bias is -0.10 for TWFE imputation, -0.04 for TROP local, and -0.03 for TROP global. In simulation B, the bias is 1.20 for TWFE imputation, 0.64 for TROP local, and 0.37 for TROP global." width="720"><p class="caption">
 Bias of three estimators, with 200 simulated panels in each simulation.
 In simulation A, a random draw selects the treated units. In simulation
-B, the selection favors the units with the largest trends. The bars show
-two Monte Carlo standard errors.
+B, the selection favors the units with the largest trends. The bars
+extend two Monte Carlo standard errors on either side of the mean bias.
 </p>
 </div>
 <p>In simulation A, each bias is small, and each one is less than three
@@ -202,11 +203,12 @@ different periods. The paper on TROP has no proof for this design. We
 made three simulations with a staggered design to see how fasttrop
 works. The article <a href="validation.html">How we checked fasttrop</a>
 has the details.</p>
-<p><a href="https://arxiv.org/abs/2610.39995" class="external-link">Hull (2026)</a> compares a
-conventional TWFE regression with two modern estimators in real studies.
-In a staggered design, the regression can give negative weights to some
-effects. TWFE imputation, the special case of TROP in fasttrop, gives
-the weight 1 to each treated cell. The study does not examine TROP.</p>
+<p><a href="https://arxiv.org/pdf/2610.39995v2" class="external-link">Hull (2026)</a> compares
+a conventional TWFE regression with two modern estimators in real
+studies. In a staggered design, the regression can give negative weights
+to some effects. TWFE imputation, the special case of TROP in fasttrop,
+gives the weight 1 to each treated cell. The study does not examine
+TROP.</p>
 <p>In simulation D, the effects differ between the cohorts, and the
 trends are parallel. The bias of the regression was -0.36. Its 95%
 interval contained the true effect in 0 of the 200 panels. TWFE
@@ -290,7 +292,7 @@ check, the simulation must copy the patterns of your own data.</li>
 <li>Compare TROP with TWFE imputation. The article <a href="read-your-results.html">How to read your results</a> shows
 how.</li>
 <li>In a staggered design, also compare TROP with a modern estimator
-from another package. <a href="https://arxiv.org/abs/2610.39995" class="external-link">Hull
+from another package. <a href="https://arxiv.org/pdf/2610.39995v2" class="external-link">Hull
 (2026)</a> recommends this comparison for each application. fasttrop
 does not have an estimator that averages the DiD estimates of each
 cohort and period.</li>

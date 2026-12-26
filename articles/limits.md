@@ -55,7 +55,7 @@ fasttrop also keeps the tuning parameters fixed in the bootstrap. Thus,
 the interval does not include the variation that comes from the
 selection of the tuning parameters.
 
-### Different trends can leave some bias
+### TROP reduces bias when selection favors steep trends in this simulation
 
 TROP calculates the outcomes without the treatment from the untreated
 cells. In our simulation B, the selection favored units with larger
@@ -74,8 +74,8 @@ and 0.37 for TROP global.](limits_files/figure-html/bias-fig-1.png)
 
 Bias of three estimators, with 200 simulated panels in each simulation.
 In simulation A, a random draw selects the treated units. In simulation
-B, the selection favors the units with the largest trends. The bars show
-two Monte Carlo standard errors.
+B, the selection favors the units with the largest trends. The bars
+extend two Monte Carlo standard errors on either side of the mean bias.
 
 In simulation A, each bias is small, and each one is less than three
 Monte Carlo standard errors from zero. In simulation B, TWFE imputation
@@ -95,9 +95,9 @@ works. The article [How we checked
 fasttrop](https://farach.github.io/fasttrop/articles/validation.md) has
 the details.
 
-[Hull (2026)](https://arxiv.org/abs/2610.39995) compares a conventional
-TWFE regression with two modern estimators in real studies. In a
-staggered design, the regression can give negative weights to some
+[Hull (2026)](https://arxiv.org/pdf/2610.39995v2) compares a
+conventional TWFE regression with two modern estimators in real studies.
+In a staggered design, the regression can give negative weights to some
 effects. TWFE imputation, the special case of TROP in fasttrop, gives
 the weight 1 to each treated cell. The study does not examine TROP.
 
@@ -189,9 +189,9 @@ These limits apply to fasttrop 0.3.0:
     shows how.
 3.  In a staggered design, also compare TROP with a modern estimator
     from another package. [Hull
-    (2026)](https://arxiv.org/abs/2610.39995) recommends this comparison
-    for each application. fasttrop does not have an estimator that
-    averages the DiD estimates of each cohort and period.
+    (2026)](https://arxiv.org/pdf/2610.39995v2) recommends this
+    comparison for each application. fasttrop does not have an estimator
+    that averages the DiD estimates of each cohort and period.
 4.  Make sure that the design that fasttrop reports is the design that
     you expect.
 5.  Use enough bootstrap draws for the final result. The default is 200.

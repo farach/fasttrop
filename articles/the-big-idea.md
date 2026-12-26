@@ -24,6 +24,8 @@ outcome for many units in many periods. The figure shows panel data as a
 grid. Each row is a unit, and each column is a period. A cell is one
 unit in one period.
 
+### When units start and stop determines the design
+
 ![Three grids of 8 units by 12 periods. In the block design, the last 3
 units are treated in the last 4 periods. In the staggered design, 3
 units start the treatment in different periods and stay treated. In the
@@ -55,6 +57,8 @@ treated cell is the difference between the observed outcome and the
 calculated outcome. The mean of these effects over all treated cells is
 the average treatment effect on the treated (ATT).
 
+### The gap after period 15 estimates the treatment effect
+
 ![A line chart of the mean outcome of the 6 treated units over 20
 periods. Until period 15, the observed outcome and the outcome without
 the treatment are the same line. From period 16, the observed outcome is
@@ -62,12 +66,9 @@ approximately 1 higher than the dashed line. The TROP estimates of the
 outcome without the treatment are dots near the dashed
 line.](the-big-idea_files/figure-html/missing-outcome-1.png)
 
-One simulated practice panel with a true effect of 1. A random draw
-selected the treated units. Practice data has the outcome without the
-treatment (dashed line). TROP calculates this outcome from the untreated
-cells (dots). The gap between the solid line and the dots is the
-estimated effect. The chart shows the idea. It is not evidence about
-other data.
+Means for six simulated units. The solid line is observed, the dashed
+line is the true untreated mean, and the dots are untreated predictions.
+The gap between the solid line and the dots estimates the effect.
 
 ## Three older ideas
 
@@ -115,6 +116,8 @@ model to the untreated cells. Three parts control this fit:
     patterns in the fit. This model adds a factor model to the model of
     TWFE.
 
+### Nearby periods and similar units count more in this fit
+
 ![A grid of 30 units by 20 periods. The top row is the treated unit of
 the target cell, and its cell in period 16 is coral. The other rows are
 in order of similarity to this unit. The color is darkest in the top
@@ -122,13 +125,10 @@ rows and near period 16. It becomes lighter for less similar units and
 for periods farther from period 16. The other treated cells are pale
 coral and have no weight.](the-big-idea_files/figure-html/weights-1.png)
 
-The weights for one treated cell (coral) of the practice panel. Darker
-cells get more weight. The top row is the treated unit of this cell. The
-other rows are in order of similarity to it, with the most similar units
-at the top. Periods near the treated period also get more weight, before
-and after it. Treated cells get no weight. For this figure, the tuning
-parameters are time = 0.3 and unit = 1. In a real analysis,
-cross-validation selects them.
+For the outlined cell in period 16, darker shading means more weight.
+Rows run from most to least similar. Coral cells are treated and carry
+no weight. This illustration fixes time decay at 0.3 and unit decay at
+1.
 
 Each part has a tuning parameter. Cross-validation selects the three
 values from the data. For the local method, cross-validation hides one
@@ -183,13 +183,13 @@ The limits of this result
 
 ## What the authors found
 
-The authors compared TROP with five other methods: difference in
-differences, synthetic control, synthetic difference in differences,
-matrix completion, and synthetic control with an intercept. The
-comparison used simulations that copy six data sets that researchers
-often use. The outcomes in these data sets are wages, unemployment,
-hours of work, GDP, and cigarette sales. In total, there were 21
-settings.
+[Table 1 of the paper](https://arxiv.org/pdf/2508.21536v3#page=5)
+compares TROP with five other methods, difference in differences,
+synthetic control, synthetic difference in differences, matrix
+completion, and synthetic control with an intercept. The simulations use
+six underlying datasets. The outcomes in these data sets are wages,
+unemployment, hours of work, GDP, and cigarette sales. In total, there
+were 21 settings.
 
 The simulated outcomes followed a model with four hidden patterns. The
 main comparison had ten treated units and ten treated periods. It

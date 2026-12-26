@@ -6,9 +6,8 @@ Key points
   gives the mean effect of a group of treated cells. A group can be all
   cells with the same event time. The event time is the number of
   periods since the treatment started.
-- The band of
-  [`trop_effects()`](https://farach.github.io/fasttrop/reference/trop_effects.md)
-  covers all groups together. An interval covers one group only.
+- A pointwise interval addresses one group. A simultaneous band
+  addresses the groups with usable band limits together.
 - The argument `target` keeps some treated cells out of the estimate.
   Use it when the treatment is not complete in those cells.
 - Use
@@ -50,18 +49,19 @@ message. Read the article [What TROP can and cannot
 do](https://farach.github.io/fasttrop/articles/limits.md) before you use
 a staggered design.
 
-To keep the build fast, the fit uses fixed tuning parameters. The
-bootstrap has 100 draws. A real analysis must use more draws.
+To keep the build fast, the fit uses fixed tuning parameters. The event
+study uses 1,000 unit bootstrap draws. Check the number of complete
+draws and repeat with another seed before drawing conclusions.
 
 ``` r
 
 lambda <- c(time = 0.2, unit = 0.5, nn = 0.5)
 fit <- trop(panel, outcome = "y", treatment = "d", unit = "unit", time = "time",
-            lambda = lambda, n_boot = 100, seed = 1)
+            lambda = lambda, n_boot = 1000, seed = 1)
 fit
 #> Triply Robust Panel (TROP) estimate
 #>   Method: local | Design: staggered | Units: 40 | Periods: 20 | Treated cells: 37
-#>   ATT: 1.266  (SE 0.1971, 95% CI 0.8799 to 1.653)
+#>   ATT: 1.266  (SE 0.218, 95% CI 0.8389 to 1.694)
 #>   lambda: time = 0.2, unit = 0.5, nn = 0.5
 ```
 
@@ -80,18 +80,19 @@ ev
 #> TROP effects by event time
 #>   Weights: each cell has the same weight.
 #>  event_time estimate n_cells n_units std.error conf.low conf.high inference
-#>           0   1.2331      12      12    0.3824   0.4836     1.983        ok
-#>           1   1.5221       8       8    0.3752   0.7867     2.258        ok
-#>           2   1.2890       7       7    0.2511   0.7970     1.781        ok
-#>           3   0.8586       6       6    0.1949   0.4767     1.241        ok
-#>           4   1.4251       4       4    0.5728   0.3024     2.548        ok
+#>           0   1.2331      12      12    0.3927   0.4634     2.003        ok
+#>           1   1.5221       8       8    0.3610   0.8146     2.230        ok
+#>           2   1.2890       7       7    0.3192   0.6635     1.915        ok
+#>           3   0.8586       6       6    0.2045   0.4577     1.259        ok
+#>           4   1.4251       4       4    0.5835   0.2815     2.569        ok
 #>  band.low band.high n_draws
-#>   0.27808     2.188     100
-#>   0.58494     2.459     100
-#>   0.66200     1.916     100
-#>   0.37194     1.345     100
-#>  -0.00547     2.856     100
-#> Bootstrap: 100 draws. The band is simultaneous (sup-t) for eligible rows at the 95% level. It uses the 100 draws with a value for all rows.
+#>    0.2072     2.259    1000
+#>    0.5788     2.465    1000
+#>    0.4676     2.110    1000
+#>    0.3288     1.388    1000
+#>   -0.1154     2.966     992
+#> Bootstrap: 1000 draws. The band is simultaneous (sup-t) for eligible rows at the 95% level. It uses the 992 draws with a value for all rows.
+#> The intervals use all the draws with a value for each row. Thus, the band and the intervals use different draws.
 ```
 
 The estimate of a group is the mean of the effects of its cells. The
@@ -101,30 +102,34 @@ value for the group. The function uses the bootstrap draws of the fit.
 Thus, the draws of all groups come from the same resamples of units.
 This is necessary for the band.
 
-Compare `n_cells` across the rows. Units that start treatment late can
-contribute to the first event time but not the last.
+### Only four units remain by period 4
 
-![A chart with the event time on the horizontal axis and the estimated
-effect on the vertical axis. Teal points show the estimate for each
-event time. Thick teal bars show the interval for each point. A wider
-light teal band shows the simultaneous band. A dashed grey line marks
-the true effect of
-1.](event-studies_files/figure-html/effects-fig-1.png)
+The true effect is one in every period. The last estimate is especially
+uncertain because only four of the original twelve units contribute. The
+numbers below each period count the units that still contribute.
 
-The effect for each event time of the practice panel. The points are the
-estimates, the thick bars are the 95% intervals for one event time, and
-the light band covers all event times together. The dashed line is the
-true effect of 1.
+![The sample falls from 12 units to 4. In period 4 the pointwise
+interval excludes zero while the simultaneous interval crosses zero. All
+five simultaneous intervals include the true effect of
+one.](event-studies_files/figure-html/effects-fig-1.png)
 
-Use the band to read the pattern of effects over time. If the band
-excludes 0 at every event time, then you have evidence for an effect at
-every event time. An interval for one event time gives no such evidence.
-If you compare many intervals, one of them can exclude 0 by chance.
+Each dot estimates the effect in one period. Thick strokes give
+pointwise 95% intervals. Thin capped strokes show the simultaneous 95%
+limits. The dashed line marks the true effect of one.
 
-The band is a sup-t band. Its critical value is a quantile of the
-largest absolute standardized draw over the groups. With few draws, this
-quantile can change substantially with the seed. With one group, the
-band columns are `NA`.
+For period 4 alone, the 95% interval runs from 0.28 to 2.57. For a claim
+across all five periods, use the simultaneous limits. They run from
+-0.12 to 2.97 in period 4 and include zero. The data leave room for a
+positive effect there, but the joint comparison cannot rule out zero.
+
+The sup-t band uses the largest absolute standardized deviation across
+eligible periods in each complete draw. Here 992 of 1,000 draws have
+estimates for all five periods. The pointwise intervals use each
+period’s available draws. A missing band limit means that simultaneous
+inference is unavailable for that row. This can happen with too few
+complete draws, a single group, or negligible variation. The [rollout
+example](https://farach.github.io/fasttrop/articles/study-workflow.md)
+shows why that matters.
 
 ## Keep cells out of the estimate
 
@@ -161,6 +166,9 @@ Choose the target before you examine the outcomes. Record which treated
 cells it includes and why they answer your question.
 
 ## Adjust the p-values of many tests
+
+The remaining examples use 100 draws to illustrate the mechanics. The
+resulting p-values have limited precision.
 
 A test for one event time is not enough when you test many event times
 or many outcomes. With many tests, one of them can be significant by
