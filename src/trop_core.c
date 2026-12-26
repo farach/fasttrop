@@ -880,11 +880,16 @@ static void prep_residualize(prep_t *q, ws_t *ws, const trop_opts *o) {
   ws->X = q->X;
   ws->p = p;
   weight_sums(ws, ws->w, NULL);
-  double tol = 0.1 * o->tol;
+  double tol = fmin(1e-12, 0.1 * o->tol);
   int max_sweeps = o->max_iter * o->max_inner;
   if (max_sweeps < 1000) max_sweeps = 1000;
   cov_prepare(ws, ws->w, tol, max_sweeps);
+  /* Xt removes unit and period effects under this draw's control mask.
+   * Subtracting the original panel's centered X instead would change
+   * the outcome distances, even though phi is the same. */
+  ws->X = ws->Xt;
   cov_phi(ws, q->Y, NULL, ws->w);
+  ws->X = q->X;
   for (size_t c = 0; c < NT; c++) if (q->ob[c]) q->Y[c] = ws->Yx[c];
   memcpy(q->phi_res, ws->phi, (size_t) p * sizeof(double));
   q->pf = 0;

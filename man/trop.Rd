@@ -341,7 +341,8 @@ placebo fits also calculate \eqn{\phi}.
 an outcome. Then it uses \eqn{Y^* = Y - \tilde{X}\phi} for the tuning,
 the weights, and the estimate. In \eqn{\tilde{X}}, the function removes
 the unit effects and the period effects of the untreated cells from
-\eqn{X}. The bootstrap calculates \eqn{\phi} again for each draw.
+\eqn{X}. Each bootstrap draw recalculates both the fixed effects of
+the covariates and \eqn{\phi} before computing outcome distances.
 }
 
 Section 6.2 of the paper tunes the estimator after it removes the

@@ -52,7 +52,9 @@ effects_fingerprint <- function(fit, rows, gid, G, wt) {
   fingerprint(list(
     format = 1L,
     package = c(pkg$version, pkg$sha),
-    Y = P$Y, W = P$W, X = P$X, resid = isTRUE(P$resid),
+    Y = P$Y, W = P$W, X = P$X,
+    # Version 2 re-centers covariates in each draw. Other fits are unchanged.
+    resid = if (isTRUE(P$resid)) 2L else FALSE,
     lambda = unname(as.double(fit$lambda)),
     control = as.double(c(ctrl$max_iter, ctrl$max_inner, ctrl$tol, ctrl$warm, ctrl$solver,
                           if (is.null(ctrl$svd)) 1 else ctrl$svd,
