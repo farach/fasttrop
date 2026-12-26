@@ -37,8 +37,8 @@ summary(fit)
 #>   Bootstrap: 200 draws (stratified), 0 without an estimate, normal interval
 #>   Bootstrap fits: all converged, and no fit failed
 #>   Treated units: 8 | Skipped cells: 0 | Non-converged fits: 0 | Failed fits: 0
-#>   Time: 12.052 s in total, 12.021 s in the C code (4 threads)
-#>   C time by step: tuning 6.876 s, estimate 0.025 s, bootstrap 5.120 s
+#>   Time: 12.475 s in total, 12.444 s in the C code (4 threads)
+#>   C time by step: tuning 7.101 s, estimate 0.027 s, bootstrap 5.317 s
 #>   fasttrop 0.7.1
 ```
 
