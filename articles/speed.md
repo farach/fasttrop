@@ -37,7 +37,7 @@ estimate <- function(svd) {
 abs(estimate("auto") - estimate("full"))
 ```
 
-    ## [1] 1.121325e-14
+    ## [1] 1.088019e-14
 
 ## Four threads cut the local fit time by about 70% on the larger panel
 
