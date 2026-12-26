@@ -37,7 +37,7 @@ estimate <- function(svd) {
 abs(estimate("auto") - estimate("full"))
 ```
 
-    ## [1] 1.121325e-14
+    ## [1] 1.088019e-14
 
 ## R implementations
 
