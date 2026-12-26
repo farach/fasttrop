@@ -118,7 +118,9 @@ covariance matrix of the draws, from the draws with a value for all groups.
 \code{trop_effects()} averages the effects of the treated cells of a \code{\link[=trop]{trop()}} fit
 in groups. A group is, for example, all treated cells with the same number
 of periods since the start of the treatment. The function can also give
-bootstrap standard errors, intervals, and simultaneous bands for all groups.
+bootstrap standard errors, intervals, and simultaneous bands for eligible
+groups. Check \code{inference}, \code{band.low} and \code{band.high} before making a joint
+claim. A missing interval does not imply a zero effect.
 }
 \details{
 The function uses the effects \code{tau} of the fit. Thus, the target cells of the
@@ -296,6 +298,7 @@ folder before it starts the bootstrap.
 }
 
 \examples{
+# Small bootstrap for demonstration only. Check stability in a study.
 sim <- trop_simulate(n_units = 20, n_periods = 12, n_treated = 5,
                      n_post = 3, effect = 1, seed = 1)
 fit <- trop(sim, "y", "d", "unit", "time",

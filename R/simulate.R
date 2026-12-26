@@ -82,7 +82,11 @@ trop_simulate <- function(n_units = 40L, n_periods = 30L, n_treated = 8L, n_post
 #'   [trop_rollout()], observed `sales`, untreated `y0` and true `effect`.
 #' @examples
 #' d <- trop_simulate_rollout(seed = 26)
-#' with(subset(d, treated == 1), tapply(effect, event_time, mean))
+#' # Stores stop gaining after period 5. The mix changes at 6 and 9.
+#' x <- subset(d, treated == 1 & event_time %in% c(5, 6, 9))
+#' with(x, tapply(effect, event_time, length))
+#' with(x, tapply(effect, event_time, mean))
+#' with(subset(x, start == 13), tapply(effect, event_time, mean))
 #' @export
 trop_simulate_rollout <- function(size = 6L, seed = NULL) {
   check_count(size, "size")

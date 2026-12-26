@@ -35,6 +35,7 @@
 #'   attribute `coefficients` is the matrix of coefficients.
 #' @seealso [trop_effects()], [trop_stepdown()]
 #' @examples
+#' # Small bootstrap for demonstration only. Check stability in a study.
 #' sim <- trop_simulate(n_units = 20, n_periods = 12, n_treated = 5,
 #'                      n_post = 3, effect = 1, seed = 1)
 #' fit <- trop(sim, "y", "d", "unit", "time",
@@ -159,6 +160,7 @@ contrast_matrix <- function(contrasts, labels) {
 #'   and `n_draws` (the number of draws in `sigma`).
 #' @seealso [trop_effects()], [trop_rollout()]
 #' @examples
+#' # Small bootstrap for demonstration only. Check stability in a study.
 #' sim <- trop_simulate(n_units = 24, n_periods = 10, n_treated = 6,
 #'                      n_post = 3, effect = 1, seed = 1)
 #' # The start of each treated unit is its first treated period.

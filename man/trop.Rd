@@ -110,13 +110,13 @@ the section Event times. \code{\link[=trop_matrix]{trop_matrix()}} takes a numer
 dimensions of \code{W}.}
 }
 \value{
-An object of class \code{trop}. It is a list with these elements and with
-other elements:
+A list with classes \code{fasttrop} and \code{trop}. Its elements include:
 \itemize{
 \item \code{estimate}: the ATT.
 \item \code{std.error}, \code{conf.low}, and \code{conf.high}: the bootstrap standard error
 and the confidence interval.
-\item \code{tau}: a matrix with the effect for each treated cell.
+\item \code{tau}: a unit-by-period matrix. Only cells with finite estimated
+effects contribute to the ATT.
 \item \code{observed}: the original outcomes for cells with finite effects, in
 matrix column order. Use \code{\link[=trop_counterfactual]{trop_counterfactual()}} to see the outcomes
 alongside the effects, or \code{\link[=trop_relative]{trop_relative()}} to express the ATT as a
@@ -187,10 +187,11 @@ untreated cells only. Then it subtracts the fitted value from the outcome of
 each treated cell.
 
 A conventional TWFE regression is different. It uses all cells, and it has
-one coefficient for the treatment. In a block design with no \code{NA} outcomes,
-the two results are the same. In a staggered design, the results can be
-different if the effects are different between treated cells. The regression
-can give negative weights to some treated cells.
+one coefficient for the treatment. It agrees with TWFE imputation on
+a complete block panel without covariates when all treated cells count
+equally. In a staggered design, the regression can give negative
+weights to some treated cells. The two estimates can then differ when
+treatment effects vary.
 }
 
 \section{Inference}{
@@ -215,15 +216,18 @@ also calculate the effects of groups of cells.
 The default interval is the normal interval with this standard error, as in
 the bootstrap variance of the paper. With \code{ci = "percentile"}, the interval
 comes from quantiles of the draws, as in the Python package from the
-authors. A percentile interval is less accurate with a small number of
-draws. The paper also says that the bootstrap is correct only with many
-treated units. Thus, the function gives a warning message for a bootstrap
-with fewer than 5 treated units.
+authors. With few draws, estimated tail quantiles can vary across seeds.
+More draws reduce resampling noise. They cannot increase the number of
+independent treated units. The paper's bootstrap argument requires a
+growing number of treated units. The warning below five treated units
+is a screening rule. Five units do not guarantee reliable inference.
 }
 
 \section{Target cells}{
 
-By default, the estimate is the mean of the effects of all treated cells.
+By default, each treated cell with a finite estimated effect counts
+equally. Cells with missing outcomes or without an estimate do not
+contribute. Check \code{\link[=trop_cells]{trop_cells()}} and \code{\link[=trop_diagnose]{trop_diagnose()}} for exclusions.
 With \code{target}, the estimate uses only some of the treated cells. For
 example, use \code{target} for the first 3 periods after the start of the
 treatment. The function does not use the outcome of a treated cell outside
@@ -384,6 +388,7 @@ Inspect \code{\link[=trop_diagnose]{trop_diagnose()}} and see \code{\link[=trop_
 }
 
 \examples{
+# Small bootstrap for demonstration only. Check stability in a study.
 sim <- trop_simulate(n_units = 20, n_periods = 12, n_treated = 5,
                      n_post = 3, effect = 1, seed = 1)
 fit <- trop(sim, "y", "d", "unit", "time",

@@ -57,6 +57,7 @@ the event time 0. Thus, give \code{l_vec = inp$l_vec} to the functions of
 \code{event_times}.
 }
 \examples{
+# Small bootstrap for demonstration only. Check stability in a study.
 sim <- trop_simulate(n_units = 24, n_periods = 10, n_treated = 6,
                      n_post = 3, effect = 1, seed = 1)
 # The start of each treated unit is its first treated period.

@@ -39,6 +39,7 @@
 #'   `draws` in their original order. Without a bootstrap the draws are empty.
 #'   With fewer than two usable draws the standard error and interval are missing.
 #' @examples
+#' # Small bootstrap for demonstration only. Check stability in a study.
 #' panel <- trop_simulate(14, 10, 5, 3, seed = 1)
 #' panel$sales <- 100 + panel$y
 #' fit <- trop(panel, "sales", "d", "unit", "time",

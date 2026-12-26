@@ -51,10 +51,10 @@
 #' panel$start <- starts[panel$unit]
 #' r <- trop_rollout(panel$unit, panel$month, panel$start, anticipation = 1,
 #'                   window = c(0, 1))
-#' cbind(panel, r)[panel$unit == 1, ]
-#' # Then, for example:
-#' # trop(data, "y", "treated", "unit", "month", target = "target",
-#' #      event_time = "event_time")
+#' panel <- cbind(panel, r)
+#' # Month 2 is exposed to anticipation. Only months 3 and 4 count.
+#' panel[panel$unit == 1, ]
+#' stopifnot(identical(panel$month[panel$unit == 1 & panel$target], 3:4))
 #' @export
 trop_rollout <- function(unit, time, start, anticipation = 0L, window = c(0, Inf)) {
   n <- length(unit)

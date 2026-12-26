@@ -37,8 +37,9 @@ code from it. That package has the AGPL license.
 
 - `att_diff` is the difference between the ATTs of the two packages.
 - `shift_diff` is the difference between the changes in the ATT when you add
-  the covariates. A small `shift_diff` shows that the two packages use the
-  covariates in the same way, also when their solvers differ.
+  the covariates. A small `shift_diff` means that adding covariates changed
+  both estimates by similar amounts on that panel. The implementations
+  may use different algorithms.
 - The Stata package gives an error for the global method with a staggered
   design. These rows have a value of `rc` that is not 0.
 - The Stata package uses `1e10` for a tuning parameter of infinity.

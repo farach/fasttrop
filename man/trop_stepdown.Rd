@@ -73,6 +73,7 @@ units. Then the function gives a warning.
 }
 
 \examples{
+# Small bootstrap for demonstration only. Check stability in a study.
 sim <- trop_simulate(n_units = 20, n_periods = 12, n_treated = 5,
                      n_post = 3, effect = 1, seed = 1)
 W <- tapply(sim$d, list(sim$unit, sim$time), sum)

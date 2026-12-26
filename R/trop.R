@@ -37,10 +37,11 @@
 #' each treated cell.
 #'
 #' A conventional TWFE regression is different. It uses all cells, and it has
-#' one coefficient for the treatment. In a block design with no `NA` outcomes,
-#' the two results are the same. In a staggered design, the results can be
-#' different if the effects are different between treated cells. The regression
-#' can give negative weights to some treated cells.
+#' one coefficient for the treatment. It agrees with TWFE imputation on
+#' a complete block panel without covariates when all treated cells count
+#' equally. In a staggered design, the regression can give negative
+#' weights to some treated cells. The two estimates can then differ when
+#' treatment effects vary.
 #'
 #' @section Inference:
 #' The unit bootstrap of Algorithm 3 of the paper gives the standard error. The
@@ -63,13 +64,16 @@
 #' The default interval is the normal interval with this standard error, as in
 #' the bootstrap variance of the paper. With `ci = "percentile"`, the interval
 #' comes from quantiles of the draws, as in the Python package from the
-#' authors. A percentile interval is less accurate with a small number of
-#' draws. The paper also says that the bootstrap is correct only with many
-#' treated units. Thus, the function gives a warning message for a bootstrap
-#' with fewer than 5 treated units.
+#' authors. With few draws, estimated tail quantiles can vary across seeds.
+#' More draws reduce resampling noise. They cannot increase the number of
+#' independent treated units. The paper's bootstrap argument requires a
+#' growing number of treated units. The warning below five treated units
+#' is a screening rule. Five units do not guarantee reliable inference.
 #'
 #' @section Target cells:
-#' By default, the estimate is the mean of the effects of all treated cells.
+#' By default, each treated cell with a finite estimated effect counts
+#' equally. Cells with missing outcomes or without an estimate do not
+#' contribute. Check [trop_cells()] and [trop_diagnose()] for exclusions.
 #' With `target`, the estimate uses only some of the treated cells. For
 #' example, use `target` for the first 3 periods after the start of the
 #' treatment. The function does not use the outcome of a treated cell outside
@@ -268,12 +272,12 @@
 #' standard deviation remains available but the interval is missing.
 #' Inspect [trop_diagnose()] and see [trop_effects()] for the threshold.
 #'
-#' @return An object of class `trop`. It is a list with these elements and with
-#'   other elements:
+#' @return A list with classes `fasttrop` and `trop`. Its elements include:
 #'   * `estimate`: the ATT.
 #'   * `std.error`, `conf.low`, and `conf.high`: the bootstrap standard error
 #'     and the confidence interval.
-#'   * `tau`: a matrix with the effect for each treated cell.
+#'   * `tau`: a unit-by-period matrix. Only cells with finite estimated
+#'     effects contribute to the ATT.
 #'   * `observed`: the original outcomes for cells with finite effects, in
 #'     matrix column order. Use [trop_counterfactual()] to see the outcomes
 #'     alongside the effects, or [trop_relative()] to express the ATT as a
@@ -303,6 +307,7 @@
 #'   \doi{10.1002/jae.70061}.
 #'
 #' @examples
+#' # Small bootstrap for demonstration only. Check stability in a study.
 #' sim <- trop_simulate(n_units = 20, n_periods = 12, n_treated = 5,
 #'                      n_post = 3, effect = 1, seed = 1)
 #' fit <- trop(sim, "y", "d", "unit", "time",

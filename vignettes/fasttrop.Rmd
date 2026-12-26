@@ -1,206 +1,217 @@
 ---
 title: "Get started with fasttrop"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    css: fasttrop.css
 vignette: >
   %\VignetteIndexEntry{Get started with fasttrop}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+fmt <- function(x) sprintf("%.2f", x)
 ```
 
-This vignette shows a first analysis with fasttrop. You make a practice
-panel, you calculate the TROP estimate, and you read the result. The article
-"TROP in plain words" on the
-[package website](https://farach.github.io/fasttrop/) explains the ideas of the
-method.
+Five stores adopt a policy for the last three weeks of a 12-week study.
+Fifteen other stores never adopt. **How much did the policy change weekly
+sales in the stores that adopted it?**
 
-## The data
+We can check the answer because we simulate the data. The policy adds
+exactly one dollar to sales in every treated store-week. We'll see how
+close the estimated average comes to that dollar and why the estimates
+for individual weeks can be far off.
 
-fasttrop uses panel data in long format. Each row is one unit in one period.
-The data must have four columns:
+## Check which observations count
 
-- the outcome
-- the treatment indicator, with the values 0 and 1
-- the unit identifier
-- the period identifier
-
-The function `trop_simulate()` makes a practice panel with a known effect. In
-this panel, 5 of 20 units get the treatment in the last 3 of 12 periods. The
-true effect is 1 for each treated cell.
-
-```{r}
+```{r panel}
 library(fasttrop)
-panel <- trop_simulate(n_units = 20, n_periods = 12, n_treated = 5, n_post = 3,
-                       effect = 1, seed = 1)
-head(panel)
-```
-
-The column `y` is the outcome, and the column `d` is the treatment indicator.
-The column `y0` is the outcome without the treatment. Real data does not have
-this column. The practice panel has it, so you can compare the estimate with
-the truth.
-
-## A first estimate
-
-To calculate the estimate, give `trop()` the data and the names of the four
-columns. In this first fit, you set the tuning parameters. This makes the fit
-fast.
-
-```{r}
-fit <- trop(panel, outcome = "y", treatment = "d", unit = "unit", time = "time",
-            lambda = c(time = 0.2, unit = 0.5, nn = 0.5), n_boot = 100, seed = 1)
-fit
-```
-
-After the title, the output has three lines:
-
-1. The method, the design of the panel, the size of the panel, and the number
-   of treated cells.
-2. The average treatment effect on the treated (ATT), with the bootstrap
-   standard error (SE) and the 95% confidence interval.
-3. The tuning parameters.
-
-The true ATT of this panel is 1. The interval contains this value.
-
-## Parts of the result
-
-Use these functions to get parts of the result:
-
-```{r}
-coef(fit)
-confint(fit)
-head(as.data.frame(fit))
-```
-
-The function `as.data.frame()` gives the effect for each treated cell. The ATT
-is the mean of these effects.
-
-## What would have happened without treatment?
-
-`trop_counterfactual()` shows the outcomes with and without treatment for
-the cells that contributed to the ATT. With practice data we can compare
-the predictions with the known untreated outcomes in `y0`.
-
-```{r}
-cells <- trop_counterfactual(fit)
-check <- merge(cells, panel[c("unit", "time", "y0")], by = c("unit", "time"))
-head(check)
-mean(check$counterfactual - check$y0)
-```
-
-For a percentage change, use an outcome with a meaningful zero. Suppose
-`y` records the difference between weekly sales and a baseline of 100
-dollars. The next fit uses sales in dollars and the same tuning parameters.
-
-```{r}
+panel <- trop_simulate(
+  n_units = 20, n_periods = 12,
+  n_treated = 5, n_post = 3,
+  effect = 1, seed = 1
+)
 panel$sales <- 100 + panel$y
-sales_fit <- trop(panel, "sales", "d", "unit", "time", lambda = fit$lambda,
-                  n_boot = 100, seed = 1)
-change <- trop_relative(sales_fit, ci = "percentile")
-change$counterfactual_mean
-100 * c(estimate = change$estimate, lower = change$conf.low, upper = change$conf.high)
+design <- trop_check(
+  panel, "sales", "d", "unit", "time"
+)
+flags <- design[design$severity != "info", ]
+if (nrow(flags)) print(flags)
+stopifnot(!any(design$severity == "error"))
 ```
 
-The percentage is 100 times the ATT divided by mean predicted sales without
-treatment. Each draw uses its own mean. If that mean is close to zero or
-changes sign across draws, use the ATT in dollars. Both functions read
-the saved fit, so you can change `conf_level` in `trop_relative()` without
-running the bootstrap again.
+Each row is one store (`unit`) in one week (`time`). The flag `d` is 1
+while the policy is in force and 0 otherwise. We defined `y` as sales
+relative to a 100-dollar baseline. Adding the baseline back gives us
+sales in dollars, with zero meaning no sales. Use the actual sales
+amount in your own data.
 
-## Let the data select the tuning parameters
+All five stores adopt in week 10 and stay treated. This is a block
+design. The model has 225 untreated observations to learn from and
+15 treated observations to predict. A design check can flag missing
+support. It cannot tell us whether other changes coincided with adoption.
 
-TROP has three tuning parameters:
+## Estimate the average effect
 
-- `time` sets how fast the time weights decrease with the distance from the
-  treated period. With 0, all periods get the same weight.
-- `unit` sets how fast the unit weights decrease when the outcome history of
-  a unit is different from the treated unit. With 0, all units get the same
-  weight.
-- `nn` is the penalty on the low-rank term. A larger value gives a simpler
-  low-rank term. With `Inf`, the model has no low-rank term.
+For each treated store-week the local method predicts sales without
+the policy. Subtract that prediction from observed sales, then average
+the differences. This is the estimated average treatment effect on
+the treated (ATT).
 
-If you do not set `lambda`, cross-validation selects the tuning parameters
-from the grid of `trop_grid()`. To make this example fast, the
-cross-validation uses a sample of 60 untreated cells.
-
-```{r}
-fit_cv <- trop(panel, outcome = "y", treatment = "d", unit = "unit", time = "time",
-               cv_cells = 60, n_boot = 100, seed = 1)
-summary(fit_cv)
+```{r fit}
+fit <- trop(
+  panel, "sales", "d", "unit", "time",
+  lambda = c(time = 0.2, unit = 0.5, nn = 0.5),
+  n_boot = 1000, seed = 1,
+  control = trop_control(threads = 1)
+)
+round(coef(fit), 2)
 ```
 
-The function `summary()` also gives the result of the tuning, the bootstrap,
-and the time of the calculation. With `cv_cells = NULL`, the default, the
-cross-validation uses all untreated cells, as in the paper. This takes more
-time, but it uses all the data.
+The estimate is **`r fmt(coef(fit))` dollars per treated store-week**.
+We chose fixed tuning parameters to keep the example quick. We'll
+look at how to select them below.
 
-## The local method and the global method
-
-The default method is the local method of the paper. It calculates a
-separate fit for each treated cell. The global method is the method of the
-Python package from the authors. It calculates one fit for all treated cells.
-You can use the global method only for a block design. In a block design, all
-treated units start the treatment in the same period and stay treated.
-
-```{r}
-fit_global <- trop(panel, outcome = "y", treatment = "d", unit = "unit",
-                   time = "time", method = "global",
-                   lambda = c(time = 0.2, unit = 0.5, nn = 0.5), n_boot = 100,
-                   seed = 1)
-coef(fit_global)
+```{r support}
+diagnostics <- trop_diagnose(fit)
+issues <- subset(diagnostics, severity != "info")
+if (nrow(issues)) print(issues)
+stopifnot(!any(issues$severity == "error"))
+counts <- as.data.frame(trop_cells(fit))
+counts$n_units
 ```
 
-## Standard errors and intervals
+Period 0 is the week of adoption. The `n_units` column in `counts`
+shows `r counts$n_units[1]` stores in each week. Here we know they are
+the same stores because all five adopted at once and none left.
+Each contributes three treated weeks, so weighting stores equally gives
+the same answer as weighting store-weeks equally.
 
-A unit bootstrap gives the standard error. Each draw takes a sample of units
-with replacement and calculates the estimate again. fasttrop keeps the tuning
-parameters fixed in each draw. The argument `n_boot` sets the number of draws.
-The default is 200 draws.
+In a rollout, early adopters can contribute more weeks. Check
+which stores remain before attributing a change to time since adoption.
 
-The default interval is a normal interval. To get a percentile interval, set
-`ci = "percentile"`. The bootstrap is correct only with many treated units.
-For a panel with fewer than five treated units, fasttrop gives a warning
-message.
+## Check the predictions against the simulation
 
-## Threads and seeds
+In a real study we never observe what sales would have been without
+the policy for a treated store-week. Here we have that value in
+`100 + y0`. The fit never uses `y0`.
 
-fasttrop runs its model fits in C, and it can use more than one thread. The
-function `trop_threads()` gives the default number of threads. To set the
-number of threads, use `trop_control()`:
-
-```{r, eval = FALSE}
-fit <- trop(panel, outcome = "y", treatment = "d", unit = "unit", time = "time",
-            control = trop_control(threads = 4))
+```{r truth}
+cells <- trop_counterfactual(fit)
+truth <- panel[c("unit", "time", "y0")]
+check <- merge(cells, truth, by = c("unit", "time"))
+error <- check$counterfactual - (100 + check$y0)
+rmse <- sqrt(mean(error^2))
+metrics <- c(mean_error = mean(error), RMSE = rmse)
+round(metrics, 2)
 ```
 
-The number of threads does not change the results. With the same `seed`, a fit
-gives the same result each time. The `seed` argument does not change the
-random number generator of your R session.
-
-## Check who contributes
-
-Before fitting a study, check the treatment history and the availability
-of untreated outcomes. After fitting, compare the equal-cell estimate
-with the equal-unit estimate and inspect how many units contribute at each
-event time. Warnings need interpretation even when the fit finishes.
-
-```{r}
-trop_check(panel, "y", "d", "unit", "time")
-trop_diagnose(fit)
-trop_cells(fit)
-generics::tidy(fit, conf.int = TRUE)
+```{r check-arithmetic, include = FALSE}
+stopifnot(
+  nrow(check) == 15L, sum(panel$d == 0) == 225L,
+  all(abs(check$observed - (100 + check$y0) - 1) < 1e-8),
+  max(abs(check$tau - (check$observed - check$counterfactual))) < 1e-8,
+  abs(mean(check$tau) - coef(fit)) < 1e-8,
+  abs(mean(error) + coef(fit) - 1) < 1e-8,
+  identical(as.integer(counts$n_units), rep(5L, 3L)),
+  all(table(check$unit) == 3)
+)
 ```
 
-Use `trop_report(fit)` for a study summary with reproduction code.
-`trop_export()` writes Markdown, Quarto or JSON. The offline guide
-`trop_agent_guide()` explains the fields and provides a runnable example.
+The model underpredicts untreated sales by `r fmt(-mean(error))` dollars
+on average. Subtracting a prediction that is too low makes the estimated
+effect too high by the same amount.
+
+Positive and negative errors can cancel. The root mean squared error
+(RMSE) is `r fmt(rmse)` dollars. Individual effect estimates
+range from `r fmt(min(check$tau))` to `r fmt(max(check$tau))` dollars even
+though every true effect is one dollar. That spread comes from prediction
+error.
+
+## Read uncertainty with the sample size in mind
+
+We have only **five treated stores**. The default bootstrap resamples
+whole stores separately within the treated and untreated groups. It
+keeps tuning parameters fixed. The package defaults to 200 draws. We used 1,000
+to reduce the random variation from resampling.
+
+```{r interval}
+round(confint(fit), 2)
+```
+
+The 95% normal interval for the average runs from
+`r fmt(confint(fit)[1])` to `r fmt(confint(fit)[2])` dollars. It includes
+the simulated effect of one dollar. One example cannot establish 95%
+coverage. More draws cannot supply more independent stores. Treat this
+small-sample interval as an illustration.
+
+For separate estimates by week, use `trop_effects(fit)`. A pointwise
+interval addresses one week. For a claim across weeks, check which
+weeks have finite simultaneous limits in `band.low` and `band.high`.
+A missing interval leaves uncertainty unresolved.
+
+## Express the change as a percentage
+
+```{r percent}
+change <- trop_relative(fit, ci = "percentile")
+pct <- 100 * c(estimate = change$estimate,
+               lower = change$conf.low, upper = change$conf.high)
+round(pct, 2)
+```
+
+```{r check-ratio, include = FALSE}
+b <- fit$boot
+draws <- b$draws / (b$observed - b$draws)
+stopifnot(
+  abs(change$counterfactual_mean - mean(cells$counterfactual)) < 1e-8,
+  abs(pct[1] - 100 * coef(fit) / change$counterfactual_mean) < 1e-8,
+  max(abs(pct[2:3] - 100 * quantile(draws, c(.025, .975)))) < 1e-8,
+  max(abs(confint(fit)[1, ] - (coef(fit) +
+    qnorm(c(.025, .975)) * sd(b$draws)))) < 1e-8
+)
+```
+
+Divide the ATT by mean predicted sales without the policy
+(`r fmt(change$counterfactual_mean)` dollars). The estimated change is
+**`r fmt(pct[1])`%**. The 95% percentile interval uses each draw's
+own denominator. The function reuses the saved draws. Report dollars
+when the denominator is close to zero or changes sign across draws.
+
+## Choose tuning parameters for your study
+
+The `time` and `unit` penalties control how quickly weights fall with
+time and with differences in sales histories. The `nn` penalty controls
+the complexity of the low-rank term. Larger values simplify the model.
+
+Omit `lambda` to select penalties by cross-validation. Here we hold
+out 60 sampled untreated observations one at a time and skip the
+bootstrap to focus on tuning.
+
+```{r tuning}
+tuned <- trop(
+  panel, "sales", "d", "unit", "time",
+  cv_cells = 60, se = "none", seed = 1,
+  control = trop_control(threads = 1)
+)
+tuned$lambda
+round(coef(tuned), 2)
+```
+
+The tuned estimate is `r fmt(coef(tuned))` dollars. Cross-validation
+scores predictions on untreated observations. It cannot check the
+true treatment effects in a real study. By default the local search
+uses all eligible untreated observations. Check `summary(tuned)` for
+the tuning score and fit diagnostics. For uncertainty on a tuned fit,
+omit `se = "none"` and choose a bootstrap size for your study.
 
 ## Next steps
 
-- The article "How to read your results" explains each part of the output and
-  each warning message.
-- The article "What TROP can and cannot do" gives the limits of the method.
-- The help page `?trop` gives all arguments.
+- Use `as.data.frame(fit)` for the store-weeks with estimated effects.
+  Use `generics::tidy(fit, conf.int = TRUE)` for the overall result.
+- See `?trop` for assumptions and the global method, which fits one
+  model for a block design. See `?trop_control` for thread settings.
+- Read [Who counts in a rollout?](https://farach.github.io/fasttrop/articles/study-workflow.html)
+  for a case where changing the sample reverses the sign.
+- Use `trop_report(fit)` to summarize the fit. For a reproducible
+  workflow and export fields, run `cat(trop_agent_guide())`.

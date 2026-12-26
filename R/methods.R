@@ -1,4 +1,4 @@
-#' Methods for `trop` objects
+#' Extract estimates and uncertainty from a fasttrop fit
 #'
 #' These methods show the results of a [trop()] fit and get parts of the
 #' results.
@@ -13,7 +13,8 @@
 #' @return `coef()` returns the ATT with the name `ATT`. `confint()` returns a
 #'   matrix with 1 row and 2 columns. `vcov()` returns a matrix with 1 row and 1
 #'   column. `as.data.frame()` returns a data frame with one row for each
-#'   treated cell and its effect. `print()` returns `x` invisibly, and
+#'   treated cell with a finite effect estimate. See [trop_cells()] for
+#'   counts of excluded and skipped cells. `print()` returns `x` invisibly, and
 #'   `summary()` returns a summary object.
 NULL
 

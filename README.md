@@ -70,16 +70,11 @@ results from fixest, did and synthdid.
 
 ## Install the package
 
-fasttrop is not on CRAN at this time. To install the package from GitHub, do
-these steps:
+Once fasttrop is available on CRAN, use `install.packages("fasttrop")`.
 
-1. Make sure that you have a C compiler. On Windows, Rtools has the compiler.
-2. If you do not have the `remotes` package, install it.
-3. Run this R code:
-
-```r
-remotes::install_github("farach/fasttrop")
-```
+For the development version, install a C compiler (Rtools on Windows)
+and the remotes package, then run
+`remotes::install_github("farach/fasttrop")`.
 
 ## Example
 
@@ -93,7 +88,7 @@ fit <- trop(panel, outcome = "y", treatment = "d", unit = "unit", time = "time",
             method = "local", cv_cells = 200, n_boot = 200, seed = 1)
 summary(fit)
 confint(fit)
-head(as.data.frame(fit)) # The effect for each treated cell
+head(as.data.frame(fit)) # Cells with an estimated effect
 ```
 
 For a quicker first run, supply fixed tuning parameters such as
@@ -122,7 +117,7 @@ outcome units.
 
 ## Check a study and share results
 
-An early adopter contributes more treated periods than a late adopter.
+In a staggered rollout an early adopter can contribute more treated periods.
 Compare equal weights for each treated cell with equal weights for each
 unit. For a constant sample over time, supply an event window and set
 `balance = TRUE`. The [rollout example](https://farach.github.io/fasttrop/articles/study-workflow.html)
@@ -134,21 +129,17 @@ design <- trop_check(panel, "y", "d", "unit", "time")
 stopifnot(!any(design$severity == "error"))
 diagnostics <- trop_diagnose(fit)
 scenarios <- trop_sensitivity(fit, window = c(0, 4), anticipation = 1)
-trop_cells(fit, window = c(0, 4), balance = TRUE)
+trop_cells(fit, window = c(0, 4))
 report <- trop_report(fit, diagnostics, scenarios)
 trop_export(report, tempfile(fileext = ".qmd"))
 if (requireNamespace("jsonlite", quietly = TRUE)) {
   trop_export(report, tempfile(fileext = ".json"))
 }
-if (requireNamespace("ggplot2", quietly = TRUE)) {
-  coverage <- plot(fit, type = "coverage")
-  rollout <- plot(fit, type = "rollout", window = c(0, 4))
-  comparison <- plot(scenarios)
-}
 generics::tidy(fit, conf.int = TRUE)
 generics::glance(fit)
 ```
 
+All eight treated units contribute in each of the five periods here.
 Use `plot(fit)` for event estimates with uncertainty. This recalculates
 grouped draws. Use `plot(event_table)` to reuse a table from `trop_effects()`.
 `"rollout"` aligns cohort estimates, the pooled and balanced averages and
@@ -196,12 +187,13 @@ be verified. You can also pass fits and selected targets directly to
 
 ### Using an agent
 
-Read the [agent guide](inst/agents/guide.md) or run
-`cat(fasttrop::trop_agent_guide())`. The [reusable skill](inst/agents/fasttrop/SKILL.md)
+Read the [agent guide](https://farach.github.io/fasttrop/llms-full.txt) or run
+`cat(fasttrop::trop_agent_guide())`. The [reusable skill](https://github.com/farach/fasttrop/blob/main/inst/agents/fasttrop/SKILL.md)
 is bundled in `system.file("agents", "fasttrop", package = "fasttrop")`.
 Copy that folder into the agent's skills directory if you want it installed.
-The [discovery file](llms.txt) links to the guide and reference. No API key
-or remote service is needed. Reports include a recipe for the original fit.
+The [discovery file](https://farach.github.io/fasttrop/llms.txt) links to
+the guide and reference. No API key or remote service is needed.
+Reports include a recipe for the original fit.
 Keep input data and custom bootstrap draws separately.
 
 ## Methods
@@ -233,10 +225,10 @@ With `lambda = c(time = 0, unit = 0, nn = Inf)`, both methods give the same
 result as TWFE imputation. This method fits two-way fixed effects (TWFE) to the
 untreated cells only. The tests make sure of this result.
 
-A conventional TWFE regression is different. It uses all cells, and it has one
-coefficient for the treatment. In a block design with no `NA` outcomes, the
-two results are the same. In a staggered design, they can be different if the
-effects are different between treated cells.
+A conventional TWFE regression uses all cells and estimates a single
+treatment coefficient. It agrees with TWFE imputation on a complete
+block panel without covariates when all treated cells count equally.
+The two can differ in a staggered design with heterogeneous effects.
 
 ### Covariates
 
@@ -263,8 +255,9 @@ details.
 ### Effects by group and many tests
 
 For a real study, you often need the effect of each event time, or of each
-cohort. The function `trop_effects()` gives these effects with a band that
-covers all groups together. The function `trop_stepdown()` adjusts the
+cohort. The function `trop_effects()` gives these effects. A simultaneous
+band covers only groups with finite limits. Check `inference`, `band.low` and
+`band.high` before drawing joint conclusions. The function `trop_stepdown()` adjusts the
 p-values of many tests. The argument `target` keeps some treated cells out of
 the estimate.
 
@@ -295,9 +288,9 @@ gives the largest absolute difference for each comparison.
 | Global ATT, fasttrop and `diff-diff` | 2.1e-8 |
 | Global ATT, fasttrop and the authors' package | 2.5e-5 |
 
-The difference from the authors' package is equal to the difference between
-the two reference implementations. The cause is the lower accuracy of the
-conic solver in that package.
+On the block panels, the largest ATT difference was about 0.000025
+against the authors' implementation. These comparisons do not isolate
+which solver settings or implementation choices explain the difference.
 
 The tests also examine the tuning and the bootstrap. For example, the
 leave-one-out criterion does not use a cell in its own fit, and the number of
@@ -319,17 +312,17 @@ Monte Carlo simulations with a staggered design gave these results. In this
 design, a conventional TWFE regression can give negative weights to some
 effects. Hull (2026) compares this regression with two modern estimators in
 real studies. Each simulation had 60 units, four cohorts, and 200 panels. The
-theory of the paper is for a block design, so these simulations do not test the
-theory.
+bias bound in Theorem 5.1 assumes a block design with fixed weights.
+These simulations explore a different setting.
 
 - With one effect in all treated cells and parallel trends, the TWFE
   regression, TWFE imputation, and TROP local had small biases. The coverage
   of their normal intervals was from 95.5% to 97.5%.
 - With effects that differed between the cohorts and parallel trends, the TWFE
   regression had a bias of -0.36. Its 95% interval never contained the true
-  effect. TWFE imputation and TROP local had biases of -0.005 and -0.006. Their
-  intervals were wider than necessary, and their coverage was from 96% to
-  98.5%.
+  effect. TWFE imputation and TROP local had biases of -0.005 and -0.006. Coverage
+  ranged from 96% to 98.5% across their normal and percentile intervals
+  in these 200 panels.
 - With parallel trends, TROP had no gain over TWFE imputation. The RMSE of TROP
   local was 4% larger.
 - With effects that differed between the cohorts and with different trends, the
@@ -343,7 +336,7 @@ theory.
 The folder `inst/validation` has the scripts, the data, and the saved results
 of the main checks.
 
-## Speed
+## Historical timings for fasttrop 0.4.0 and 0.5.0
 
 We timed the same two simulated panels with fixed tuning parameters and no
 bootstrap. The table shows median milliseconds for five runs after a warm-up
@@ -372,8 +365,9 @@ include the software versions and the time for leave-one-out scoring.
 
 - Theorem 5.1 of the paper (triple robustness) has a proof only for a block
   design. For other designs, fasttrop gives a warning message.
-- The bootstrap is correct only with many treated units. fasttrop gives a
-  warning message for a bootstrap with fewer than five treated units.
+- The bootstrap argument assumes a growing number of treated units.
+  fasttrop warns below five. Passing this screen cannot establish that
+  the sample is large enough for reliable inference.
 - The global method works only for a block design.
 - `trop_effects()` and `target` work only with the local method. The bootstrap
   of `trop_effects()` keeps the tuning parameters fixed.
@@ -395,8 +389,8 @@ include the software versions and the time for leave-one-out scoring.
 - The equations come from arXiv version 3 of the paper. A line-by-line
   comparison with the journal version is not complete.
 - Our simulations with a staggered design have 60 units, four cohorts, and one
-  tuning grid. We did not compare TROP with other modern estimators on real
-  data.
+  tuning grid. The public-data examples check specific estimates and
+  samples. They cannot establish which estimator generally performs best.
 - We ran the validation scripts and the benchmark scripts only on Windows.
   GitHub Actions runs `R CMD check` on Linux, macOS, and Windows.
 
@@ -424,4 +418,4 @@ The validation used these reference implementations:
 
 ## License
 
-The package has the MIT license. Refer to the file `LICENSE.md`.
+The package uses the MIT license. See [LICENSE.md](https://github.com/farach/fasttrop/blob/main/LICENSE.md).

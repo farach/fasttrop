@@ -3,7 +3,9 @@
 #' `trop_effects()` averages the effects of the treated cells of a [trop()] fit
 #' in groups. A group is, for example, all treated cells with the same number
 #' of periods since the start of the treatment. The function can also give
-#' bootstrap standard errors, intervals, and simultaneous bands for all groups.
+#' bootstrap standard errors, intervals, and simultaneous bands for eligible
+#' groups. Check `inference`, `band.low` and `band.high` before making a joint
+#' claim. A missing interval does not imply a zero effect.
 #'
 #' The function uses the effects `tau` of the fit. Thus, the target cells of the
 #' fit are the only cells in the groups. A cell that has no effect in the fit,
@@ -216,6 +218,7 @@
 #' @seealso [trop_cells()], [trop_contrast()], [trop_boot_rows()],
 #'   [trop_stepdown()]
 #' @examples
+#' # Small bootstrap for demonstration only. Check stability in a study.
 #' sim <- trop_simulate(n_units = 20, n_periods = 12, n_treated = 5,
 #'                      n_post = 3, effect = 1, seed = 1)
 #' fit <- trop(sim, "y", "d", "unit", "time",
@@ -928,6 +931,7 @@ supt_band <- function(draws, level, scale = 0, exclude = FALSE) {
 #'   Formalized Data Snooping. *Econometrica*, 73(4), 1237-1282.
 #' @seealso [trop_boot_rows()], [trop_effects()], [trop_contrast()]
 #' @examples
+#' # Small bootstrap for demonstration only. Check stability in a study.
 #' sim <- trop_simulate(n_units = 20, n_periods = 12, n_treated = 5,
 #'                      n_post = 3, effect = 1, seed = 1)
 #' W <- tapply(sim$d, list(sim$unit, sim$time), sum)

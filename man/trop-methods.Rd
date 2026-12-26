@@ -9,7 +9,7 @@
 \alias{confint.fasttrop}
 \alias{vcov.fasttrop}
 \alias{as.data.frame.fasttrop}
-\title{Methods for \code{trop} objects}
+\title{Extract estimates and uncertainty from a fasttrop fit}
 \usage{
 \method{print}{fasttrop}(x, digits = 4L, ...)
 
@@ -43,7 +43,8 @@ because the fit contains the interval.}
 \code{coef()} returns the ATT with the name \code{ATT}. \code{confint()} returns a
 matrix with 1 row and 2 columns. \code{vcov()} returns a matrix with 1 row and 1
 column. \code{as.data.frame()} returns a data frame with one row for each
-treated cell and its effect. \code{print()} returns \code{x} invisibly, and
+treated cell with a finite effect estimate. See \code{\link[=trop_cells]{trop_cells()}} for
+counts of excluded and skipped cells. \code{print()} returns \code{x} invisibly, and
 \code{summary()} returns a summary object.
 }
 \description{

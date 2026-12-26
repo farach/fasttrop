@@ -106,7 +106,7 @@ library first on `.libPaths()`.
 | Run | fasttrop | cfcompare |
 |---|---|---|
 | baseline | [0.4.0](https://github.com/farach/fasttrop/tree/8704ee6418c36c40a8aae33ea5a331e83a9967b1) | [0.2.2](https://github.com/takuma1102/cfcompare/tree/5e21d46a9a8e0346958c709edfa470dbc3b26cd7) |
-| current | 0.5.0 from this checkout | [0.2.2.9000](https://github.com/takuma1102/cfcompare/tree/b31436db79c2b6e379a2f9a3b1939848c8a035cc) |
+| current | [0.5.0](https://github.com/farach/fasttrop/tree/b96d47beb664189794b157ee3162d72d43f5acff) | [0.2.2.9000](https://github.com/takuma1102/cfcompare/tree/b31436db79c2b6e379a2f9a3b1939848c8a035cc) |
 
 The Python environment used CPython 3.12.13, NumPy 2.5.5, pandas 3.1.2,
 SciPy 1.18.1, CVXPY 1.9.4, Clarabel 0.11.1 and joblib 1.6.0. Supply
@@ -143,10 +143,14 @@ threads. The file `covariate-timings.csv` has the results. The column
 `ratio_to_no_covariates` gives the time with covariates divided by the time
 without covariates.
 
-The local method on the 400 x 50 panel uses 1 run only.
-Some ratios are less than 1 because the solver iterations and the run times
-change. The ratios show that the cost of the covariates is small compared to
-the cost of the fit. To run it, use this command in the package folder:
+On the 100 x 30 panel the median global fit took 136 ms without
+covariates and 233 ms with five, a 71% increase across three runs per
+setting. On the 400 x 50 panel the local fits with covariates were
+faster, but each setting ran only once. The timings vary with the panel
+and solver iterations. These measurements cannot isolate the cost of
+adding one covariate.
+
+Run the benchmark from the package checkout.
 
 ```
 Rscript inst/bench/covariate_timings.R 8 3

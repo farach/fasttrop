@@ -48,6 +48,7 @@ The result is a \code{trop_effects} object. Thus, \code{\link[=trop_stepdown]{tr
 the p-values of the combinations, and \code{vcov()} gives their covariance.
 }
 \examples{
+# Small bootstrap for demonstration only. Check stability in a study.
 sim <- trop_simulate(n_units = 20, n_periods = 12, n_treated = 5,
                      n_post = 3, effect = 1, seed = 1)
 fit <- trop(sim, "y", "d", "unit", "time",

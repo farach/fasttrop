@@ -1,9 +1,10 @@
 # Validation
 
 This folder has the scripts and the results for the validation of fasttrop.
-The validation has five parts: agreement with the reference implementations,
-tuning and inference, simulations with a known effect, speed, and the limits
-of the claims. The package README gives a summary.
+The summary tables and reference comparisons ship with the package.
+To reproduce them, use the matching source checkout. The R source package
+omits the simulation draws, raw fixture generators and benchmark panels.
+The package README summarizes the results.
 
 ## Agreement with the reference implementations
 
@@ -45,16 +46,14 @@ all values.
 | Objective value with the same weights, relative to `diff-diff` | 7e-15 |
 | Fitted values with the same weights and `diff-diff` | 2.5e-8 |
 
-The difference from the authors' package is equal to the difference between
-the two reference implementations. The cause is the lower accuracy of the
-conic solver in that package. Without the low-rank term, the difference is
-3e-12 or less.
+The largest global ATT difference from the authors' package is about
+0.000025. Without the low-rank term, the difference is at most 3e-12.
+The comparisons do not isolate the cause of the gap.
 
-With the same weights, the objective values of fasttrop and `diff-diff` are
-the same to machine precision. Thus, both solvers find the same minimum. The
-file `tests/testthat/test-oracle.R` makes sure of these results. The
-tolerances are 1e-6 for `diff-diff`, 1e-4 for the authors' package, and a
-relative 1e-7 for the objective value.
+With the same weights, the largest absolute relative difference in
+objective values is below 7e-15 on these panels. The tolerances in
+`tests/testthat/test-oracle.R` are 1e-6 for `diff-diff`, 1e-4 for the
+authors' package and a relative 1e-7 for the objective value.
 
 ## Tuning and inference
 
@@ -116,18 +115,16 @@ table, SE is the standard error and RMSE is the root mean square error.
 | | TROP local | 0.64 (0.02) | 0.72 | 0.475 | 0.390 |
 | | TROP global | 0.37 (0.02) | 0.46 | 0.700 | 0.645 |
 
-With random selection, the bias of each estimator is less than three Monte
-Carlo standard errors. The RMSE of TROP is 44% to 62% less than the RMSE of
-TWFE imputation. All three methods use the same panels. Thus, the small
-negative biases are the same noise for all methods.
+In A and A2, the TROP methods reduced RMSE by 44% to 62% relative
+to TWFE imputation. All methods used the same panels. Each estimated
+bias was within three Monte Carlo standard errors of zero.
 
-For TROP, the coverage of the normal interval is near 95%. With 100 draws, the
-coverage of the percentile interval is only 89% for the local method in
-simulation A. For this reason, the normal interval is the default. In
-simulation A2 with 30 treated units, no coverage is less than 95% by more than
-two Monte Carlo standard errors. The global interval has a coverage of 0.99,
-so it is wider than necessary. The paper also says that the bootstrap is
-correct only with many treated units.
+For local TROP in A, the 95% normal interval contained the true effect
+in 94% of panels and the percentile interval in 89%. In A2 the
+corresponding figures were 97% and 96%. The global normal interval
+covered the truth in 99 of 100 panels in A2. These counts alone cannot
+establish that an interval is too wide or that one interval method
+consistently performs better.
 
 In simulation B, the selection of treated units uses their loading on the
 trend factor. Thus, TWFE imputation has a large bias. TROP removes
@@ -221,12 +218,11 @@ treated cells have a negative weight. TWFE imputation and TROP have the same
 biases as in simulation C. They use only the untreated cells in the fit, and
 the panels have the same untreated outcomes.
 
-In simulation D, the mean standard error of TWFE imputation is 0.080, but the
-standard deviation of its estimates is 0.063. Thus, its intervals are wider
-than necessary. We think that the bootstrap causes this result. It resamples
-the treated units, so the number of units in each cohort changes in each draw.
-The effect differs between the cohorts, so the mean effect also changes. We did
-not test this cause in a saved simulation.
+In D, the average bootstrap standard error for TWFE imputation was
+0.080. Its estimates had a standard deviation of 0.063 across panels.
+Both 95% intervals covered the truth in 197 of 200 panels. Resampling
+units changes the mix of cohorts, which could contribute to this gap.
+We did not isolate that mechanism.
 
 In simulation E, the biases of TWFE imputation and TROP are large: 1.257 and
 1.006. The true effect is 1, so the mean estimate of TROP is 2.0 times the true
@@ -275,7 +271,7 @@ The script `oracle_covariates_report.R` writes
 |---|---|
 | Local ATT and reference B | 4.5e-10 |
 | Local effect of each treated cell and reference B | 6.7e-9 |
-| Global ATT and reference B | 2.0e-10 |
+| Global ATT and reference B | 1.95e-10 |
 | Global coefficients and reference B | 4.9e-10 |
 | Global ATT and reference A | 1.2e-6 |
 | Global coefficients and reference A | 1.2e-6 |
@@ -298,18 +294,18 @@ has the results.
 
 | Method | Bias (Monte Carlo SE) | RMSE | Coverage, normal interval |
 |---|---|---|---|
-| TWFE imputation | 1.475 (0.054) | 1.657 | 0.400 |
+| TWFE imputation | 1.475 (0.053) | 1.657 | 0.400 |
 | TWFE imputation, covariates | 0.037 (0.032) | 0.451 | 0.910 |
 | TROP local | 1.448 (0.047) | 1.592 | 0.365 |
 | TROP local, joint | 0.010 (0.016) | 0.230 | 0.960 |
-| TROP local, residualize | 0.007 (0.019) | 0.261 | 0.965 |
+| TROP local, residualize | 0.007 (0.018) | 0.261 | 0.965 |
 | TROP global | 1.449 (0.047) | 1.594 | 0.365 |
 | TROP global, joint | 0.005 (0.019) | 0.267 | 0.910 |
 | TROP global, residualize | -0.004 (0.020) | 0.279 | 0.930 |
 
 Without covariates, all methods have a large bias. With covariates, each bias
-is less than two Monte Carlo standard errors, and the mean coefficient is
-between 0.995 and 0.997. The coverage of TWFE imputation and TROP global with
+is within two Monte Carlo standard errors of zero. The mean coefficients
+range from 0.995 to 0.997 when rounded to three decimals. The coverage of TWFE imputation and TROP global with
 `"joint"` is 0.910, approximately two Monte Carlo standard errors less than
 95%. The panels have only 10 treated units.
 
