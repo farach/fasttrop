@@ -1,56 +1,123 @@
-# Workflow from https://github.com/r-lib/actions/tree/v2/examples.
-# It builds the pkgdown website for each pull request. For a push to main or a
-# release, it also puts the website on the gh-pages branch. GitHub Pages
-# publishes the website only when Pages is on in the settings of the
-# repository.
+name: pkgdown
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-  release:
-    types: [published]
+  schedule:
+    - cron: '41 2,8,14,20 * * *'
   workflow_dispatch:
+    inputs:
+      target:
+        description: Build development pages, check CRAN only, or publish if accepted
+        type: choice
+        options: [dev, check, stable]
+        default: dev
 
-name: pkgdown
+permissions:
+  contents: read
 
-permissions: read-all
+concurrency:
+  group: pkgdown-${{ github.event_name == 'pull_request' && github.run_id || 'publish' }}
+  cancel-in-progress: false
+  queue: max
 
 jobs:
-  pkgdown:
+  check-cran:
     runs-on: ubuntu-latest
-    # Only one deployment at a time.
-    concurrency:
-      group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
-    env:
-      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test CRAN publication decisions offline
+        run: python3 -B .github/test_cran_site.py
+      - name: Check the live site and CRAN source index
+        id: check
+        if: github.event_name == 'schedule' || inputs.target == 'check' || inputs.target == 'stable'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/cran_site.py | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
 
+  build:
+    needs: check-cran
+    if: >-
+      inputs.target != 'check' &&
+      (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') &&
+      ((github.event_name != 'schedule' && inputs.target != 'stable') ||
+       needs.check-cran.outputs.tag != '')
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ needs.check-cran.outputs.tag }}
+      GITHUB_PAT: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_TAG && format('refs/tags/{0}', env.RELEASE_TAG) || github.ref }}
+          path: site-source
+          persist-credentials: false
       - uses: r-lib/actions/setup-pandoc@v2
-
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
-
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown, local::.
+          working-directory: site-source
+          extra-packages: any::pkgdown, any::yaml, local::.
           needs: website
-
-      - name: Build site
-        run: |
-          pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
-          stopifnot(file.copy("llms.txt", "docs/llms.txt", overwrite = TRUE))
-          stopifnot(file.copy("inst/agents/guide.md", "docs/llms-full.txt", overwrite = TRUE))
+      - name: Build the selected site and verify its version
         shell: Rscript {0}
-
-      - name: Deploy to the gh-pages branch
-        if: github.event_name != 'pull_request'
-        uses: JamesIves/github-pages-deploy-action@v4
+        run: |
+          source(".github/pkgdown.R")
+          build_site("site-source", Sys.getenv("RELEASE_TAG"))
+      - uses: actions/upload-artifact@v4
         with:
-          clean: false
+          name: site
+          path: ${{ env.RELEASE_TAG && 'site-source/docs' || 'site-source/docs/dev' }}
+          include-hidden-files: true
+          if-no-files-found: error
+
+  publish:
+    needs: [check-cran, build]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ needs.check-cran.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site-output
+      - name: Recheck CRAN and the staged homepage before changing the root
+        if: env.RELEASE_TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          result="$RUNNER_TEMP/cran-check"
+          GITHUB_OUTPUT="$result" python3 -B .github/cran_site.py
+          grep -Fx "tag=$RELEASE_TAG" "$result"
+          grep -Fq "name=\"cran-release\" content=\"${RELEASE_TAG#v}\"" site-output/index.html
+          test ! -e site-output/dev
+      - name: Update only the selected site
+        uses: JamesIves/github-pages-deploy-action@d92aa235d04922e8f08b40ce78cc5442fcfbfa2f # v4.8.0
+        with:
           branch: gh-pages
-          folder: docs
+          folder: site-output
+          target-folder: ${{ env.RELEASE_TAG && '.' || 'dev' }}
+          clean: true
+          clean-exclude: ${{ env.RELEASE_TAG && '/dev/' || '' }}
+          force: false
