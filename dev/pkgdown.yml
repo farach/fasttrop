@@ -1,0 +1,21 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  articles/covariates: covariates.html
+  articles/empirical: empirical.html
+  articles/event-studies: event-studies.html
+  fasttrop: fasttrop.html
+  articles/glossary: glossary.html
+  articles/large-studies: large-studies.html
+  articles/limits: limits.html
+  articles/read-your-results: read-your-results.html
+  articles/speed: speed.html
+  articles/study-workflow: study-workflow.html
+  articles/the-big-idea: the-big-idea.html
+  articles/tuning-grid: tuning-grid.html
+  articles/validation: validation.html
+last_built: 2026-12-28T01:49Z
+urls:
+  reference: https://farach.github.io/fasttrop/reference
+  article: https://farach.github.io/fasttrop/articles

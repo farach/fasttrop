@@ -1,0 +1,31 @@
+/* Offline vignette. No web fonts or scripts required. */
+body {
+  max-width: 44rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font: 1rem/1.55 "Segoe UI", Arial, sans-serif;
+  color: #1e2a32;
+  background: #fff;
+}
+h1, h2 { font-family: Georgia, serif; line-height: 1.18; }
+h2 { color: #0b4f5c; margin: 1.45em 0 .55em; }
+a:link, a:visited { color: #0b4f5c; text-decoration: underline; }
+code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
+pre {
+  margin: 0;
+  padding: .85rem 1rem;
+  background: #fbf8f3;
+  border-radius: .35rem;
+  font-size: .92rem;
+}
+code span.at, code span.dv, code span.fl, code span.fu, code span.kw { color: #0b4f5c; }
+code span.co { color: #1e2a32; font-style: normal; }
+code span.st, code span.op, code span.sc { color: #86351a; }
+li { margin-bottom: .55rem; }
+@media (max-width: 560px) {
+  h1 { font-size: 1.65em; }
+  h2 { font-size: 1.35em; }
+  pre { padding: .75rem; font-size: .86rem; }
+  pre > code.sourceCode { white-space: pre-wrap; }
+  pre > code.sourceCode > span { display: inline; }
+}
